@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import {
   BellRing,
   BriefcaseBusiness,
@@ -9,6 +9,7 @@ import {
 import SaveListingButton from "./SaveListingButton.jsx";
 import FitExplainer from "./components/FitExplainer.jsx";
 import { descriptionText } from "./descriptionText.js";
+import { listingDoneKey, postedDateInfo } from "./listingKeys.js";
 import {
   fitForScore,
   formatScore,
@@ -110,17 +111,35 @@ function JobCard({
   track,
   onSave,
   onApply,
-  appliedListingIds,
+  doneReasonsByListing,
+  manualDoneIds,
+  canMarkDone,
+  onToggleDone,
+  onShowSimilar,
   resumeText,
   skillText,
   request
 }) {
-  const isApplied = appliedListingIds?.has(`${job.source}:${job.id}`) ?? false;
+  const key = listingDoneKey(job);
+  const postInfo = postedDateInfo(job);
+  const doneReasons = doneReasonsByListing?.get(key) || [];
+  const isDone = doneReasons.length > 0;
+  const manuallyDone = manualDoneIds?.has(key) ?? false;
 
   return (
-    <article className={`job${isApplied ? " job-applied" : ""}`}>
-      {isApplied && (
-        <p className="applied-badge">★ Applied, marked by me</p>
+    <article className={`job${isDone ? " job-done" : ""}`}>
+      {isDone && (
+        <p className="done-badge">
+          ✓ Already worked on — {doneReasons.join(" · ")}
+        </p>
+      )}
+
+      {postInfo.isNew && (
+        <p className="new-badge">New · {postInfo.label}</p>
+      )}
+
+      {!postInfo.isNew && postInfo.label && (
+        <p className="posted-date">{postInfo.label}</p>
       )}
 
       <h3>
@@ -173,15 +192,33 @@ function JobCard({
         </a>
       </p>
 
-      <SaveListingButton
-        job={job}
-        track={track}
-        onSave={onSave}
-        onApply={onApply}
-      />
+      <div className="job-actions">
+        <SaveListingButton
+          job={job}
+          track={track}
+          onSave={onSave}
+          onApply={onApply}
+        />
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onToggleDone?.(job)}
+          disabled={!canMarkDone}
+          title={canMarkDone ? "" : "Sign in to save this marker"}
+        >
+          {manuallyDone ? "Undo done" : "Mark done"}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onShowSimilar?.(job)}
+        >
+          Similar jobs
+        </button>
+      </div>
     </article>
   );
-}
+} // end JobCard
 
 export default function JobResults({
   track,
@@ -193,16 +230,23 @@ export default function JobResults({
   searched,
   updatedAt = null,
   refreshHours = null,
+  doneReasonsByListing,
+  manualDoneIds,
+  canMarkDone,
+  onToggleDone,
+  onShowSimilar,
   onSave,
   onApply,
-  appliedListingIds = new Set(),
   resumeText = "",
   skillText = "",
   request
 }) {
+  const [newOnly, setNewOnly] = useState(false);
+  const recentJobs = jobs.filter((job) => postedDateInfo(job).isNew);
+  const visibleJobs = newOnly ? recentJobs : jobs;
 
   const strongMatches = byScore(
-    jobs.filter(
+    visibleJobs.filter(
       (job) => hasScore(job) && job.matchScore >= MATCH_ALERT_THRESHOLD
     )
   );
@@ -213,20 +257,24 @@ export default function JobResults({
           id: group.id,
           title: group.title,
           note: "",
-          jobs: jobs.filter((job) => job.relevance === group.id)
+          jobs: visibleJobs.filter((job) => job.relevance === group.id)
         }))
       : [
           {
             id: "entry",
             title: "Explicitly entry-level titles",
             note: "These listings explicitly mention junior, entry-level, associate, graduate, new grad, early career, intern, or apprentice. Check the full listing.",
-            jobs: jobs.filter((job) => job.levelGroup === "explicit-entry-level")
+            jobs: visibleJobs.filter(
+              (job) => job.levelGroup === "explicit-entry-level"
+            )
           },
           {
             id: "unspecified",
             title: "Level unspecified",
             note: "These titles do not specify a level and may still require substantial experience.",
-            jobs: jobs.filter((job) => job.levelGroup !== "explicit-entry-level")
+            jobs: visibleJobs.filter(
+              (job) => job.levelGroup !== "explicit-entry-level"
+            )
           }
         ];
 
@@ -255,6 +303,23 @@ export default function JobResults({
         {refreshHours ? `every ${refreshHours} hours` : "automatically"}.
       </p>
 
+      {jobs.length > 0 && (
+        <div className="freshness-bar">
+          <p role="status">
+            {recentJobs.length} listing
+            {recentJobs.length === 1 ? "" : "s"} posted in the last 7 days.
+            Undated listings are not labeled.
+          </p>
+          <button
+            type="button"
+            aria-pressed={newOnly}
+            onClick={() => setNewOnly((current) => !current)}
+          >
+            {newOnly ? "Show all listings" : "Show new only"}
+          </button>
+        </div>
+      )}
+
       {loading && <p role="status">Loading jobs...</p>}
 
       {error && <p role="alert" className="error">{error}</p>}
@@ -282,6 +347,10 @@ export default function JobResults({
         <p>No listings matched in the current results.</p>
       )}
 
+      {newOnly && visibleJobs.length === 0 && (
+        <p>No dated listings were posted in the last 7 days.</p>
+      )}
+
       {sections.map(
         (section) =>
           section.jobs.length > 0 && (
@@ -290,17 +359,20 @@ export default function JobResults({
               {section.note && <p>{section.note}</p>}
               {byScore(section.jobs).map((job) => (
                 <JobCard
-  key={job.id}
-  job={job}
-  track={track}
-  onSave={onSave}
-  onApply={onApply}
-  appliedListingIds={appliedListingIds}
-  resumeText={resumeText}
-  skillText={skillText}
-  request={request}
-/>
-
+                  key={job.id}
+                  job={job}
+                  track={track}
+                  doneReasonsByListing={doneReasonsByListing}
+                  manualDoneIds={manualDoneIds}
+                  canMarkDone={canMarkDone}
+                  onToggleDone={onToggleDone}
+                  onShowSimilar={onShowSimilar}
+                  onSave={onSave}
+                  onApply={onApply}
+                  resumeText={resumeText}
+                  skillText={skillText}
+                  request={request}
+                />
               ))}
             </Fragment>
           )

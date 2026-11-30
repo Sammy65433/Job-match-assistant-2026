@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import "./App.css";
 import { TRACKS, parseSkills } from "./tracks.js";
@@ -6,14 +6,17 @@ import ResumeComparison from "./ResumeComparison.jsx";
 import LoginPage from "./LoginPage.jsx";
 import { apiRequest } from "./api.js";
 import { descriptionText } from "./descriptionText.js";
-import AppNav from "./components/AppNav.jsx";
+import AppSidebar from "./components/AppSidebar.jsx";
 import CompanyView from "./components/CompanyView.jsx";
 import CoverLetterView from "./components/CoverLetterView.jsx";
 import FindJobsView from "./components/FindJobsView.jsx";
 import PreviewJobView from "./components/PreviewJobView.jsx";
 import SavedJobsView from "./components/SavedJobsView.jsx";
 import { useAppliedListings } from "./hooks/useAppliedListings.js";
+import { useDoneRecords } from "./hooks/useDoneRecords.js";
 import { useSavedJobs } from "./hooks/useSavedJobs.js";
+import { listingDoneKey, matchesDoneRecord } from "./listingKeys.js";
+import { similarJobs } from "./similarJobs.js";
 
 const SESSION_EXPIRED_NOTICE =
   "Your session expired. Please sign in again.";
@@ -37,6 +40,8 @@ export default function App() {
   const [track, setTrack] = useState("software");
   const [auth, setAuth] = useState(null);
   const [sessionNotice, setSessionNotice] = useState("");
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [manualDoneIds, setManualDoneIds] = useState(() => new Set());
 
   const [skillsByTrack, setSkillsByTrack] = useState(defaultSkillsByTrack);
   const [resumeTextByTrack, setResumeTextByTrack] = useState(
@@ -85,7 +90,26 @@ export default function App() {
     setSourceHint("");
     setCoverPrefill(null);
     setCompanyPrefill(null);
+    setSelectedJob(null);
     setPage("jobs");
+
+    const userId = nextAuth?.user?.id;
+
+    if (!userId) {
+      setManualDoneIds(new Set());
+      return;
+    } // end if signed out
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:done:${userId}`) || "[]"
+      );
+      setManualDoneIds(
+        new Set(Array.isArray(stored) ? stored.filter((item) => item) : [])
+      );
+    } catch {
+      setManualDoneIds(new Set());
+    }
   }, []);
 
   const handleSessionExpired = useCallback(() => {
@@ -93,6 +117,7 @@ export default function App() {
   }, [changeAuth]);
 
   const token = auth?.token ?? null;
+  const [markerRefresh, setMarkerRefresh] = useState(0);
 
   const {
     savedJobs,
@@ -110,8 +135,79 @@ export default function App() {
   const appliedListingIds = useAppliedListings({
     enabled: page === "jobs",
     track,
-    token
+    token,
+    refreshKey: markerRefresh
   });
+
+  const doneRecords = useDoneRecords({
+    enabled: page === "jobs",
+    track,
+    token,
+    refreshKey: markerRefresh
+  });
+
+  const doneStorageKey = auth?.user?.id
+    ? `job-match-assistant:done:${auth.user.id}`
+    : "";
+
+  function toggleDoneJob(job) {
+    const key = listingDoneKey(job);
+
+    if (!key || !doneStorageKey) return;
+
+    setManualDoneIds((current) => {
+      const next = new Set(current);
+
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+
+      try {
+        localStorage.setItem(doneStorageKey, JSON.stringify([...next]));
+      } catch {
+        // The badge still works for this session if storage is unavailable.
+      }
+
+      return next;
+    });
+  } // end toggleDoneJob
+
+  const doneReasonsByListing = useMemo(() => {
+    const reasons = new Map();
+    const letters = doneRecords.letters || [];
+    const profiles = doneRecords.profiles || [];
+
+    for (const job of remoteJobs) {
+      const key = listingDoneKey(job);
+      if (!key) continue;
+
+      const found = [];
+
+      if (appliedListingIds.has(key)) {
+        found.push("Applied, marked by me");
+      }
+
+      if (manualDoneIds.has(key)) {
+        found.push("Marked done by you");
+      }
+
+      if (letters.some((letter) => matchesDoneRecord(job, letter))) {
+        found.push("Cover letter draft saved");
+      }
+
+      if (profiles.some((profile) => matchesDoneRecord(job, profile))) {
+        found.push("Company interview prep saved");
+      }
+
+      reasons.set(key, found);
+    } // end for listings
+
+    return reasons;
+  }, [remoteJobs, appliedListingIds, manualDoneIds, doneRecords]);
+
+  const similarListings = useMemo(
+    () => similarJobs(remoteJobs, selectedJob, 5),
+    [remoteJobs, selectedJob]
+  );
 
   const skillText = skillsByTrack[track];
 
@@ -148,6 +244,7 @@ export default function App() {
   }
 
   function clearResults() {
+    setSelectedJob(null);
     setRemoteJobs([]);
     setRemoteWarnings([]);
     setRemoteError("");
@@ -327,6 +424,7 @@ export default function App() {
       description: descriptionText(job.description || "").slice(0, 10000)
     }); // end post
 
+    setMarkerRefresh((count) => count + 1);
     return result;
   } // end applyListing
 
@@ -432,34 +530,27 @@ export default function App() {
 
   return (
     <main className="page">
-      <h1 className="app-title">Job Match Assistant</h1>
-      <p>
-        Find real listings, review requirements, and track jobs you save.
-        Discovery results are not verified resume matches.
-      </p>
+      <div className="app-shell">
+        <AppSidebar
+          page={page}
+          onChangePage={setPage}
+          onSignOut={() => changeAuth(null)}
+          email={auth.user.email}
+          track={track}
+          onTrackChange={changeTrack}
+          selectedJob={selectedJob}
+          similarListings={similarListings}
+          onSelectJob={setSelectedJob}
+          onClearSelected={() => setSelectedJob(null)}
+        />
 
-      <AppNav
-        page={page}
-        onChangePage={setPage}
-        onSignOut={() => changeAuth(null)}
-      />
+        <div className="app-content">
+          <p>
+            Find real listings, review requirements, and track jobs you save.
+            Discovery results are not verified resume matches.
+          </p>
 
-      <p>Signed in as {auth.user.email}</p>
-
-      <label htmlFor="career-track">Career track</label>
-      <select
-        id="career-track"
-        value={track}
-        onChange={(event) => changeTrack(event.target.value)}
-      >
-        {Object.entries(TRACKS).map(([id, option]) => (
-          <option key={id} value={id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-
-      {page === "jobs" && (
+          {page === "jobs" && (
         <FindJobsView
           track={track}
           mode={mode}
@@ -472,7 +563,11 @@ export default function App() {
           searched={remoteSearched}
           updatedAt={remoteUpdatedAt}
           refreshHours={remoteRefreshHours}
-          appliedListingIds={appliedListingIds}
+          doneReasonsByListing={doneReasonsByListing}
+          manualDoneIds={manualDoneIds}
+          canMarkDone={Boolean(auth)}
+          onToggleDone={toggleDoneJob}
+          onShowSimilar={setSelectedJob}
           onSkillChange={(text) =>
             setSkillsByTrack((current) => ({
               ...current,
@@ -581,7 +676,9 @@ export default function App() {
           onWriteCoverLetter={writeCoverLetter}
           onError={setSavedJobsError}
         />
-      )}
+        )}
+        </div>
+      </div>
     </main>
   );
 }

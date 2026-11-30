@@ -4,7 +4,7 @@ import { apiRequest } from "../api.js";
 
 const EMPTY_SET = new Set();
 
-export function useAppliedListings({ enabled, track, token }) {
+export function useAppliedListings({ enabled, track, token, refreshKey = 0 }) {
   const [appliedListingIds, setAppliedListingIds] = useState(EMPTY_SET);
   const active = enabled && Boolean(token);
 
@@ -43,7 +43,7 @@ export function useAppliedListings({ enabled, track, token }) {
     return () => {
       cancelled = true;
     };
-  }, [active, track, token]);
+  }, [active, track, token, refreshKey]);
 
   return active ? appliedListingIds : EMPTY_SET;
 }

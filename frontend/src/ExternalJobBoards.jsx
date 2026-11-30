@@ -5,14 +5,25 @@ import {
   defaultExternalKeywords,
   externalLocation
 } from "./externalBoards.js";
+import { postedDateInfo, recentJobPreviews } from "./listingKeys.js";
 
-export default function ExternalJobBoards({ track, mode, area, onAddFoundJob }) {
+export default function ExternalJobBoards({
+  track,
+  mode,
+  area,
+  jobs,
+  searched,
+  loading,
+  onAddFoundJob
+}) {
   const [keywords, setKeywords] = useState(() => defaultExternalKeywords(track));
   const [copied, setCopied] = useState(false);
 
   const suggestedKeywords = defaultExternalKeywords(track);
   const location = externalLocation(mode, area);
   const boards = buildExternalBoards({ keywords, location, mode });
+  const recentJobs = recentJobPreviews(jobs, 4);
+  const datedCount = jobs.filter((job) => postedDateInfo(job).label).length;
 
   async function copySearchTerms() {
     try {
@@ -83,6 +94,62 @@ export default function ExternalJobBoards({ track, mode, area, onAddFoundJob }) 
         ))}
       </ul>
 
+      <div className="board-preview">
+        <h3>Recent listings preview</h3>
+        <p className="external-meta">
+          A quick look at dated results already fetched by <strong>Find real
+          jobs</strong>. This is not a preview of LinkedIn, Indeed, or the other
+          boards above — those stay link-only, with no scraping or importing.
+          Only sources that provide a posting date can appear here.
+        </p>
+
+        {loading && <p role="status">Loading recent listings...</p>}
+
+        {!loading && !searched && (
+          <p>Run Find real jobs to fill this preview.</p>
+        )}
+
+        {!loading && searched && recentJobs.length === 0 && (
+          <p>No dated listings from the last 7 days in the current results.</p>
+        )}
+
+        {!loading && recentJobs.length > 0 && (
+          <ul className="preview-list">
+            {recentJobs.map((job) => {
+              const dateInfo = postedDateInfo(job);
+
+              return (
+                <li key={`${job.source}:${job.id}`}>
+                  <strong>
+                    {job.title} · {job.company || "Company not listed"}
+                  </strong>
+                  <p>
+                    {dateInfo.label} · Source: {job.source} ·{" "}
+                    {job.location || "Location not specified"}
+                  </p>
+                  {job.url && (
+                    <a
+                      href={job.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View listing <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {jobs.length > 0 && (
+          <p className="external-meta">
+            {datedCount} of {jobs.length} current listings have a usable posting
+            date.
+          </p>
+        )}
+      </div>
+
       <p className="external-footnote">
         Boards that need an account will ask you to sign in on their own site.
         Jobs found here are not added to this app automatically — use{" "}
@@ -90,4 +157,4 @@ export default function ExternalJobBoards({ track, mode, area, onAddFoundJob }) 
       </p>
     </section>
   );
-}
+} // end ExternalJobBoards

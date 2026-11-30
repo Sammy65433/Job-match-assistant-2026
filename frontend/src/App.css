@@ -83,6 +83,129 @@
   color: #fff;
 } /* end .group-title */
 
+/* ---------- Left sidebar ---------- */
+.page .app-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+} /* end app shell */
+
+.page .app-content {
+  min-width: 0;
+} /* end app content */
+
+.page .app-sidebar {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+} /* end sidebar */
+
+.page .sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+} /* end sidebar brand */
+
+.page .sidebar-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+} /* end sidebar mark */
+
+.page .sidebar-brand strong,
+.page .sidebar-brand p {
+  margin: 0;
+} /* end sidebar brand text */
+
+.page .sidebar-brand p {
+  font-size: 0.82rem;
+} /* end sidebar brand tagline */
+
+.page .app-sidebar .page-nav {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+} /* end sidebar nav */
+
+.page .app-sidebar .page-nav button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  text-align: left;
+  box-shadow: none;
+} /* end sidebar nav button */
+
+.page .sidebar-section {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+} /* end sidebar section */
+
+.page .sidebar-account {
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+} /* end sidebar account */
+
+.page .sidebar-similar h2 {
+  display: flex;
+  margin: 0;
+  font-size: 1.05rem;
+} /* end similar title */
+
+.page .sidebar-selected,
+.page .sidebar-note {
+  font-size: 0.82rem;
+} /* end sidebar helper text */
+
+.page .similar-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+} /* end similar list */
+
+.page .similar-list button {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--text);
+  text-align: left;
+  box-shadow: none;
+} /* end similar item */
+
+.page .similar-list button strong {
+  font-size: 0.86rem;
+} /* end similar title */
+
+.page .similar-list button span,
+.page .similar-list button small {
+  color: var(--muted);
+} /* end similar meta */
+
 /* ---------- Navigation and buttons ---------- */
 .page-nav {
   display: flex;
@@ -314,6 +437,39 @@
   font-size: 0.8rem;
 } /* end board card button */
 
+.page .board-preview {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+} /* end board preview */
+
+.page .board-preview h3 {
+  margin: 0;
+} /* end board preview title */
+
+.page .preview-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+} /* end preview list */
+
+.page .preview-list li {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--field);
+} /* end preview item */
+
+.page .preview-list p {
+  font-size: 0.88rem;
+} /* end preview meta */
+
 .page details {
   color: var(--muted);
 } /* end details */
@@ -360,6 +516,54 @@
   font-size: 0.8rem;
   font-weight: 700;
 } /* end .badge */
+
+.page .freshness-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+} /* end freshness bar */
+
+.page .freshness-bar p {
+  flex: 1 1 260px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+} /* end freshness copy */
+
+.page .job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px;
+} /* end job actions */
+
+.page .job .new-badge,
+.page .job .posted-date,
+.page .job .done-badge {
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+} /* end job date and done badges */
+
+.page .job .new-badge {
+  background: rgba(34, 211, 238, 0.16);
+  color: #a5f3fc;
+} /* end new badge */
+
+.page .job .posted-date {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--muted);
+} /* end posted date */
+
+.page .job .done-badge {
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde68a;
+} /* end done badge */
 
 /* ---------- Fit score ---------- */
 .page .fit-card {
@@ -938,6 +1142,20 @@
 } /* end explainer note */
 
 /* ---------- Responsive and motion ---------- */
+@media (max-width: 900px) {
+  .page .app-shell {
+    grid-template-columns: 1fr;
+  } /* end stacked shell */
+
+  .page .app-sidebar {
+    position: static;
+  } /* end static sidebar */
+
+  .page .app-sidebar .page-nav {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  } /* end wrapped sidebar nav */
+} /* end tablet */
+
 @media (max-width: 600px) {
   .page {
     width: min(100% - 24px, 1100px);
@@ -963,10 +1181,15 @@
   }
 } /* end reduced motion */
 
+.page .job-done,
 .page .job-applied {
-  border: 2px solid #eab308;
-  background: #fffbeb;
-}
+  border: 2px solid rgba(250, 204, 21, 0.75);
+  background: linear-gradient(
+    180deg,
+    rgba(250, 204, 21, 0.08),
+    rgba(255, 255, 255, 0.03)
+  );
+} /* end done job card */
 
 .page .job .applied-badge {
   width: fit-content;
@@ -975,7 +1198,7 @@
   background: #fef08a;
   color: #713f12;
   font-weight: 800;
-}
+} /* end legacy applied badge */
 .visually-hidden {
   position: absolute;
   width: 1px;

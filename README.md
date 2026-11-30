@@ -27,6 +27,9 @@ I built this app to organize job searches across software engineering, data anal
 - Generates tailored cover letters from a pasted company/job description and saves editable drafts to each account.
 - Lets users save company notes and job details, generate application-question answers from only that information, generate interview questions with practice answers, edit and save the questions and answers together, print or download the Q&A, and move company details between the cover letter and interview views without retyping them.
 - Builds direct search links for LinkedIn, Indeed, ZipRecruiter, Glassdoor, Lensa, Dice, Monster, and Google Jobs from editable keywords and the current work type/area, so searches can be run on those boards without APIs and applications can be completed manually.
+- Labels dated listings posted in the last 7 days, offers a **Show new only** filter, and highlights jobs already applied to, drafted for, prepped for, or manually marked done.
+- Shows a **Recent listings preview** from dated discovery results inside the other-board section; the linked boards themselves are never scraped or imported.
+- Keeps navigation, career-track selection, account info, and a **Similar Jobs** panel in a left sidebar.
 - Offers six views: **Find jobs**, **Preview a pasted job**, **Resume evidence**, **Cover letter**, **Company & interviews**, and **Saved jobs**.
 
 The app does **not** submit applications, send resumes, or decide whether someone qualifies for a role.
@@ -47,6 +50,27 @@ The **Find jobs** view includes an **Search other job boards** section. It turns
 | Google Jobs | Opens a Google Jobs results search for the same terms |
 
 These are plain `<a>` links with `target="_blank" rel="noopener noreferrer"`. They are built entirely in the browser (`frontend/src/externalBoards.js`) using `new URL()` and `URLSearchParams`. No scraping, no hidden API calls, no credentials, and no listing data are exchanged with the app. Each board controls its own results, sign-in prompts, and application flow; jobs found there are not added to **Saved jobs** automatically. Use **Add a job found here** on a board card to open the manual preview form with that board noted as the source. Enter the details yourself, optionally add the listing URL, check **I already applied** if applicable, then score and save the job. Nothing is imported from the board.
+
+The **Recent listings preview** below the board links only uses dated results already returned by **Find real jobs**. It does not preview LinkedIn, Indeed, ZipRecruiter, Glassdoor, Lensa, Dice, Monster, or Google Jobs listings because those boards are link-only in this app. Sources that do not provide a posting date are excluded from the preview and are not labeled **New**.
+
+## Freshness and done markers
+
+Cards show **New · Posted [date]** when the source provides a posting date within the last 7 days. The results header reports how many dated listings are new and has a **Show new only** toggle. Undated listings remain visible in the full list but are never marked new.
+
+A card is highlighted as **Already worked on** when any of these are true:
+
+- It was saved with the **applied** status.
+- A cover-letter draft exists for the same company.
+- A company profile with interview prep exists for the same company.
+- You clicked **Mark done** on that listing.
+
+The **Mark done** choice is stored in the signed-in browser's local storage and can be undone with **Undo done**. It is a personal reminder only; it does not change the source board or the saved-job status.
+
+## Sidebar and Similar Jobs
+
+The signed-in app uses a left sidebar for all six views, sign out, the career-track selector, account email, and the **Similar Jobs** panel. On narrow screens the sidebar stacks above the main content.
+
+Click **Similar jobs** on any result to fill the sidebar with the closest other listings from the current discovery results. Similarity uses shared title/description words, recognized skill overlap, level group, and source. It is a local comparison of listings already on screen — not a new search, a scrape, or a verified match. Clicking a suggestion makes it the new basis for comparison.
 
 ## Architecture
 

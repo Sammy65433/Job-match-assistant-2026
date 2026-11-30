@@ -14,7 +14,11 @@ export default function FindJobsView({
   searched,
   updatedAt,
   refreshHours,
-  appliedListingIds,
+  doneReasonsByListing,
+  manualDoneIds,
+  canMarkDone,
+  onToggleDone,
+  onShowSimilar,
   onSkillChange,
   onModeChange,
   onAreaChange,
@@ -44,6 +48,9 @@ export default function FindJobsView({
         track={track}
         mode={mode}
         area={area}
+        jobs={jobs}
+        searched={searched}
+        loading={loading}
         onAddFoundJob={onAddFoundJob}
       />
 
@@ -60,7 +67,11 @@ export default function FindJobsView({
           refreshHours={refreshHours}
           onSave={onSave}
           onApply={onApply}
-          appliedListingIds={appliedListingIds}
+          doneReasonsByListing={doneReasonsByListing}
+          manualDoneIds={manualDoneIds}
+          canMarkDone={canMarkDone}
+          onToggleDone={onToggleDone}
+          onShowSimilar={onShowSimilar}
           resumeText={resumeText}
           skillText={skillText}
           request={request}
