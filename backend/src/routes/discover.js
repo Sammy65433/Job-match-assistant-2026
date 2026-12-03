@@ -4,8 +4,8 @@ import { discoverAudioJobs } from "../audio.js";
 import { AREAS, AUDIO_MODES, DISCOVERY_TRACKS } from "../config.js";
 import { discoverRemoteJobs } from "../discover.js";
 import { discoverHybridJobs } from "../hybrid.js";
-import { withScores } from "../listingScore.js";
 import { getRefreshStatus } from "../refresh.js";
+import { scoringStatus, withScores } from "../scoringEngine.js";
 import { parseSkillsQuery } from "../validation.js";
 
 const router = Router();
@@ -19,7 +19,7 @@ function refreshTtlHours() {
 } // end refreshTtlHours
 
 router.get("/status", (_req, res) => {
-  res.json(getRefreshStatus());
+  res.json({ ...getRefreshStatus(), scoring: scoringStatus() });
 });
 
 router.get("/remote", async (req, res) => {

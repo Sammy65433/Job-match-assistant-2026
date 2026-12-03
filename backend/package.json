@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "build:native": "node scripts/build-native.mjs",
+    "bench:scoring": "node scripts/benchmark-scoring.mjs",
+    "test": "node scripts/parity-scoring.mjs",
+    "test:native": "node scripts/parity-scoring.mjs --require-native"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

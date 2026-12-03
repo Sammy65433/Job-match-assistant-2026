@@ -17,6 +17,7 @@ Express API and MongoDB data layer for account access, job discovery, saved list
 - Reads company job boards from Greenhouse, Lever, Ashby, SmartRecruiters, and Workable (`data/companyBoards.js`).
 - Refreshes every discovery source automatically every `JOB_REFRESH_HOURS` (default 12) and on startup. `/api/discover/status` reports the last and next refresh. Jooble uses a separate 24-hour cache, one bounded retry on 429/5xx, and up to 72 hours of stale fallback instead of clearing all caches on every refresh.
 - Supports pasted-job skill previews and limited resume keyword checks.
+- Scores discovery listings with an optional Rust native module; the original JavaScript scorer remains the fallback. See `rust-core/README.md`.
 - Saves account-scoped company profiles with user-entered research, job details, application answers, and generated interview questions and answers.
 - Uses Gemini only on information supplied by the signed-in user; company lookups and invented experience are deliberately excluded.
 
@@ -32,6 +33,8 @@ npm run dev
 ```
 
 The local API normally uses port `5003`. Render supplies its own `PORT`; the deployed server must listen on `0.0.0.0`.
+
+To enable native scoring locally, install Rust and run `npm run build:native` once. Without the built module, the API uses the JavaScript scorer. Set `USE_RUST_SCORING=0` to force JavaScript. `GET /api/discover/status` reports which engine is active.
 
 Configure server-side variables privately:
 

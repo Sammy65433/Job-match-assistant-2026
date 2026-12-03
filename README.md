@@ -81,6 +81,7 @@ React/Vite frontend
     ▼
 Express API
     ├── Job-source adapters and cached discovery
+    ├── Optional Rust scoring core (native module, JS fallback)
     ├── Email/password and Google identity verification
     ├── Manual skill and keyword-overlap checks
     ├── Google Gemini cover-letter, fit, application-answer, and interview-question generation
@@ -88,6 +89,19 @@ Express API
 ```
 
 The frontend never connects directly to MongoDB. Job-source credentials and the app-auth signing secret stay on the backend.
+
+### Optional Rust scoring core
+
+Discovery scoring (scanning every listing for every known skill phrase) can run in a small Rust native module instead of JavaScript. It is used automatically when built and keeps the JavaScript scorer as a fallback:
+
+```bash
+cd backend
+npm run build:native        # requires Rust: https://rustup.rs
+npm test                    # JS baseline, plus Rust/JS parity when built
+USE_RUST_SCORING=0 npm start  # force the JavaScript scorer
+```
+
+The skill vocabulary and aliases still live in `backend/src/skills.js`; Rust only receives those groups and returns the per-listing score. If the module is missing or throws, requests use the original JavaScript path. See `backend/rust-core/README.md` for parity checks, benchmarks, and the Render Docker deployment.
 
 ## What “match” means
 
@@ -146,6 +160,7 @@ Locally verified:
 - Frontend lint/build plus a headless-browser DOM and layout check of the **Company & interviews** view.
 - Backend smoke checks for edited interview answers, manual external-board saves with applied status, stale-cache fallback, and one bounded Jooble 429 retry.
 - Headless-browser check of Q&A answer editing/saving/persistence, the external-board entry point, the applied checkbox, and horizontal overflow.
+- Rust scoring core: 7 Rust unit tests, 7 Rust/JS parity fixtures, `/api/discover/status` engine reporting, and a synthetic benchmark with identical output.
 
 Still to verify before calling the deployment complete:
 
@@ -153,6 +168,7 @@ Still to verify before calling the deployment complete:
 - Status-update isolation between accounts.
 - Production login, Google OAuth origin, discovery, saving, and reload on Render.
 - Production Gemini generation and the new company routes after the next deployment.
+- The Render Docker build that compiles and loads the Rust scoring module.
 
 ## Deployment and security
 
