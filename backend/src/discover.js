@@ -26,8 +26,9 @@ import {
   SENIOR_TITLE,
   isAiTitle,
   isAiEngineerTitle,
-  isExplicitEntryLevel
+  jobLevel
 } from "./titles.js";
+import { detectIndustries } from "./industries.js";
 
 export { ENTRY_TITLE, SENIOR_TITLE };
 
@@ -115,13 +116,14 @@ function classifyJob(job, track) {
 
   if (locationGroup === "outside-region") return null;
 
+  const level = jobLevel(fixed);
+
   return {
     ...fixed,
     title,
-    levelGroup:
-      fixed.entryLevelListed || isExplicitEntryLevel(title, fixed.description)
-        ? "explicit-entry-level"
-        : "level-unspecified",
+    industries: detectIndustries(fixed),
+    level,
+    levelGroup: level === "entry-level" ? "explicit-entry-level" : "level-unspecified",
     locationGroup
   };
 } // end classifyJob

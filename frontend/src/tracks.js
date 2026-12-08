@@ -54,6 +54,26 @@ export const AREAS = {
   newark: "Newark / NYC area"
 };
 
+export const INDUSTRIES = {
+  healthcare: "Healthcare & medical",
+  finance: "Finance & banking",
+  government: "Government & public sector",
+  aerospace: "Aerospace & defense",
+  energy: "Energy & utilities",
+  education: "Education",
+  nonprofit: "Nonprofit",
+  travel: "Travel & hospitality",
+  retail: "Retail & e-commerce",
+  media: "Media & entertainment",
+  real_estate: "Real estate",
+  manufacturing: "Manufacturing & industrial",
+  technology: "Software & IT"
+};
+
+export const LEVELS = {
+  "entry-level": "New grad / junior / intern"
+};
+
 export const TRACKS = {
   software: {
   label: "Software engineer",

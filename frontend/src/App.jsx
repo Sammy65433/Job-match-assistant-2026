@@ -58,6 +58,8 @@ export default function App() {
 
   const [mode, setMode] = useState("remote");
   const [area, setArea] = useState("newark");
+  const [industry, setIndustry] = useState("");
+  const [level, setLevel] = useState("");
 
   const [customMatch, setCustomMatch] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -269,20 +271,31 @@ export default function App() {
     clearResults();
   } // end changeArea
 
+  function changeIndustry(nextIndustry) {
+    setIndustry(nextIndustry);
+    clearResults();
+  } // end changeIndustry
+
+  function changeLevel(nextLevel) {
+    setLevel(nextLevel);
+    clearResults();
+  } // end changeLevel
+
   function jobsUrl() {
     const skills = encodeURIComponent(skillText);
+    const filters = `industry=${encodeURIComponent(industry)}&level=${encodeURIComponent(level)}`;
     const where = `area=${encodeURIComponent(area)}`;
     const which = `track=${encodeURIComponent(track)}`;
 
     if (track === "audio") {
-      return `/api/discover/audio?${where}&mode=${encodeURIComponent(mode)}&skills=${skills}`;
+      return `/api/discover/audio?${where}&mode=${encodeURIComponent(mode)}&skills=${skills}&${filters}`;
     } // end if audio
 
     if (mode === "hybrid") {
-      return `/api/discover/hybrid?${which}&${where}&skills=${skills}`;
+      return `/api/discover/hybrid?${which}&${where}&skills=${skills}&${filters}`;
     } // end if hybrid
 
-    return `/api/discover/remote?${which}&skills=${skills}`;
+    return `/api/discover/remote?${which}&skills=${skills}&${filters}`;
   } // end jobsUrl
 
   async function loadRemoteJobs() {
@@ -555,6 +568,8 @@ export default function App() {
           track={track}
           mode={mode}
           area={area}
+          industry={industry}
+          level={level}
           skillText={skillText}
           loading={remoteLoading}
           jobs={remoteJobs}
@@ -576,6 +591,8 @@ export default function App() {
           }
           onModeChange={changeMode}
           onAreaChange={changeArea}
+          onIndustryChange={changeIndustry}
+          onLevelChange={changeLevel}
           onSubmit={findRealJobs}
           onSave={saveListing}
           onApply={applyListing}

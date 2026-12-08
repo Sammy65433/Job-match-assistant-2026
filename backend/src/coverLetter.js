@@ -23,6 +23,8 @@ Hard rules:
 10. Do not add qualifiers such as real-time, large-scale, enterprise, or production-grade unless the profile uses them.
 11. Output only the letter. No markdown, headings, bullets, notes, or commentary.`;
 
+const VARIATION_RULE = `12. If PREVIOUS LETTERS are provided, write a clearly different letter: use a different opening sentence, paragraph order, and phrasing. Do not reuse sentences or distinctive wording from them.`;
+
 function clean(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 } // end clean
@@ -51,7 +53,8 @@ export function buildCoverLetterPrompt({
   jobDescription,
   resumeText,
   tone,
-  profile
+  profile,
+  previousLetters = []
 }) {
   const safeProfile = profile && typeof profile === "object" ? profile : {};
   const name = clean(safeProfile.fullName, 120) || "the applicant";
@@ -74,15 +77,24 @@ Tone: ${COVER_LETTER_TONES[tone] || COVER_LETTER_TONES.professional}
 Pasted info:
 ${clean(jobDescription, 15000) || "Not provided"}
 
-Write the cover letter now.`;
+${
+  Array.isArray(previousLetters) && previousLetters.length
+    ? `PREVIOUS LETTERS (already sent or saved — write a clearly different one)\n${previousLetters
+        .slice(0, 3)
+        .map((letter, index) => `--- Previous letter ${index + 1} ---\n${clean(letter, 4000)}`)
+        .join("\n\n")}\n`
+    : ""
+}Write the cover letter now.`;
 } // end buildCoverLetterPrompt
 
 export async function generateCoverLetter(input) {
   const name = clean(input?.profile?.fullName, 120) || "the applicant";
   const prompt = buildCoverLetterPrompt(input);
+  const hasPrevious =
+    Array.isArray(input?.previousLetters) && input.previousLetters.length > 0;
 
   const { text, model } = await generateGeminiText({
-    system: SYSTEM_PROMPT,
+    system: hasPrevious ? `${SYSTEM_PROMPT}\n${VARIATION_RULE}` : SYSTEM_PROMPT,
     prompt,
     maxOutputTokens: 1600,
     temperature: 0.55,

@@ -1,14 +1,18 @@
-import { AREAS, MODES, TRACKS } from "./tracks.js";
+import { AREAS, INDUSTRIES, LEVELS, MODES, TRACKS } from "./tracks.js";
 
 export default function JobSearchForm({
   track,
   mode,
   area,
+  industry,
+  level,
   skillText,
   loading,
   onSkillChange,
   onModeChange,
   onAreaChange,
+  onIndustryChange,
+  onLevelChange,
   onSubmit
 }) {
   return (
@@ -52,6 +56,34 @@ export default function JobSearchForm({
           </select>
         </>
       )}
+
+      <label htmlFor="industry">Industry</label>
+      <select
+        id="industry"
+        value={industry}
+        onChange={(event) => onIndustryChange(event.target.value)}
+      >
+        <option value="">All industries</option>
+        {Object.entries(INDUSTRIES).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+
+      <label htmlFor="level">Level</label>
+      <select
+        id="level"
+        value={level}
+        onChange={(event) => onLevelChange(event.target.value)}
+      >
+        <option value="">All levels</option>
+        {Object.entries(LEVELS).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
 
       <p>
         Your skills are used to estimate a 1.0–10.0 fit score on each

@@ -119,13 +119,23 @@ router.post("/", generateLimiter, async (req, res) => {
   }
 
   try {
+    const recent = await CoverLetter.find({
+      ownerId: req.jobUser.id,
+      track
+    })
+      .sort({ updatedAt: -1 })
+      .limit(3)
+      .select("letter")
+      .lean();
+
     const { letter, model } = await generateCoverLetter({
       company: cleanedCompany,
       role: cleanedRole,
       jobDescription: cleanedJob,
       resumeText: cleanedResume,
       tone: cleanedTone,
-      profile: sanitizeProfile(profile)
+      profile: sanitizeProfile(profile),
+      previousLetters: recent.map((draft) => draft.letter)
     });
 
     const draft = await CoverLetter.create({

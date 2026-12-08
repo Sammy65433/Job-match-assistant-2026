@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import {
   BellRing,
   BriefcaseBusiness,
+  Building2,
   ExternalLink,
   MapPin,
   SearchCheck
@@ -13,6 +14,7 @@ import { listingDoneKey, postedDateInfo } from "./listingKeys.js";
 import {
   fitForScore,
   formatScore,
+  INDUSTRIES,
   MATCH_ALERT_THRESHOLD,
   MODES
 } from "./tracks.js";
@@ -155,6 +157,20 @@ function JobCard({
       {job.workMode && (
         <p>
           <strong>Work type:</strong> {MODES[job.workMode] || job.workMode}
+        </p>
+      )}
+
+      {job.level === "entry-level" && (
+        <p>
+          <strong>Level:</strong> New grad / junior / intern
+        </p>
+      )}
+
+      {Array.isArray(job.industries) && job.industries.length > 0 && (
+        <p>
+          <Building2 size={16} aria-hidden="true" />
+          <strong>Industry:</strong>{" "}
+          {job.industries.map((key) => INDUSTRIES[key] || key).join(", ")}
         </p>
       )}
 

@@ -4,11 +4,51 @@ import { discoverAudioJobs } from "../audio.js";
 import { AREAS, AUDIO_MODES, DISCOVERY_TRACKS } from "../config.js";
 import { discoverRemoteJobs } from "../discover.js";
 import { discoverHybridJobs } from "../hybrid.js";
+import { INDUSTRIES, detectIndustries } from "../industries.js";
+import { jobLevel } from "../titles.js";
 import { getRefreshStatus } from "../refresh.js";
 import { scoringStatus, withScores } from "../scoringEngine.js";
 import { parseSkillsQuery } from "../validation.js";
 
 const router = Router();
+
+const LEVELS = ["entry-level", "other"];
+
+function filterParams(query) {
+  const industry =
+    typeof query.industry === "string" ? query.industry.trim() : "";
+  const level = typeof query.level === "string" ? query.level.trim() : "";
+
+  return { industry, level };
+} // end filterParams
+
+function filtersValid({ industry, level }) {
+  return (
+    (!industry || INDUSTRIES.includes(industry)) &&
+    (!level || LEVELS.includes(level))
+  );
+} // end filtersValid
+
+function applyJobFilters(jobs, { industry, level }) {
+  return jobs.filter((job) => {
+    if (industry) {
+      const industries = Array.isArray(job.industries)
+        ? job.industries
+        : detectIndustries(job);
+
+      if (!industries.includes(industry)) return false;
+    } // end if industry
+
+    if (level) {
+      const jobLevelValue =
+        typeof job.level === "string" ? job.level : jobLevel(job);
+
+      if (jobLevelValue !== level) return false;
+    } // end if level
+
+    return true;
+  }); // end filter
+} // end applyJobFilters
 
 function refreshedAt() {
   return getRefreshStatus().lastRefreshAt;
@@ -29,15 +69,22 @@ router.get("/remote", async (req, res) => {
       .json({ error: "Choose a valid discovery track." });
   }
 
+  const filters = filterParams(req.query);
+
+  if (!filtersValid(filters)) {
+    return res.status(400).json({ error: "Choose a valid industry or level." });
+  }
+
   try {
     const { jobs: found, errors, stats } = await discoverRemoteJobs(
       req.query.track
     );
+    const jobs = applyJobFilters(found, filters);
 
     return res.json({
       track: req.query.track,
       jobs: withScores(
-        found,
+        jobs,
         req.query.track,
         parseSkillsQuery(req.query.skills)
       ),
@@ -65,13 +112,20 @@ router.get("/hybrid", async (req, res) => {
     return res.status(400).json({ error: "Choose los_angeles or newark." });
   }
 
+  const filters = filterParams(req.query);
+
+  if (!filtersValid(filters)) {
+    return res.status(400).json({ error: "Choose a valid industry or level." });
+  }
+
   try {
     const { jobs: found, errors, stats } = await discoverHybridJobs(track, area);
+    const jobs = applyJobFilters(found, filters);
 
     return res.json({
       track,
       area,
-      jobs: withScores(found, track, parseSkillsQuery(req.query.skills)),
+      jobs: withScores(jobs, track, parseSkillsQuery(req.query.skills)),
       errors,
       stats,
       updatedAt: refreshedAt(),
@@ -96,8 +150,15 @@ router.get("/audio", async (req, res) => {
       .json({ error: "Choose in-person, hybrid, or remote." });
   }
 
+  const filters = filterParams(req.query);
+
+  if (!filtersValid(filters)) {
+    return res.status(400).json({ error: "Choose a valid industry or level." });
+  }
+
   try {
-    const jobs = await discoverAudioJobs(area, mode);
+    const found = await discoverAudioJobs(area, mode);
+    const jobs = applyJobFilters(found, filters);
 
     if (jobs.length === 0) {
       throw new Error("No audio jobs found.");

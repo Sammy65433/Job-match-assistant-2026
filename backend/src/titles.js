@@ -17,6 +17,20 @@ export function isExplicitEntryLevel(title, description = "") {
   );
 } // end isExplicitEntryLevel
 
+/* "entry-level" covers new grad, junior, and intern titles plus listings
+ * that explicitly advertise entry-level experience in the description.
+ * Everything else is "other" (senior titles are filtered out earlier).
+ */
+export function jobLevel(job) {
+  const title = typeof job?.title === "string" ? job.title : "";
+  const description =
+    typeof job?.description === "string" ? job.description : "";
+
+  return job?.entryLevelListed || isExplicitEntryLevel(title, description)
+    ? "entry-level"
+    : "other";
+} // end jobLevel
+
 /* ---------- AI track title rules ----------
  * Requiring an AI topic plus a technical role keeps sales, training,
  * annotation, and medical-evaluation listings out of the developer track.

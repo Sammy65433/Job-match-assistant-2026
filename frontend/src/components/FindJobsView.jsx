@@ -6,6 +6,8 @@ export default function FindJobsView({
   track,
   mode,
   area,
+  industry,
+  level,
   skillText,
   loading,
   jobs,
@@ -22,6 +24,8 @@ export default function FindJobsView({
   onSkillChange,
   onModeChange,
   onAreaChange,
+  onIndustryChange,
+  onLevelChange,
   onSubmit,
   onSave,
   onApply,
@@ -35,11 +39,15 @@ export default function FindJobsView({
         track={track}
         mode={mode}
         area={area}
+        industry={industry}
+        level={level}
         skillText={skillText}
         loading={loading}
         onSkillChange={onSkillChange}
         onModeChange={onModeChange}
         onAreaChange={onAreaChange}
+        onIndustryChange={onIndustryChange}
+        onLevelChange={onLevelChange}
         onSubmit={onSubmit}
       />
 
