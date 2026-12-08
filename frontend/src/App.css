@@ -351,12 +351,13 @@
   vertical-align: middle;
 } /* end job icons */
 
-.page .job .company-logo {
+.company-logo {
   width: 22px;
   height: 22px;
   border-radius: 5px;
   object-fit: contain;
   flex-shrink: 0;
+  vertical-align: middle;
 } /* end company logo */
 
 /* ---------- External job board links ---------- */

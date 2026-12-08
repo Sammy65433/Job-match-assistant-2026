@@ -236,7 +236,7 @@ export async function discoverRemoteJobs(track) {
     }
   ]; // end loaders
 
-  if (process.env.RAPIDAPI_KEY) {
+  if (process.env.OPENWEBNINJA_API_KEY || process.env.RAPIDAPI_KEY) {
     loaders.push({
       name: "JSearch",
       run: () =>

@@ -2,12 +2,15 @@ import { cached } from "./cache.js";
 import { CACHE_TTL_MS } from "./config.js";
 import { repairText, stripHtml } from "./text.js";
 
-/* JSearch via RapidAPI aggregates Indeed, LinkedIn, Glassdoor, and
- * ZipRecruiter. Free tier is ~200 requests/month, so results are cached
- * for 24 hours and only fetched once per track per day.
+/* JSearch aggregates Google for Jobs (Indeed, LinkedIn, Glassdoor,
+ * ZipRecruiter, etc.). Two ways to call it:
+ *   1. Direct OpenWeb Ninja API — OPENWEBNINJA_API_KEY (ak_... key)
+ *   2. RapidAPI proxy — RAPIDAPI_KEY (x-rapidapi-key header)
+ * Results are cached for 24 hours to stretch the free quota.
  */
-const JSEARCH_URL = "https://jsearch.p.rapidapi.com/search";
-const JSEARCH_HOST = "jsearch.p.rapidapi.com";
+const DIRECT_URL = "https://api.openwebninja.com/jsearch/search-v2";
+const RAPIDAPI_URL = "https://jsearch.p.rapidapi.com/search-v2";
+const RAPIDAPI_HOST = "jsearch.p.rapidapi.com";
 const JSEARCH_CACHE_MS = 24 * 60 * 60 * 1000;
 
 const TRACK_QUERY = {
@@ -37,13 +40,102 @@ function postedAt(job) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 } // end postedAt
 
+function salaryLabel(job) {
+  const min = Number(job?.job_min_salary);
+  const max = Number(job?.job_max_salary);
+
+  if (Number.isFinite(min) && Number.isFinite(max) && min > 0 && max > 0) {
+    return `$${min.toLocaleString()}–$${max.toLocaleString()}`;
+  } // end if range
+
+  const single = Number.isFinite(min) && min > 0 ? min : max;
+  return Number.isFinite(single) && single > 0
+    ? `From $${single.toLocaleString()}`
+    : "";
+} // end salaryLabel
+
+function normalize(job) {
+  return {
+    id: `jsearch-${job.job_id || job.job_apply_link || job.job_title}`,
+    title: repairText(job.job_title || ""),
+    company:
+      repairText(job.employer_name || "") || "Company not listed",
+    companyLogo:
+      typeof job.employer_logo === "string" &&
+      /^https:\/\//i.test(job.employer_logo)
+        ? job.employer_logo
+        : "",
+    location: repairText(remoteLabel(job)),
+    description: stripHtml(repairText(job.job_description || "")),
+    postedAt: postedAt(job),
+    salary: salaryLabel(job),
+    url:
+      typeof job.job_apply_link === "string" &&
+      /^https:\/\//i.test(job.job_apply_link)
+        ? job.job_apply_link
+        : null,
+    source: "JSearch"
+  };
+} // end normalize
+
+async function fetchDirect(query, apiKey) {
+  const url = new URL(DIRECT_URL);
+  url.searchParams.set("query", query);
+  url.searchParams.set("country", COUNTRY);
+  url.searchParams.set("num_pages", "1");
+  url.searchParams.set("work_from_home", "true");
+  url.searchParams.set("date_posted", "month");
+
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
+    headers: { "X-API-Key": apiKey }
+  });
+
+  if (!response.ok) {
+    throw new Error(`JSearch returned ${response.status}`);
+  } // end if not ok
+
+  const data = await response.json();
+  const jobs = Array.isArray(data?.data?.jobs)
+    ? data.data.jobs
+    : Array.isArray(data?.data)
+      ? data.data
+      : [];
+
+  return jobs.map(normalize);
+} // end fetchDirect
+
+async function fetchRapidApi(query, apiKey) {
+  const url = new URL(RAPIDAPI_URL);
+  url.searchParams.set("query", query);
+  url.searchParams.set("country", COUNTRY);
+  url.searchParams.set("num_pages", "1");
+  url.searchParams.set("date_posted", "month");
+  url.searchParams.set("work_from_home", "true");
+
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      "x-rapidapi-key": apiKey,
+      "x-rapidapi-host": RAPIDAPI_HOST
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`JSearch returned ${response.status}`);
+  } // end if not ok
+
+  const data = await response.json();
+  const jobs = Array.isArray(data?.data?.jobs)
+    ? data.data.jobs
+    : Array.isArray(data?.data)
+      ? data.data
+      : [];
+
+  return jobs.map(normalize);
+} // end fetchRapidApi
+
 export async function getJSearchJobs(track) {
-  const apiKey = process.env.RAPIDAPI_KEY;
-
-  if (!apiKey) {
-    throw new Error("RAPIDAPI_KEY is not configured.");
-  } // end if missing key
-
   const query = TRACK_QUERY[track];
 
   if (!query) {
@@ -51,44 +143,14 @@ export async function getJSearchJobs(track) {
   } // end if invalid track
 
   return cached(`jsearch-${track}`, JSEARCH_CACHE_MS, async () => {
-    const url = new URL(JSEARCH_URL);
-    url.searchParams.set("query", query);
-    url.searchParams.set("page", "1");
-    url.searchParams.set("num_pages", "1");
-    url.searchParams.set("date_posted", "month");
-    url.searchParams.set("country", COUNTRY);
+    if (process.env.OPENWEBNINJA_API_KEY) {
+      return fetchDirect(query, process.env.OPENWEBNINJA_API_KEY);
+    } // end if direct key
 
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(15000),
-      headers: {
-        "x-rapidapi-key": apiKey,
-        "x-rapidapi-host": JSEARCH_HOST
-      }
-    });
+    if (process.env.RAPIDAPI_KEY) {
+      return fetchRapidApi(query, process.env.RAPIDAPI_KEY);
+    } // end if rapidapi key
 
-    if (!response.ok) {
-      throw new Error(`JSearch returned ${response.status}`);
-    } // end if not ok
-
-    const data = await response.json();
-    const list = Array.isArray(data?.data) ? data.data : [];
-
-    return list
-      .filter((job) => job?.job_is_remote === true)
-      .map((job) => ({
-        id: `jsearch-${job.job_id || job.job_apply_link || job.job_title}`,
-        title: repairText(job.job_title || ""),
-        company: repairText(job.employer_name || "") || "Company not listed",
-        location: repairText(remoteLabel(job)),
-        description: stripHtml(repairText(job.job_description || "")),
-        postedAt: postedAt(job),
-        url:
-          typeof job.job_apply_link === "string" &&
-          /^https:\/\//i.test(job.job_apply_link)
-            ? job.job_apply_link
-            : null,
-        source: "JSearch"
-      }))
-      .filter((job) => job.url && job.title);
+    throw new Error("No JSearch API key configured.");
   });
 } // end getJSearchJobs

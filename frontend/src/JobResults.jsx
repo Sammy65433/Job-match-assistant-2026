@@ -11,6 +11,7 @@ import {
 import SaveListingButton from "./SaveListingButton.jsx";
 import FitExplainer from "./components/FitExplainer.jsx";
 import { descriptionText } from "./descriptionText.js";
+import { jobLogo } from "./favicon.js";
 import { listingDoneKey, postedDateInfo } from "./listingKeys.js";
 import {
   fitForScore,
@@ -159,9 +160,9 @@ function JobCard({
       )}
 
       <h3>
-        {job.companyLogo && (
+        {jobLogo(job) && (
           <img
-            src={job.companyLogo}
+            src={jobLogo(job)}
             alt=""
             className="company-logo"
             loading="lazy"

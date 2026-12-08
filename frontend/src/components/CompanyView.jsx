@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Building2, Copy, Download, PenLine, Printer, Trash2 } from "lucide-react";
 
 import { DEFAULT_PROFILE } from "../profileDefaults.js";
+import { faviconUrl } from "../favicon.js";
 import { starterTextFor } from "../resumeStarters.js";
 
 function escapeHtml(value) {
@@ -652,6 +653,14 @@ export default function CompanyView({
                   aria-current={item._id === selectedId ? "true" : undefined}
                   onClick={() => openProfile(item)}
                 >
+                  {faviconUrl(item.website) && (
+                    <img
+                      src={faviconUrl(item.website)}
+                      alt=""
+                      className="company-logo"
+                      loading="lazy"
+                    />
+                  )}
                   <strong>{item.company}</strong>
                   <span>
                     {item.jobTitle || "No role saved"} · Updated{" "}
