@@ -19,6 +19,46 @@ const RETRY_DELAY_MS = 2000;
  */
 const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504]);
 
+/* Local Ollama fallback: when Gemini is saturated, a locally hosted model
+ * can still answer. Disabled unless OLLAMA_FALLBACK=1 (or "true") so
+ * production without Ollama is unaffected.
+ */
+const OLLAMA_FALLBACK_ENABLED = ["1", "true"].includes(
+  String(process.env.OLLAMA_FALLBACK || "").toLowerCase()
+);
+const OLLAMA_HOST = process.env.OLLAMA_HOST || "http://localhost:11434";
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "llama3.2:1b";
+
+async function generateOllamaText({ system, prompt, maxOutputTokens, timeoutMs }) {
+  const remaining = Math.max(timeoutMs, 5000);
+
+  const response = await fetch(`${OLLAMA_HOST}/api/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: OLLAMA_MODEL,
+      system,
+      prompt,
+      stream: false,
+      options: { num_predict: maxOutputTokens, temperature: 0.6 }
+    }),
+    signal: AbortSignal.timeout(Math.min(remaining, 120000))
+  });
+
+  if (!response.ok) {
+    throw new GeminiError(`Local model returned ${response.status}.`, 502);
+  }
+
+  const data = await response.json();
+  const text = typeof data?.response === "string" ? data.response.trim() : "";
+
+  if (!text) {
+    throw new GeminiError("The local model returned an empty response.", 502);
+  }
+
+  return { text, model: `ollama:${OLLAMA_MODEL}` };
+} // end generateOllamaText
+
 export class GeminiError extends Error {
   constructor(message, status) {
     super(message);
@@ -158,6 +198,22 @@ export async function generateGeminiText({
     if (!TRANSIENT_STATUSES.has(lastError?.status)) break;
   } // end for pass
 
-  throw lastError ??
+  const failure =
+    lastError ??
     new GeminiError("The AI service could not complete the request.", 502);
+
+  if (OLLAMA_FALLBACK_ENABLED) {
+    try {
+      return await generateOllamaText({
+        system,
+        prompt,
+        maxOutputTokens,
+        timeoutMs: Math.max(timeoutMs, 60000)
+      });
+    } catch {
+      // Local model unavailable or failed — surface the original error.
+    }
+  }
+
+  throw failure;
 } // end generateGeminiText

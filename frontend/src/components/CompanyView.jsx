@@ -70,6 +70,8 @@ export default function CompanyView({
   const [generatingInterview, setGeneratingInterview] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(() => prefill?.notice || "");
+  const [preview, setPreview] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   const requestRef = useRef(request);
   const prefillRef = useRef(prefill);
@@ -259,6 +261,50 @@ export default function CompanyView({
       setSaving(false);
     } // end try/catch
   } // end saveCompany
+
+  async function fetchPreview() {
+    const raw = website.trim();
+
+    if (!raw) {
+      setError("Enter a website URL first.");
+      return;
+    } // end if missing url
+
+    const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+
+    clearMessages();
+    setPreviewLoading(true);
+
+    try {
+      const data = await requestRef.current(
+        `/api/companies/preview?url=${encodeURIComponent(withScheme)}`
+      );
+      setPreview(data.preview || null);
+      setNotice("Site preview loaded. Review it before adding to notes.");
+    } catch (err) {
+      setError(err.message);
+      setPreview(null);
+    } finally {
+      setPreviewLoading(false);
+    }
+  } // end fetchPreview
+
+  function addPreviewToNotes() {
+    if (!preview) return;
+
+    const lines = [preview.title, preview.description]
+      .map((line) => String(line || "").trim())
+      .filter(Boolean);
+
+    if (!lines.length) return;
+
+    const block = `Website preview (${preview.url}):\n${lines.join("\n")}`;
+
+    setNotes((current) =>
+      current.trim() ? `${current.trim()}\n\n${block}` : block
+    );
+    setNotice("Preview added to research notes.");
+  } // end addPreviewToNotes
 
   async function deleteCompany() {
     if (!selectedId) return;
@@ -636,8 +682,45 @@ export default function CompanyView({
               type="text"
               maxLength={300}
               value={website}
-              onChange={(event) => setWebsite(event.target.value)}
+              onChange={(event) => {
+                setWebsite(event.target.value);
+                setPreview(null);
+              }}
             />
+            <button
+              type="button"
+              className="secondary"
+              disabled={previewLoading || !website.trim()}
+              onClick={fetchPreview}
+            >
+              {previewLoading ? "Fetching..." : "Fetch site preview"}
+            </button>
+            {preview && (
+              <div className="company-preview">
+                {preview.title && <strong>{preview.title}</strong>}
+                {preview.description && <p>{preview.description}</p>}
+                {preview.screenshot && (
+                  <a
+                    href={preview.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      src={preview.screenshot}
+                      alt={`${company || "Company"} website preview`}
+                      loading="lazy"
+                    />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={addPreviewToNotes}
+                >
+                  Add to research notes
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

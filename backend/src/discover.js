@@ -15,6 +15,8 @@ import { getHackerNewsJobs, selectHackerNewsJobs } from "./hackernews.js";
 import { getUsaJobs } from "./usajobs.js";
 import { getReedJobs } from "./reed.js";
 import { getFindworkJobs } from "./findwork.js";
+import { getWeWorkRemotelyJobs } from "./wwr.js";
+import { getJSearchJobs } from "./jsearch.js";
 import {
   CACHE_TTL_MS,
   JOOBLE_CACHE_MS,
@@ -226,8 +228,23 @@ export async function discoverRemoteJobs(track) {
       run: () =>
         cached("remotejobs-all", CACHE_TTL_MS, getRemoteJobsOrgJobs)
     },
-    { name: "Company boards", run: () => loadRemoteBoards() }
+    { name: "Company boards", run: () => loadRemoteBoards() },
+    {
+      name: "We Work Remotely",
+      run: () =>
+        cached("weworkremotely", CACHE_TTL_MS, getWeWorkRemotelyJobs)
+    }
   ]; // end loaders
+
+  if (process.env.RAPIDAPI_KEY) {
+    loaders.push({
+      name: "JSearch",
+      run: () =>
+        cached(`jsearch-${track}`, CACHE_TTL_MS, () =>
+          getJSearchJobs(track)
+        )
+    });
+  } // end if JSearch configured
 
   if (process.env.USAJOBS_API_KEY && process.env.USAJOBS_EMAIL) {
     loaders.push({

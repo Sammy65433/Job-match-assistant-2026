@@ -32,6 +32,9 @@ export const SOURCES = [
   "Arbeitnow",
   "RemoShift",
   "RemoteJobs.org",
+  "We Work Remotely",
+  "JSearch",
+  "Careerjet",
   "USAJOBS",
   "Reed",
   "Findwork"

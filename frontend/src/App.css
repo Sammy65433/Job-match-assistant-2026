@@ -351,6 +351,14 @@
   vertical-align: middle;
 } /* end job icons */
 
+.page .job .company-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: contain;
+  flex-shrink: 0;
+} /* end company logo */
+
 /* ---------- External job board links ---------- */
 .page .external-boards {
   display: grid;
@@ -1206,4 +1214,25 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+/* ---------- Company website preview ---------- */
+.page .company-preview {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border, #d0d7de);
+  border-radius: 8px;
+  background: var(--panel, #f6f8fa);
+} /* end company preview */
+
+.page .company-preview p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.page .company-preview img {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border, #d0d7de);
 }

@@ -1,5 +1,5 @@
 import { CACHE_TTL_MS } from "./config.js";
-import { repairText, stripHtml } from "./text.js";
+import { asHttpsUrl, repairText, stripHtml } from "./text.js";
 import { isAiTitle, isAiEngineerTitle } from "./titles.js";
 
 const REMOTIVE_URL = "https://remotive.com/api/remote-jobs";
@@ -51,6 +51,7 @@ async function fetchJobs() {
       category: cleanText(job.category),
       location: repairText(job.candidate_required_location),
       description: repairText(stripHtml(job.description)),
+      companyLogo: asHttpsUrl(job.company_logo),
       url: job.url,
       source: "Remotive"
     }));

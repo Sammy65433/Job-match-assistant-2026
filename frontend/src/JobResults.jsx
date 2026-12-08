@@ -3,6 +3,7 @@ import {
   BellRing,
   BriefcaseBusiness,
   Building2,
+  DollarSign,
   ExternalLink,
   MapPin,
   SearchCheck
@@ -42,6 +43,9 @@ const SOURCE_URLS = {
   Arbeitnow: "https://www.arbeitnow.com",
   RemoShift: "https://remoshift.com",
   "RemoteJobs.org": "https://remotejobs.org",
+  "We Work Remotely": "https://weworkremotely.com",
+  JSearch: "https://jsearch.com",
+  Careerjet: "https://www.careerjet.com",
   USAJOBS: "https://www.usajobs.gov",
   Reed: "https://www.reed.co.uk",
   Findwork: "https://findwork.dev"
@@ -155,6 +159,14 @@ function JobCard({
       )}
 
       <h3>
+        {job.companyLogo && (
+          <img
+            src={job.companyLogo}
+            alt=""
+            className="company-logo"
+            loading="lazy"
+          />
+        )}
         <BriefcaseBusiness size={18} aria-hidden="true" />
         {job.title} · {job.company || "Company not listed"}
       </h3>
@@ -163,6 +175,13 @@ function JobCard({
         <MapPin size={16} aria-hidden="true" />
         {job.location || "Location not specified"}
       </p>
+
+      {job.salary && (
+        <p>
+          <DollarSign size={16} aria-hidden="true" />
+          <strong>Salary:</strong> {job.salary}
+        </p>
+      )}
 
       {job.workMode && (
         <p>

@@ -3,6 +3,7 @@ import { getMuseJobs } from "./muse.js";
 import { getAllBoardJobs } from "./boards.js";
 import { COMPANY_BOARDS } from "../data/companyBoards.js";
 import { searchAdzunaJobs } from "./adzuna.js";
+import { getCareerjetJobs } from "./careerjet.js";
 import { getJoobleJobs } from "./jooble.js";
 import { runLoaders, statsKey } from "./loaders.js";
 import { titleMatchesTrack, SENIOR_TITLE } from "./discover.js";
@@ -125,6 +126,13 @@ export async function discoverHybridJobs(track, area) {
       } // end run
     }
   ]; // end loaders
+
+  if (process.env.CAREERJET_AFFID) {
+    loaders.push({
+      name: "Careerjet",
+      run: () => getCareerjetJobs(track, area)
+    });
+  } // end if Careerjet configured
 
   const { jobs, errors, stats } = await runLoaders(loaders);
   const seen = new Set();

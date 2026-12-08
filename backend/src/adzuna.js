@@ -69,6 +69,22 @@ function validRedirectUrl(value) {
   }
 } // end validRedirectUrl
 
+function salaryLabel(job) {
+  const min = Number(job.salary_min);
+  const max = Number(job.salary_max);
+
+  if (!Number.isFinite(min) && !Number.isFinite(max)) return "";
+
+  const fmt = (value) =>
+    `$${Math.round(value).toLocaleString("en-US")}`;
+
+  if (Number.isFinite(min) && Number.isFinite(max)) {
+    return `${fmt(min)}–${fmt(max)}`;
+  }
+
+  return Number.isFinite(min) ? `From ${fmt(min)}` : `Up to ${fmt(max)}`;
+} // end salaryLabel
+
 function credentials() {
   const appId = process.env.ADZUNA_APP_ID;
   const appKey = process.env.ADZUNA_APP_KEY;
@@ -146,6 +162,7 @@ export async function searchAdzunaAudioJobs(area, mode = "in-person") {
         location: job.location?.display_name || search.label,
         description: job.description || "",
         postedAt: job.created || null,
+        salary: salaryLabel(job),
         url: job.redirect_url,
         source: "Adzuna",
         ...classifyAudioJob(job)
@@ -182,6 +199,7 @@ export async function searchAdzunaJobs(what, area) {
         company: job.company?.display_name || "Company not listed",
         location: job.location?.display_name || search.label,
         description: job.description || "",
+        salary: salaryLabel(job),
         url: job.redirect_url,
         source: "Adzuna"
       }));

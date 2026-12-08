@@ -112,6 +112,51 @@ async function findOwned(id, ownerId) {
 
 router.use(requireJobUser);
 
+/* Microlink proxy: fetches a company's public website metadata (title,
+ * description, screenshot) for interview-prep context. Free tier, no key.
+ */
+router.get("/preview", async (req, res) => {
+  const raw = clean(req.query.url, 500);
+
+  let target;
+  try {
+    target = new URL(raw);
+  } catch {
+    return res.status(400).json({ error: "Provide a valid https URL." });
+  } // end if bad url
+
+  if (target.protocol !== "https:") {
+    return res.status(400).json({ error: "Provide a valid https URL." });
+  }
+
+  try {
+    const upstream = await fetch(
+      `https://api.microlink.io?url=${encodeURIComponent(target.toString())}&screenshot=true&meta=false`,
+      { signal: AbortSignal.timeout(15000) }
+    );
+
+    if (!upstream.ok) {
+      return res.status(502).json({ error: "Could not fetch site preview." });
+    }
+
+    const data = await upstream.json();
+    const info = data?.data || {};
+
+    return res.json({
+      preview: {
+        url: info.url || target.toString(),
+        title: clean(info.title, 300),
+        description: clean(info.description, 1000),
+        image: typeof info.image?.url === "string" ? info.image.url : "",
+        screenshot:
+          typeof info.screenshot?.url === "string" ? info.screenshot.url : ""
+      }
+    });
+  } catch (error) {
+    return res.status(502).json({ error: "Could not fetch site preview." });
+  }
+});
+
 router.get("/", async (req, res) => {
   try {
     const profiles = await CompanyProfile.find({ ownerId: req.jobUser.id })
