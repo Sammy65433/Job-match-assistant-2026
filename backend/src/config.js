@@ -55,5 +55,5 @@ export const CACHE_TTL_MS = CACHE_TTL_HOURS * HOUR_MS;
  * results longer and reuse the last successful response if a refresh is
  * rejected with a rate-limit error.
  */
-export const JOOBLE_CACHE_MS = 24 * HOUR_MS;
+export const JOOBLE_CACHE_MS = 48 * HOUR_MS;
 export const JOOBLE_STALE_MS = 72 * HOUR_MS;
