@@ -11,6 +11,13 @@ const GEMINI_BASE =
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 const MAX_ATTEMPT_MS = 12000;
+const MAX_PASSES = 2;
+const RETRY_DELAY_MS = 2000;
+
+/* Statuses worth a second pass: Google overload (429/503), upstream errors,
+ * timeouts, and empty responses are usually transient on the free tier.
+ */
+const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 export class GeminiError extends Error {
   constructor(message, status) {
@@ -61,10 +68,16 @@ export async function generateGeminiText({
     );
   } // end if no key
 
-  const deadline = Date.now() + timeoutMs;
   let lastError = null;
 
-  for (const model of modelsToTry()) {
+  for (let pass = 0; pass < MAX_PASSES; pass++) {
+    if (pass > 0) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    }
+
+    const deadline = Date.now() + timeoutMs;
+
+    for (const model of modelsToTry()) {
     const remaining = deadline - Date.now();
 
     if (remaining < 2000) break;
@@ -138,7 +151,12 @@ export async function generateGeminiText({
 
       lastError = failure;
     } // end try/catch
-  } // end for
+    } // end for model
+
+    // Second pass only helps transient failures; auth and safety blocks
+    // already threw above.
+    if (!TRANSIENT_STATUSES.has(lastError?.status)) break;
+  } // end for pass
 
   throw lastError ??
     new GeminiError("The AI service could not complete the request.", 502);

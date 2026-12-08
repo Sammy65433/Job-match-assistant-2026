@@ -13,6 +13,13 @@ export default function FitExplainer({
   matchScore = null,
   matchedSkills = [],
   missingSkills = [],
+  requiredMatched = null,
+  requiredTotal = null,
+  preferredMatched = null,
+  preferredTotal = null,
+  industries = [],
+  level = "",
+  workMode = "",
   request
 }) {
   const [result, setResult] = useState(null);
@@ -25,7 +32,9 @@ export default function FitExplainer({
     description,
     resumeText,
     skillText,
-    matchScore
+    matchScore,
+    requiredMatched,
+    requiredTotal
   ].join("|");
 
   const explanation =
@@ -51,7 +60,14 @@ export default function FitExplainer({
           skills: parseSkills(skillText),
           matchScore,
           matchedSkills,
-          missingSkills
+          missingSkills,
+          requiredMatched,
+          requiredTotal,
+          preferredMatched,
+          preferredTotal,
+          industries,
+          level,
+          workMode
         })
       });
 

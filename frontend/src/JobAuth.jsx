@@ -4,6 +4,7 @@ import { Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 let scriptPromise;
+let googleInitializedFor = null;
 
 function loadGoogleScript() {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -33,6 +34,32 @@ export default function JobAuth({ onAuthenticated, request }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const googleButtonRef = useRef(null);
+  const mountedRef = useRef(true);
+  const authCallbackRef = useRef(null);
+
+  authCallbackRef.current = async ({ credential }) => {
+    if (!credential || !mountedRef.current) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const data = await request("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential })
+      });
+
+      if (mountedRef.current) {
+        setPassword("");
+        onAuthenticated(data);
+      }
+    } catch (err) {
+      if (mountedRef.current) setError(err.message);
+    } finally {
+      if (mountedRef.current) setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
@@ -44,33 +71,15 @@ export default function JobAuth({ onAuthenticated, request }) {
         await loadGoogleScript();
         if (!active || !googleButtonRef.current) return;
 
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          auto_select: false,
-          callback: async ({ credential }) => {
-            if (!credential || !active) return;
+        if (googleInitializedFor !== GOOGLE_CLIENT_ID) {
+          googleInitializedFor = GOOGLE_CLIENT_ID;
 
-            setBusy(true);
-            setError("");
-
-            try {
-              const data = await request("/api/auth/google", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ credential })
-              });
-
-              if (active) {
-                setPassword("");
-                onAuthenticated(data);
-              }
-            } catch (err) {
-              if (active) setError(err.message);
-            } finally {
-              if (active) setBusy(false);
-            }
-          }
-        });
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            auto_select: false,
+            callback: (response) => authCallbackRef.current?.(response)
+          });
+        }
 
         googleButtonRef.current.replaceChildren();
         window.google.accounts.id.renderButton(googleButtonRef.current, {
@@ -89,6 +98,7 @@ export default function JobAuth({ onAuthenticated, request }) {
 
     return () => {
       active = false;
+      mountedRef.current = false;
     };
   }, [onAuthenticated, request]);
 

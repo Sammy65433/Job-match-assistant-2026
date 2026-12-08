@@ -104,6 +104,16 @@ function MatchLine({ job }) {
       {job.missingSkills?.length > 0 && (
         <p>Listing mentions, not in your skills: {job.missingSkills.join(", ")}</p>
       )}
+
+      {typeof job.requiredTotal === "number" && job.requiredTotal > 0 && (
+        <p>
+          Required skills matched: {job.requiredMatched ?? "?"} of{" "}
+          {job.requiredTotal}
+          {typeof job.preferredTotal === "number" && job.preferredTotal > 0
+            ? ` · preferred: ${job.preferredMatched ?? "?"} of ${job.preferredTotal}`
+            : ""}
+        </p>
+      )}
     </>
   );
 } // end MatchLine
@@ -197,6 +207,13 @@ function JobCard({
         matchScore={typeof job.matchScore === "number" ? job.matchScore : null}
         matchedSkills={job.matchedSkills || []}
         missingSkills={job.missingSkills || []}
+        requiredMatched={job.requiredMatched ?? null}
+        requiredTotal={job.requiredTotal ?? null}
+        preferredMatched={job.preferredMatched ?? null}
+        preferredTotal={job.preferredTotal ?? null}
+        industries={job.industries || []}
+        level={job.level || ""}
+        workMode={job.workMode || ""}
         request={request}
       />
 

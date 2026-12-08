@@ -11,7 +11,7 @@ Rules:
 1. Use only the applicant material, the listing text, and the fit data provided. Do not invent skills, employers, degrees, certifications, or experience.
 2. Never claim the applicant has a skill unless it appears in the applicant skills list or resume text.
 3. Never guarantee an interview, offer, or hiring outcome.
-4. Explain the fit score in plain language: what raised it and what lowered it. The score is a keyword-overlap estimate, not a qualification verdict.
+4. Explain the fit score in plain language: what raised it and what lowered it. The score blends two keyword-overlap estimates: 65% weight on skills found in the listing's requirements section and 35% on skills mentioned anywhere in the listing. It is not a qualification verdict.
 5. If the listing text is short or has no clear requirements, say the score is unreliable.
 6. For each gap, suggest an honest next step: a small project, coursework, or an adjacent skill the applicant already has. Never suggest exaggerating or hiding a gap.
 7. Output plain text only. No markdown bold, headings, code blocks, or tables.
@@ -58,18 +58,42 @@ export function buildFitPrompt({
   skills,
   matchScore,
   matchedSkills,
-  missingSkills
+  missingSkills,
+  requiredMatched,
+  requiredTotal,
+  preferredMatched,
+  preferredTotal,
+  industries,
+  level,
+  workMode
 }) {
   const applicantSkills = cleanList(skills);
   const matched = cleanList(matchedSkills);
   const missing = cleanList(missingSkills);
+  const industryList = cleanList(industries);
+
+  const requirementLine =
+    typeof requiredTotal === "number" && requiredTotal > 0
+      ? `REQUIRED SKILLS: ${requiredMatched ?? "?"} of ${requiredTotal} detected requirement skills are in the applicant profile.` +
+        (typeof preferredTotal === "number" && preferredTotal > 0
+          ? ` PREFERRED / NICE-TO-HAVE SKILLS: ${preferredMatched ?? "?"} of ${preferredTotal} matched.`
+          : "")
+      : "REQUIRED SKILLS: no requirement skills were isolated, so the score relies on overall mentions.";
+
+  const contextLine = [
+    industryList.length ? `INDUSTRY: ${industryList.join(", ")}` : "",
+    level ? `LEVEL: ${clean(level, 40)}` : "",
+    workMode ? `WORK MODE: ${clean(workMode, 40)}` : ""
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return `TRACK: ${clean(track, 40) || "Not provided"}
 ROLE: ${clean(title, 200)}
 COMPANY: ${clean(company, 150) || "Not provided"}
-
-FIT SCORE: ${formatScore(matchScore)}
-The score is the share of skills detected in the listing text that also appear in the applicant skills list. It is not a verified qualification score.
+${contextLine ? `${contextLine}\n` : ""}FIT SCORE: ${formatScore(matchScore)}
+The score blends required-section overlap (65%) and overall skill mentions (35%). It is not a verified qualification score.
+${requirementLine}
 
 MATCHED SKILLS (in the listing and the applicant profile):
 ${matched.join(", ") || "None provided"}
@@ -90,7 +114,19 @@ Explain this fit now.`;
 } // end buildFitPrompt
 
 export async function generateFitExplanation(input) {
-  const prompt = buildFitPrompt(input);
+  const prompt = buildFitPrompt({
+    ...input,
+    requiredMatched:
+      typeof input?.requiredMatched === "number" ? input.requiredMatched : null,
+    requiredTotal:
+      typeof input?.requiredTotal === "number" ? input.requiredTotal : null,
+    preferredMatched:
+      typeof input?.preferredMatched === "number"
+        ? input.preferredMatched
+        : null,
+    preferredTotal:
+      typeof input?.preferredTotal === "number" ? input.preferredTotal : null
+  });
 
   const { text, model } = await generateGeminiText({
     system: SYSTEM_PROMPT,

@@ -50,6 +50,15 @@ function validScore(value) {
   );
 } // end validScore
 
+function validCount(value) {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 500
+  );
+} // end validCount
+
 router.use(requireJobUser);
 
 router.post("/", explainLimiter, async (req, res) => {
@@ -62,7 +71,14 @@ router.post("/", explainLimiter, async (req, res) => {
     skills,
     matchScore,
     matchedSkills,
-    missingSkills
+    missingSkills,
+    requiredMatched,
+    requiredTotal,
+    preferredMatched,
+    preferredTotal,
+    industries,
+    level,
+    workMode
   } = req.body ?? {};
 
   const cleanedTitle = clean(title, MAX_TITLE_LENGTH);
@@ -94,7 +110,14 @@ router.post("/", explainLimiter, async (req, res) => {
       skills: cleanedSkills,
       matchScore: validScore(matchScore) ? matchScore : null,
       matchedSkills: cleanList(matchedSkills),
-      missingSkills: cleanList(missingSkills)
+      missingSkills: cleanList(missingSkills),
+      requiredMatched: validCount(requiredMatched) ? requiredMatched : null,
+      requiredTotal: validCount(requiredTotal) ? requiredTotal : null,
+      preferredMatched: validCount(preferredMatched) ? preferredMatched : null,
+      preferredTotal: validCount(preferredTotal) ? preferredTotal : null,
+      industries: cleanList(industries),
+      level: clean(level, 40),
+      workMode: clean(workMode, 40)
     });
 
     return res.json({ explanation, model });
