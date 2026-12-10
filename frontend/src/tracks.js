@@ -93,12 +93,17 @@ audio: {
 ai: {
   label: "AI solutions developer",
   modes: ["remote", "hybrid"],
-  defaultSkills: "Python, generative AI, LLMs, large language models, prompt engineering, AI application development, REST APIs, JSON, Git, GitHub, uv, pytest, debugging, responsible AI, OpenAI API, Hugging Face, pandas, Streamlit",
+  defaultSkills: "Python, generative AI, LLMs, large language models, prompt engineering, AI application development, RAG, LangChain, FastAPI, Docker, deep learning, REST APIs, JSON, Git, GitHub, uv, pytest, debugging, responsible AI, OpenAI API, Hugging Face, pandas, Streamlit",
 },
 "ai-engineer": {
   label: "AI engineer",
   modes: ["remote", "hybrid"],
-  defaultSkills: "Python, generative AI, LLMs, large language models, prompt engineering, RAG, embeddings, vector databases, OpenAI API, Hugging Face, REST APIs, JSON, pandas, NumPy, SQL, Git, GitHub, uv, pytest, debugging, responsible AI",
+  defaultSkills: "Python, generative AI, LLMs, large language models, prompt engineering, RAG, embeddings, vector databases, LangChain, FastAPI, Docker, deep learning, OpenAI API, Hugging Face, REST APIs, JSON, pandas, NumPy, SQL, Git, GitHub, uv, pytest, debugging, responsible AI",
+},
+"gen-ai-engineer": {
+  label: "Gen AI engineer",
+  modes: ["remote", "hybrid"],
+  defaultSkills: "Python, Generative AI, Generative Artificial Intelligence (AI), GenAI, LLMs, large language models, prompt engineering, RAG, embeddings, vector databases, LangChain, LlamaIndex, FastAPI, Docker, deep learning, OpenAI API, Hugging Face, transformers, model evaluation, fine-tuning, REST APIs, JSON, pandas, NumPy, SQL, Git, GitHub, uv, pytest, debugging, responsible AI",
 },
 
 

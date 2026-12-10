@@ -19,9 +19,7 @@ export default function AppSidebar({
   return (
     <aside className="app-sidebar" aria-label="App sidebar">
       <div className="sidebar-brand">
-        <span className="sidebar-mark" aria-hidden="true">
-          JAT
-        </span>
+        <img src="/JAT.png" alt="Job Match Assistant logo" className="sidebar-logo" />
         <div>
           <strong>Job Match Assistant</strong>
           <p>Track your search</p>

@@ -14,8 +14,9 @@ export default function LoginPage({ request, onAuthenticated, notice }) {
 
           <h1>Find Work That Fits Your Skills.</h1>
           <p>
-            Explore software, data, audio, AI engineering, and AI solutions
-            jobs. Save opportunities and track applications you submit.
+            Explore software, data, audio, AI engineering, Gen AI engineering,
+            and AI solutions jobs. Save opportunities and track applications you
+            submit.
           </p>
 
           <div className="login-track-list" aria-label="Career tracks">
@@ -23,6 +24,7 @@ export default function LoginPage({ request, onAuthenticated, notice }) {
             <span><ChartNoAxesCombined size={17} aria-hidden="true" /> Data Analytics</span>
             <span><Headphones size={17} aria-hidden="true" /> Audio Production</span>
             <span><BrainCircuit size={17} aria-hidden="true" /> AI Engineering</span>
+            <span><BrainCircuit size={17} aria-hidden="true" /> Gen AI Engineering</span>
             <span><BrainCircuit size={17} aria-hidden="true" /> AI Solutions</span>
           </div>
         </section>

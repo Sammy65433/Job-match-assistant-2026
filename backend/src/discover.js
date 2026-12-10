@@ -28,6 +28,7 @@ import {
   SENIOR_TITLE,
   isAiTitle,
   isAiEngineerTitle,
+  isGenAiEngineerTitle,
   jobLevel
 } from "./titles.js";
 import { detectIndustries } from "./industries.js";
@@ -45,6 +46,7 @@ export function titleMatchesTrack(title, track) {
   if (track === "data") return DATA_TITLE.test(title);
   if (track === "ai") return isAiTitle(title);
   if (track === "ai-engineer") return isAiEngineerTitle(title);
+  if (track === "gen-ai-engineer") return isGenAiEngineerTitle(title);
   return false;
 } // end titleMatchesTrack
 
@@ -155,7 +157,13 @@ async function loadRemoteBoards() {
 } // end loadRemoteBoards
 
 export async function discoverRemoteJobs(track) {
-  if (track !== "software" && track !== "data" && track !== "ai" && track !== "ai-engineer") {
+  if (
+    track !== "software" &&
+    track !== "data" &&
+    track !== "ai" &&
+    track !== "ai-engineer" &&
+    track !== "gen-ai-engineer"
+  ) {
     throw new Error("Choose the software, data, or AI track.");
   } // end if invalid track
 

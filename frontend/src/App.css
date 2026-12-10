@@ -81,6 +81,14 @@
   letter-spacing: 0.03em;
 }
 
+.page .sidebar-logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
 .page .sidebar-brand strong {
   display: block;
   color: #2d1f45;
@@ -549,6 +557,220 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+/* ---------- Dice-style match panel ---------- */
+.page .match-panel {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 18px;
+  padding: 16px 18px;
+  border: 1px solid #dfe8e6;
+  border-left: 5px solid #7a8a86;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fbfcfc 0%, #f6f8f8 100%);
+}
+
+.page .match-panel.fit-perfect,
+.page .match-panel.fit-great {
+  border-left-color: #1f8f5f;
+  background: linear-gradient(180deg, #f7fcf9 0%, #f1f8f4 100%);
+}
+
+.page .match-panel.fit-good {
+  border-left-color: #5b7fd6;
+  background: linear-gradient(180deg, #f8faff 0%, #f3f6fc 100%);
+}
+
+.page .match-panel.fit-possible {
+  border-left-color: #d29a1f;
+  background: linear-gradient(180deg, #fffdf6 0%, #fbf7ea 100%);
+}
+
+.page .match-panel.fit-stretch,
+.page .match-panel.not-rated {
+  border-left-color: #9aa3a1;
+}
+
+.page .match-score-block {
+  padding-right: 18px;
+  border-right: 1px solid #dbe5e3;
+}
+
+.page .match-score-label {
+  margin: 0 0 8px;
+  color: #4e5a58;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.page .match-score-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.page .match-score-value .score {
+  color: #1a2438;
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.page .match-score-value .outof {
+  color: #66706f;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.page .match-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #28445f;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.page .match-details {
+  min-width: 0;
+}
+
+.page .match-tagline {
+  margin: 0 0 12px;
+  color: #31404a;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.page .match-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.page .match-skill-group {
+  min-width: 0;
+}
+
+.page .match-skill-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.page .match-skill-head.meets { color: #1e6f50; }
+.page .match-skill-head.missing { color: #a34b32; }
+
+.page .match-skill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #9aa3a1;
+  flex-shrink: 0;
+}
+
+.page .match-skill-head.meets .match-skill-dot { background: var(--meet); }
+.page .match-skill-head.missing .match-skill-dot { background: var(--miss); }
+
+.page .skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page .skill-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #d8dfde;
+  background: #fff;
+  color: #3d4746;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.page .skill-chip.meets {
+  color: #1f6b4f;
+  background: var(--meet-bg);
+  border-color: #cfe7d9;
+}
+
+.page .skill-chip.missing {
+  color: #9a452f;
+  background: var(--miss-bg);
+  border-color: #f0d8d1;
+}
+
+.page .skill-chip.more {
+  color: #5c6665;
+  background: #f7f8f8;
+}
+
+.page .match-breakdown {
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .page .app-shell {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .page .app-sidebar {
+    position: static;
+    padding: 0;
+  }
+
+  .page .job-card-top {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .page .job-cta {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+
+  .page .match-panel {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .page .match-score-block {
+    padding-right: 0;
+    padding-bottom: 14px;
+    border-right: 0;
+    border-bottom: 1px solid #dbe5e3;
+  }
+
+  .page .match-skill-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    width: min(100% - 24px, 1320px);
+    padding-top: 18px;
+  }
+
+  .page .job {
+    padding: 18px;
+  }
+
+  .job-brand {
+    width: 56px;
+    height: 56px;
+  }
 }
 
 .done-badge {

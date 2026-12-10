@@ -1,21 +1,28 @@
-/* ---------- Monster-inspired light theme ---------- */
+/* ---------- Monster + Dice inspired theme (light base, darker future accents) ---------- */
 :root {
   color-scheme: light;
 
-  --bg: #f6f5fa;
+  --bg: #f5f4f8;
+  --bg-accent: #ece8f5;
   --surface: #ffffff;
   --surface-hover: #fbfafd;
-  --border: #e6e1ef;
-  --text: #212121;
-  --muted: #666666;
+  --border: #e3ddea;
+  --text: #1f1b24;
+  --muted: #5f5968;
 
   --brand: #6e46ae;
-  --brand-dark: #5a3694;
-  --brand-soft: #efeaf8;
-  --cyan: #6e46ae;
-  --violet: #6e46ae;
+  --brand-dark: #4f2f86;
+  --brand-soft: #f1ecf8;
+  --ink: #1b1630;
+  --ink-soft: #2a2142;
+  --cyan: #38c7c7;
+  --violet: #8a63d2;
   --danger: #c62828;
   --success: #1f7a45;
+  --meet: #1f8f5f;
+  --meet-bg: #edf8f2;
+  --miss: #c45d3c;
+  --miss-bg: #fff5f2;
 
   --radius: 14px;
 } /* end :root */
@@ -32,6 +39,9 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  background: var(--bg);
+  background:
+    radial-gradient(900px 320px at 10% -10%, rgba(110, 70, 174, 0.10), transparent 60%),
+    radial-gradient(700px 260px at 90% 0%, rgba(56, 199, 199, 0.07), transparent 60%),
+    linear-gradient(180deg, #f7f6fa 0%, var(--bg) 100%);
   -webkit-font-smoothing: antialiased;
 } /* end body */

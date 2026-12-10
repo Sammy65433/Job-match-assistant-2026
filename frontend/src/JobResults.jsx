@@ -85,13 +85,36 @@ function companyInitial(name) {
   return text ? text[0].toUpperCase() : "J";
 } // end companyInitial
 
+function skillPreview(items, max = 6) {
+  const list = Array.isArray(items) ? items.filter(Boolean) : [];
+  return {
+    shown: list.slice(0, max),
+    extra: Math.max(0, list.length - max),
+    total: list.length
+  };
+} // end skillPreview
+
 function MatchLine({ job }) {
+  const matched = skillPreview(job.matchedSkills, 6);
+  const missing = skillPreview(job.missingSkills, 6);
+
   if (!hasScore(job)) {
     return (
-      <p className="fit-note">
-        Not rated — fewer than 3 recognized skill phrases in the available
-        listing text.
-      </p>
+      <div className="match-panel not-rated" aria-label="Match score not rated">
+        <div className="match-score-block">
+          <p className="match-score-label">Job match</p>
+          <div className="match-score-value">
+            <span className="score">NR</span>
+          </div>
+          <p className="match-tier">Not rated</p>
+        </div>
+        <div className="match-details">
+          <p className="match-tagline">Not enough recognized skill evidence in this listing to score honestly.</p>
+          <p className="fit-note">
+            Fewer than 3 recognized skill phrases were found in the available listing text.
+          </p>
+        </div>
+      </div>
     );
   } // end if no score
 
@@ -99,43 +122,86 @@ function MatchLine({ job }) {
 
   if (!fit) {
     return (
-      <p className="fit-note">
-        Not rated — fewer than 3 recognized skill phrases in the available
-        listing text.
-      </p>
+      <div className="match-panel not-rated" aria-label="Match score not rated">
+        <div className="match-score-block">
+          <p className="match-score-label">Job match</p>
+          <div className="match-score-value">
+            <span className="score">NR</span>
+          </div>
+          <p className="match-tier">Not rated</p>
+        </div>
+        <div className="match-details">
+          <p className="fit-note">
+            Not rated — fewer than 3 recognized skill phrases in the available listing text.
+          </p>
+        </div>
+      </div>
     );
   } // end if score out of range
 
   return (
-    <>
-      <div className={`fit-card fit-${fit.tone}`}>
-        <div className="fit-score-row">
-          <span className="fit-score">{formatScore(job.matchScore)}</span>
-          <span className="fit-scale">/ 10</span>
+    <div className={`match-panel fit-${fit.tone}`} aria-label="Job match score">
+      <div className="match-score-block">
+        <p className="match-score-label">Job match</p>
+        <div className="match-score-value">
+          <span className="score">{formatScore(job.matchScore)}</span>
+          <span className="outof">/10</span>
         </div>
-        <div>
-          <strong className="fit-label">
-            {job.matchScore >= MATCH_ALERT_THRESHOLD && (
-              <BellRing size={14} aria-hidden="true" />
-            )}
-            {fit.label}
-          </strong>
-          <p className="fit-tagline">{fit.tagline}</p>
-        </div>
-      </div>
-      {job.missingSkills?.length > 0 && (
-        <p className="fit-note">Listing mentions, not in your skills: {job.missingSkills.join(", ")}</p>
-      )}
-
-      {typeof job.requiredTotal === "number" && job.requiredTotal > 0 && (
-        <p className="fit-note">
-          Required skills matched: {job.requiredMatched ?? "?"} of {job.requiredTotal}
-          {typeof job.preferredTotal === "number" && job.preferredTotal > 0
-            ? ` · preferred: ${job.preferredMatched ?? "?"} of ${job.preferredTotal}`
-            : ""}
+        <p className="match-tier">
+          {job.matchScore >= MATCH_ALERT_THRESHOLD && <BellRing size={13} aria-hidden="true" />}
+          {fit.label}
         </p>
-      )}
-    </>
+      </div>
+
+      <div className="match-details">
+        <p className="match-tagline">{fit.tagline}</p>
+
+        <div className="match-skill-grid">
+          <div className="match-skill-group">
+            <p className="match-skill-head meets">
+              <span className="match-skill-dot" aria-hidden="true" />
+              Meets {matched.total} skill{matched.total === 1 ? "" : "s"}
+            </p>
+            {matched.total > 0 ? (
+              <div className="skill-chips">
+                {matched.shown.map((skill) => (
+                  <span key={skill} className="skill-chip meets">{skill}</span>
+                ))}
+                {matched.extra > 0 && <span className="skill-chip more">+{matched.extra} more</span>}
+              </div>
+            ) : (
+              <p className="fit-note">No matched skill keywords found in the visible listing text.</p>
+            )}
+          </div>
+
+          <div className="match-skill-group">
+            <p className="match-skill-head missing">
+              <span className="match-skill-dot" aria-hidden="true" />
+              Missing {missing.total} skill{missing.total === 1 ? "" : "s"}
+            </p>
+            {missing.total > 0 ? (
+              <div className="skill-chips">
+                {missing.shown.map((skill) => (
+                  <span key={skill} className="skill-chip missing">{skill}</span>
+                ))}
+                {missing.extra > 0 && <span className="skill-chip more">+{missing.extra} more</span>}
+              </div>
+            ) : (
+              <p className="fit-note">No missing tracked skills detected from the visible listing text.</p>
+            )}
+          </div>
+        </div>
+
+        {typeof job.requiredTotal === "number" && job.requiredTotal > 0 && (
+          <p className="fit-note match-breakdown">
+            Required: {job.requiredMatched ?? "?"}/{job.requiredTotal} matched
+            {typeof job.preferredTotal === "number" && job.preferredTotal > 0
+              ? ` · Preferred: ${job.preferredMatched ?? "?"}/${job.preferredTotal} matched`
+              : ""}
+          </p>
+        )}
+      </div>
+    </div>
   );
 } // end MatchLine
 

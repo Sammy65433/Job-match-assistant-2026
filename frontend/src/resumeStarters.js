@@ -12,7 +12,9 @@ export const RESUME_STARTERS = {
   ai:
     "Built Python applications that call large language model APIs, designed prompts, validated and parsed JSON responses, and handled errors and debugging. Used Git, GitHub, uv, and pytest to organize and test AI projects. Completed Datacamp courses in developing LLM applications with LangChain, working with Llama 3, prompt engineering with the OpenAI API, working with Hugging Face, and introduction to LLMs in Python.",
   "ai-engineer":
-    "Built Python AI applications that call LLM APIs, designed prompts, and validated JSON responses. Worked with RAG, embeddings, vector databases, model evaluation, and API integration, and used Git, GitHub, uv, and pytest to organize and test projects. Completed Datacamp courses in developing LLM applications with LangChain, working with Llama 3, prompt engineering with the OpenAI API, working with Hugging Face, and introduction to LLMs in Python."
+    "Built Python AI applications that call LLM APIs, designed prompts, and validated JSON responses. Worked with RAG, embeddings, vector databases, model evaluation, and API integration, and used Git, GitHub, uv, and pytest to organize and test projects. Completed Datacamp courses in developing LLM applications with LangChain, working with Llama 3, prompt engineering with the OpenAI API, working with Hugging Face, and introduction to LLMs in Python.",
+  "gen-ai-engineer":
+    "Built Python Generative AI applications that call LLM APIs, designed prompts, and validated JSON responses. Worked with RAG, embeddings, vector databases, LangChain, model evaluation, and API integration, and used Git, GitHub, uv, and pytest to organize and test projects. Completed Datacamp courses in developing LLM applications with LangChain, working with Llama 3, prompt engineering with the OpenAI API, working with Hugging Face, and introduction to LLMs in Python."
 };
 
 export function starterTextFor(track) {

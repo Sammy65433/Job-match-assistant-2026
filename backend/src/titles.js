@@ -67,3 +67,14 @@ export function isAiEngineerTitle(title) {
 
   return AI_TOPIC.test(text) && AI_ENGINEER_ROLE.test(text);
 } // end isAiEngineerTitle
+
+const GEN_AI_TOPIC =
+  /\b(?:generative ai|gen ?ai|genai|generative artificial intelligence|llms?|large language models?|rag|retrieval[\s-]augmented generation|prompt engineer(?:ing)?|foundation models?)\b/i;
+
+export function isGenAiEngineerTitle(title) {
+  const text = typeof title === "string" ? title : "";
+
+  if (!text || AI_EXCLUDE.test(text)) return false;
+
+  return GEN_AI_TOPIC.test(text) && AI_ENGINEER_ROLE.test(text);
+} // end isGenAiEngineerTitle

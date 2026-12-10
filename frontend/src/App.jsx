@@ -27,12 +27,20 @@ function defaultSkillsByTrack() {
     data: TRACKS.data.defaultSkills,
     audio: TRACKS.audio.defaultSkills,
     ai: TRACKS.ai.defaultSkills,
-    "ai-engineer": TRACKS["ai-engineer"].defaultSkills
+    "ai-engineer": TRACKS["ai-engineer"].defaultSkills,
+    "gen-ai-engineer": TRACKS["gen-ai-engineer"].defaultSkills
   };
 } // end defaultSkillsByTrack
 
 function emptyResumeTextByTrack() {
-  return { software: "", data: "", audio: "", ai: "", "ai-engineer": "" };
+  return {
+    software: "",
+    data: "",
+    audio: "",
+    ai: "",
+    "ai-engineer": "",
+    "gen-ai-engineer": ""
+  };
 } // end emptyResumeTextByTrack
 
 export default function App() {
