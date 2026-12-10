@@ -95,3 +95,6 @@ Cover letters, fit explanations, company answers, and interview questions need `
 - Cover-letter drafts store the pasted job text and background text used to generate them; delete drafts you no longer need.
 - Company profiles store user-entered notes, job text, generated answers, and generated interview questions on the account; delete a company or individual answer when it is no longer needed.
 - Printed interview questions are practice prompts, not questions guaranteed by the employer.
+
+
+
