@@ -23,6 +23,8 @@
   --meet-bg: #edf8f2;
   --miss: #c45d3c;
   --miss-bg: #fff5f2;
+  --glow: rgba(110, 70, 174, 0.28);
+  --glow-cyan: rgba(56, 199, 199, 0.22);
 
   --radius: 14px;
 } /* end :root */
@@ -40,8 +42,21 @@ body {
   min-height: 100vh;
   color: var(--text);
   background:
-    radial-gradient(900px 320px at 10% -10%, rgba(110, 70, 174, 0.10), transparent 60%),
-    radial-gradient(700px 260px at 90% 0%, rgba(56, 199, 199, 0.07), transparent 60%),
-    linear-gradient(180deg, #f7f6fa 0%, var(--bg) 100%);
+    radial-gradient(900px 320px at 10% -10%, rgba(110, 70, 174, 0.16), transparent 60%),
+    radial-gradient(700px 260px at 90% 0%, rgba(56, 199, 199, 0.12), transparent 60%),
+    radial-gradient(500px 300px at 70% 60%, rgba(138, 99, 210, 0.08), transparent 70%),
+    linear-gradient(180deg, #f8f6fc 0%, var(--bg) 100%);
   -webkit-font-smoothing: antialiased;
 } /* end body */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(110, 70, 174, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 70, 174, 0.018) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(circle at 50% 20%, black, transparent 85%);
+}

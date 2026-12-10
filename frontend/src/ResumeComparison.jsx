@@ -31,6 +31,10 @@ export default function ResumeComparison({
   const [fullLoading, setFullLoading] = useState(false);
   const [fullError, setFullError] = useState("");
 
+  const [targetRole, setTargetRole] = useState("");
+  const [draft, setDraft] = useState("");
+  const [draftNotice, setDraftNotice] = useState("");
+
   const requirements = requirementText
     .split("\n")
     .map((line) => line.trim())
@@ -62,6 +66,113 @@ export default function ResumeComparison({
   }
 
   const ats = atsReadiness();
+
+  function downloadText(filename, content) {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } // end downloadText
+
+  function printDraft() {
+    const text = String(draft || "").trim();
+    if (!text) {
+      setDraftNotice("Build or paste a resume draft first.");
+      return;
+    }
+    const frame = document.createElement("iframe");
+    frame.style.position = "fixed";
+    frame.style.width = "0";
+    frame.style.height = "0";
+    frame.style.opacity = "0";
+    frame.setAttribute("aria-hidden", "true");
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument;
+    if (!doc) {
+      frame.remove();
+      setDraftNotice("Could not open the print view.");
+      return;
+    }
+    const escapeHtml = (value) => String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+    doc.open();
+    doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>Resume draft</title>
+      <style>body{font-family:Arial,sans-serif;margin:40px;color:#111;line-height:1.45}
+      h1{font-size:20px;margin:0 0 16px}pre{white-space:pre-wrap;font:inherit;margin:0}</style></head>
+      <body><h1>Resume draft (review before use)</h1><pre>${escapeHtml(text)}</pre></body></html>`);
+    doc.close();
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+    setTimeout(() => frame.remove(), 1000);
+  } // end printDraft
+
+  function buildResumeDraft() {
+    const resume = String(resumeText || "").trim();
+    if (!resume) {
+      setDraftNotice("Add resume evidence text first.");
+      return;
+    }
+
+    const role = String(targetRole || "").trim() || (trackLabel ? `${trackLabel} role` : "Target role");
+    const matched = Array.isArray(fullResult?.matched) ? fullResult.matched : [];
+    const missing = Array.isArray(fullResult?.notFound) ? fullResult.notFound : [];
+    const lines = resume
+      .split(/\n+/)
+      .map((line) => line.replace(/^[\s\-•*]+/, "").trim())
+      .filter((line) => line.length >= 25);
+    const evidence = [];
+    const seen = new Set();
+    for (const line of lines) {
+      const lower = line.toLowerCase();
+      const hasMatch = matched.length === 0 || matched.some((skill) => lower.includes(String(skill).toLowerCase()));
+      if (!hasMatch) continue;
+      const key = lower;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      evidence.push(line);
+      if (evidence.length >= 8) break;
+    }
+    const fallbackEvidence = evidence.length > 0 ? evidence : lines.slice(0, 6);
+
+    const atsTips = ats?.tips?.length ? ats.tips : ["No major formatting issues detected by the basic ATS check."];
+    const sectionText = [
+      `${role.toUpperCase()} — RESUME DRAFT`,
+      "",
+      "SUMMARY (edit this; only keep what is true)",
+      `- Targeting a ${role}.`,
+      matched.length > 0
+        ? `- Resume evidence includes keywords found in the job description: ${matched.join(", ")}.`
+        : "- Add a short summary based only on your real experience and projects.",
+      "- [Add 1-2 honest impact/project statements from your own experience.]",
+      "",
+      "SKILLS (from your resume/job match; remove anything you cannot support)",
+      matched.length > 0 ? `- Matched keywords: ${matched.join(", ")}` : "- Matched keywords: Run a full job description comparison to see matches.",
+      missing.length > 0 ? `- Job keywords not found in resume (only add if true): ${missing.join(", ")}` : "- Job keywords not found in resume: none detected, or run comparison first.",
+      "",
+      "RELEVANT EVIDENCE (copied from your resume text; edit/reorder)",
+      ...(fallbackEvidence.length > 0 ? fallbackEvidence.map((line) => `- ${line}`) : ["- [Paste real project/experience bullets from your resume.]"]),
+      "",
+      "ATS READINESS NOTES (heuristic)",
+      ...atsTips.map((tip) => `- ${tip}`),
+      "",
+      "CHECK BEFORE USING",
+      "- Do not add skills, employers, dates, metrics, or credentials you do not have.",
+      "- Tailor wording to the job description only when it matches your real evidence.",
+      "- Save as PDF for submission when the employer asks for a PDF."
+    ].join("\n");
+
+    setDraft(sectionText);
+    setDraftNotice("Draft built from your resume text and current job-match/ATS signals. Review and edit before using.");
+  } // end buildResumeDraft
 
   async function importResume(event) {
     const file = event.target.files?.[0];
@@ -206,6 +317,9 @@ export default function ResumeComparison({
     setFullResult(null);
     setError("");
     setFullError("");
+    setDraft("");
+    setDraftNotice("");
+    setTargetRole("");
   }
 
   return (
@@ -359,6 +473,50 @@ export default function ResumeComparison({
           <p>{results.note}</p>
         </div>
       )}
+
+      <div className="job resume-builder" aria-label="Build resume draft">
+        <h3>Build a resume draft (from your evidence)</h3>
+        <p className="fit-note">
+          This creates an editable draft using your pasted resume text plus the current job-match/ATS signals.
+          It does not invent experience, skills, dates, or metrics. Review and edit before using.
+        </p>
+        <label htmlFor="target-role">Target role / job title (optional)</label>
+        <input
+          id="target-role"
+          type="text"
+          value={targetRole}
+          onChange={(event) => setTargetRole(event.target.value)}
+          placeholder={trackLabel ? `${trackLabel} role` : "Target role"}
+        />
+        <div className="filter-actions">
+          <button type="button" onClick={buildResumeDraft}>Build draft from my resume</button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => downloadText("resume-draft.txt", draft || "")}
+            disabled={!draft.trim()}
+          >
+            Download TXT
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={printDraft}
+            disabled={!draft.trim()}
+          >
+            Print / Save as PDF
+          </button>
+        </div>
+        {draftNotice && <p role="status">{draftNotice}</p>}
+        <label htmlFor="resume-draft">Resume draft (editable)</label>
+        <textarea
+          id="resume-draft"
+          rows={14}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Build a draft, then edit it here..."
+        />
+      </div>
     </section>
   );
 }
