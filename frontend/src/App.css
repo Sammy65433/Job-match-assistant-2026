@@ -871,6 +871,27 @@
   flex: 1 1 260px;
 }
 
+.page .filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.page .filter-actions button[aria-pressed="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.page .ats-readiness ul.ats-tips {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #4a4552;
+}
+
+.page .ats-readiness ul.ats-tips li + li {
+  margin-top: 6px;
+}
+
 /* ---------- External boards ---------- */
 .page .external-boards .group-title,
 .page .board-preview h3 {

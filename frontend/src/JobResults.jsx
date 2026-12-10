@@ -52,6 +52,14 @@ const SOURCE_URLS = {
   Findwork: "https://findwork.dev"
 };
 
+const ATS_SOURCES = new Set([
+  "Greenhouse",
+  "Lever",
+  "Ashby",
+  "SmartRecruiters",
+  "Workable"
+]);
+
 const AUDIO_GROUPS = [
   { id: "likely-related", title: "Likely related to audio production" },
   { id: "review", title: "Audio-related, review full listing" },
@@ -366,8 +374,14 @@ export default function JobResults({
   request
 }) {
   const [newOnly, setNewOnly] = useState(false);
+  const [atsOnly, setAtsOnly] = useState(false);
   const recentJobs = jobs.filter((job) => postedDateInfo(job).isNew);
-  const visibleJobs = newOnly ? recentJobs : jobs;
+  const atsJobs = jobs.filter((job) => ATS_SOURCES.has(job.source));
+  const visibleJobs = jobs.filter((job) => {
+    if (newOnly && !postedDateInfo(job).isNew) return false;
+    if (atsOnly && !ATS_SOURCES.has(job.source)) return false;
+    return true;
+  });
 
   const strongMatches = byScore(
     visibleJobs.filter(
@@ -427,16 +441,26 @@ export default function JobResults({
       {jobs.length > 0 && (
         <div className="freshness-bar">
           <p role="status">
-            {recentJobs.length} listing{recentJobs.length === 1 ? "" : "s"} posted in the last 7 days.
-            Undated listings are not labeled.
+            {recentJobs.length} new in last 7 days · {atsJobs.length} ATS/company-board listing{atsJobs.length === 1 ? "" : "s"}.
+            Undated listings are not labeled new.
           </p>
-          <button
-            type="button"
-            aria-pressed={newOnly}
-            onClick={() => setNewOnly((current) => !current)}
-          >
-            {newOnly ? "Show all listings" : "Show new only"}
-          </button>
+          <div className="filter-actions">
+            <button
+              type="button"
+              aria-pressed={newOnly}
+              onClick={() => setNewOnly((current) => !current)}
+            >
+              {newOnly ? "Show all dates" : "Show new only"}
+            </button>
+            <button
+              type="button"
+              aria-pressed={atsOnly}
+              onClick={() => setAtsOnly((current) => !current)}
+              title="Shows listings from known ATS/company-board sources (Greenhouse, Lever, Ashby, SmartRecruiters, Workable)."
+            >
+              {atsOnly ? "Show all sources" : "ATS / company boards only"}
+            </button>
+          </div>
         </div>
       )}
 
@@ -459,8 +483,12 @@ export default function JobResults({
         <p>No listings matched in the current results.</p>
       )}
 
-      {newOnly && visibleJobs.length === 0 && (
-        <p>No dated listings were posted in the last 7 days.</p>
+      {visibleJobs.length === 0 && jobs.length > 0 && (newOnly || atsOnly) && (
+        <p>
+          No listings match the selected filter{newOnly && atsOnly ? "s" : ""}.
+          {newOnly ? " No dated listings were posted in the last 7 days." : ""}
+          {atsOnly ? " No ATS/company-board listings are in the current results." : ""}
+        </p>
       )}
 
       {sections.map(

@@ -7,6 +7,13 @@ const MAX_JOB_LENGTH = 15000;
 const MAX_REQUIREMENTS = 30;
 const MAX_REQUIREMENT_LENGTH = 300;
 
+const ATS_SECTIONS = [
+  { label: "Experience", pattern: /\b(experience|work history|employment)\b/i },
+  { label: "Education", pattern: /\b(education|degree|university|college)\b/i },
+  { label: "Skills", pattern: /\b(skills|technical skills|technologies)\b/i },
+  { label: "Projects", pattern: /\b(projects|project experience)\b/i }
+];
+
 export default function ResumeComparison({
   trackId,
   trackLabel,
@@ -32,6 +39,29 @@ export default function ResumeComparison({
   const tooLong = requirements.some(
     (line) => line.length > MAX_REQUIREMENT_LENGTH
   );
+
+  function atsReadiness() {
+    const text = String(resumeText || "").trim();
+    if (!text) return null;
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const foundSections = ATS_SECTIONS.filter((s) => s.pattern.test(text)).map((s) => s.label);
+    const missingSections = ATS_SECTIONS.filter((s) => !s.pattern.test(text)).map((s) => s.label);
+    const hasEmail = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text);
+    const hasPhone = /(\+?\d[\d\s().-]{7,}\d)/.test(text);
+    const hasBullets = /(^|\n)\s*[-*•]/.test(text);
+    const hasLongLines = text.split(/\n/).some((line) => line.length > 180);
+    const tips = [];
+    if (!hasEmail) tips.push("Add a contact email if you want this resume to be application-ready.");
+    if (!hasPhone) tips.push("Add a phone number or contact method if appropriate.");
+    if (missingSections.length) tips.push(`Consider clear section headings: ${missingSections.join(", ")}.`);
+    if (words < 120) tips.push("Resume text looks short; add concrete project/experience evidence you actually have.");
+    if (!hasBullets) tips.push("Use bullet points for readable, scannable experience/project evidence.");
+    if (hasLongLines) tips.push("Some lines are very long; shorter bullets are easier for humans and ATS parsers to scan.");
+    if (/\t{2,}| {6,}/.test(text)) tips.push("Avoid heavy spacing/tables; simple text formatting is safer for ATS parsing.");
+    return { words, foundSections, missingSections, hasEmail, hasPhone, hasBullets, hasLongLines, tips };
+  }
+
+  const ats = atsReadiness();
 
   async function importResume(event) {
     const file = event.target.files?.[0];
@@ -191,6 +221,32 @@ export default function ResumeComparison({
         these checks. Remove personal contact details before comparing if you
         do not want them sent.
       </p>
+
+      <div className="job ats-readiness" aria-label="ATS readiness check">
+        <h3>ATS readiness check (heuristic)</h3>
+        <p className="fit-note">
+          This is a simple formatting/keyword-structure check, not a real employer ATS score.
+        </p>
+        {!ats ? (
+          <p>Add resume text to see ATS readiness hints.</p>
+        ) : (
+          <>
+            <p><strong>Word count:</strong> {ats.words}</p>
+            <p><strong>Detected sections:</strong> {ats.foundSections.join(", ") || "None detected"}</p>
+            <p><strong>Contact signals:</strong> {ats.hasEmail ? "email found" : "email not found"} · {ats.hasPhone ? "phone found" : "phone not found"}</p>
+            {ats.tips.length > 0 ? (
+              <>
+                <p><strong>Suggestions:</strong></p>
+                <ul className="ats-tips">
+                  {ats.tips.map((tip) => <li key={tip}>{tip}</li>)}
+                </ul>
+              </>
+            ) : (
+              <p>No major formatting issues detected by this basic check.</p>
+            )}
+          </>
+        )}
+      </div>
 
       <button type="button" onClick={fillStarterText}>
         Use {trackLabel} starter text
