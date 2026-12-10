@@ -17,7 +17,8 @@ const TRACK_QUERY = {
   software: "software engineer entry level",
   data: "data analyst entry level",
   ai: "AI engineer entry level",
-  "ai-engineer": "machine learning engineer entry level"
+  "ai-engineer": "machine learning engineer entry level",
+  "gen-ai-engineer": "generative ai engineer entry level"
 };
 
 const COUNTRY = "us";

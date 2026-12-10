@@ -1,6 +1,6 @@
 import { CACHE_TTL_MS } from "./config.js";
 import { asHttpsUrl, repairText, stripHtml } from "./text.js";
-import { isAiTitle, isAiEngineerTitle } from "./titles.js";
+import { isAiTitle, isAiEngineerTitle, isGenAiEngineerTitle } from "./titles.js";
 
 const REMOTEOK_URL = "https://remoteok.com/api";
 const CACHE_MS = CACHE_TTL_MS;
@@ -80,7 +80,7 @@ const DATA_TITLE =
   /\b(data|analyst|analytics|etl|scientist|machine learning|insights|reporting)\b/i;
 
 export function selectRemoteOkJobs(jobs, track, limit = 100) {
-  const isAi = track === "ai" || track === "ai-engineer";
+  const isAi = track === "ai" || track === "ai-engineer" || track === "gen-ai-engineer";
   const titlePattern =
     track === "data" ? DATA_TITLE : isAi ? null : SOFTWARE_TITLE;
 
@@ -89,6 +89,7 @@ export function selectRemoteOkJobs(jobs, track, limit = 100) {
     .filter((job) => {
       if (track === "ai") return isAiTitle(job.title);
       if (track === "ai-engineer") return isAiEngineerTitle(job.title);
+      if (track === "gen-ai-engineer") return isGenAiEngineerTitle(job.title);
       return titlePattern.test(job.title);
     })
     .slice(0, limit);

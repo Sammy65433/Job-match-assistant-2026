@@ -6,7 +6,8 @@ const QUERIES = {
   software: "software engineer",
   data: "data analyst entry level",
   ai: "machine learning engineer",
-  "ai-engineer": "ai engineer"
+  "ai-engineer": "ai engineer",
+  "gen-ai-engineer": "generative ai engineer"
 };
 
 export async function getRemoShiftJobs(track) {

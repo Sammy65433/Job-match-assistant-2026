@@ -13,7 +13,8 @@ export async function getJobicyJobs(track) {
     software: "javascript",
     data: "sql",
     ai: "python",
-    "ai-engineer": "python"
+    "ai-engineer": "python",
+    "gen-ai-engineer": "python"
   };
   const tag = tags[track] ?? "javascript";
   const url = `https://jobicy.com/api/v2/remote-jobs?count=50&tag=${tag}`;

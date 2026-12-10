@@ -40,7 +40,8 @@ const ADZUNA_QUERY = {
   software: "software developer",
   data: "data analyst entry level",
   ai: "machine learning engineer",
-  "ai-engineer": "ai engineer"
+  "ai-engineer": "ai engineer",
+  "gen-ai-engineer": "generative ai engineer entry level"
 }; // end ADZUNA_QUERY
 
 function inArea(location, area) {

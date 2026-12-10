@@ -11,7 +11,8 @@ const TRACK_KEYWORDS = {
   software: "software engineer",
   data: "data analyst",
   ai: "artificial intelligence engineer",
-  "ai-engineer": "machine learning engineer"
+  "ai-engineer": "machine learning engineer",
+  "gen-ai-engineer": "generative ai engineer"
 };
 
 const AREA_LOCATION = {

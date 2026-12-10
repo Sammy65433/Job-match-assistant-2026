@@ -1,6 +1,6 @@
 import { CACHE_TTL_MS } from "./config.js";
 import { asHttpsUrl, repairText, stripHtml } from "./text.js";
-import { isAiTitle, isAiEngineerTitle } from "./titles.js";
+import { isAiTitle, isAiEngineerTitle, isGenAiEngineerTitle } from "./titles.js";
 
 const REMOTIVE_URL = "https://remotive.com/api/remote-jobs";
 const CACHE_MS = CACHE_TTL_MS;
@@ -98,7 +98,13 @@ const AUDIO_TITLE =
   /\b(audio|sound|music|produc(?:er|tion)|mix(?:ing)?|record(?:ing)?|composer|dsp|voic(?:e|es)?|sound design)\b/i;
 
 export function selectRemotiveJobs(jobs, track, limit = 100) {
-  if (track !== "software" && track !== "data" && track !== "ai" && track !== "ai-engineer") {
+  if (
+    track !== "software" &&
+    track !== "data" &&
+    track !== "ai" &&
+    track !== "ai-engineer" &&
+    track !== "gen-ai-engineer"
+  ) {
     return [];
   } // end if invalid track
 
@@ -120,6 +126,10 @@ export function selectRemotiveJobs(jobs, track, limit = 100) {
       if (track === "ai-engineer") {
         return isAiEngineerTitle(job.title);
       } // end if ai-engineer
+
+      if (track === "gen-ai-engineer") {
+        return isGenAiEngineerTitle(job.title);
+      } // end if gen-ai-engineer
 
       return DATA_TITLE.test(job.title);
     }) // end filter
