@@ -68,12 +68,29 @@ function byScore(list) {
   );
 } // end byScore
 
+function ageLabel(value) {
+  const raw = value?.postedAt || value?.publishedAt || value?.postedDate || value?.publicationDate || value?.date || value?.createdAt;
+  if (!raw) return "";
+  const time = Date.parse(raw);
+  if (!Number.isFinite(time)) return "";
+  const days = Math.max(0, Math.floor((Date.now() - time) / 86400000));
+  if (days === 0) return "Today";
+  if (days === 1) return "1d ago";
+  if (days < 30) return `${days}d ago`;
+  return "";
+} // end ageLabel
+
+function companyInitial(name) {
+  const text = String(name || "").trim();
+  return text ? text[0].toUpperCase() : "J";
+} // end companyInitial
+
 function MatchLine({ job }) {
   if (!hasScore(job)) {
     return (
-      <p>
+      <p className="fit-note">
         Not rated — fewer than 3 recognized skill phrases in the available
-        listing text. Open the listing to review requirements.
+        listing text.
       </p>
     );
   } // end if no score
@@ -82,9 +99,9 @@ function MatchLine({ job }) {
 
   if (!fit) {
     return (
-      <p>
+      <p className="fit-note">
         Not rated — fewer than 3 recognized skill phrases in the available
-        listing text. Open the listing to review requirements.
+        listing text.
       </p>
     );
   } // end if score out of range
@@ -107,13 +124,12 @@ function MatchLine({ job }) {
         </div>
       </div>
       {job.missingSkills?.length > 0 && (
-        <p>Listing mentions, not in your skills: {job.missingSkills.join(", ")}</p>
+        <p className="fit-note">Listing mentions, not in your skills: {job.missingSkills.join(", ")}</p>
       )}
 
       {typeof job.requiredTotal === "number" && job.requiredTotal > 0 && (
-        <p>
-          Required skills matched: {job.requiredMatched ?? "?"} of{" "}
-          {job.requiredTotal}
+        <p className="fit-note">
+          Required skills matched: {job.requiredMatched ?? "?"} of {job.requiredTotal}
           {typeof job.preferredTotal === "number" && job.preferredTotal > 0
             ? ` · preferred: ${job.preferredMatched ?? "?"} of ${job.preferredTotal}`
             : ""}
@@ -139,9 +155,11 @@ function JobCard({
 }) {
   const key = listingDoneKey(job);
   const postInfo = postedDateInfo(job);
+  const age = ageLabel(job);
   const doneReasons = doneReasonsByListing?.get(key) || [];
   const isDone = doneReasons.length > 0;
   const manuallyDone = manualDoneIds?.has(key) ?? false;
+  const logo = jobLogo(job);
 
   return (
     <article className={`job${isDone ? " job-done" : ""}`}>
@@ -151,69 +169,64 @@ function JobCard({
         </p>
       )}
 
-      {postInfo.isNew && (
-        <p className="new-badge">New · {postInfo.label}</p>
-      )}
+      <div className="job-card-top">
+        <div className="job-brand" aria-hidden="true">
+          {logo ? (
+            <img src={logo} alt="" className="company-logo" loading="lazy" />
+          ) : (
+            <span className="company-initial">{companyInitial(job.company)}</span>
+          )}
+        </div>
 
-      {!postInfo.isNew && postInfo.label && (
-        <p className="posted-date">{postInfo.label}</p>
-      )}
+        <div className="job-main">
+          <div className="job-badges">
+            {postInfo.isNew && <span className="new-badge">New!</span>}
+            {job.workMode && <span className="job-pill">{MODES[job.workMode] || job.workMode}</span>}
+            {job.source && <span className="job-pill muted">{job.source}</span>}
+          </div>
 
-      <h3>
-        {jobLogo(job) && (
-          <img
-            src={jobLogo(job)}
-            alt=""
-            className="company-logo"
-            loading="lazy"
-          />
-        )}
-        <BriefcaseBusiness size={18} aria-hidden="true" />
-        {job.title} · {job.company || "Company not listed"}
-      </h3>
+          <h3 className="job-title">{job.title}</h3>
+          <p className="job-company">{job.company || "Company not listed"}</p>
 
-      <p>
-        <MapPin size={16} aria-hidden="true" />
-        {job.location || "Location not specified"}
-      </p>
+          <div className="job-meta">
+            <span>
+              <MapPin size={15} aria-hidden="true" />
+              {job.location || "Location not specified"}
+            </span>
+            {(age || postInfo.label) && <span>{age || postInfo.label}</span>}
+          </div>
 
-      {job.salary && (
-        <p>
-          <DollarSign size={16} aria-hidden="true" />
-          <strong>Salary:</strong> {job.salary}
-        </p>
-      )}
+          {job.salary && <p className="job-salary">{job.salary}</p>}
 
-      {job.workMode && (
-        <p>
-          <strong>Work type:</strong> {MODES[job.workMode] || job.workMode}
-        </p>
-      )}
+          {job.level === "entry-level" && <p className="job-level">New grad / junior / intern</p>}
 
-      {job.level === "entry-level" && (
-        <p>
-          <strong>Level:</strong> New grad / junior / intern
-        </p>
-      )}
+          {Array.isArray(job.industries) && job.industries.length > 0 && (
+            <p className="job-submeta">
+              <Building2 size={15} aria-hidden="true" />
+              {job.industries.map((item) => INDUSTRIES[item] || item).join(", ")}
+            </p>
+          )}
 
-      {Array.isArray(job.industries) && job.industries.length > 0 && (
-        <p>
-          <Building2 size={16} aria-hidden="true" />
-          <strong>Industry:</strong>{" "}
-          {job.industries.map((key) => INDUSTRIES[key] || key).join(", ")}
-        </p>
-      )}
+          {job.locationGroup && (
+            <p className="job-submeta">
+              Location check: {LOCATION_LABELS[job.locationGroup] || "Review full listing"}
+            </p>
+          )}
+        </div>
 
-      {job.locationGroup && (
-        <p>
-          <MapPin size={16} aria-hidden="true" />
-          <strong>Location check:</strong>{" "}
-          {LOCATION_LABELS[job.locationGroup] || "Review full listing"}
-        </p>
-      )}
+        <div className="job-cta">
+          {job.url ? (
+            <a className="apply-link" href={job.url} target="_blank" rel="noopener noreferrer">
+              Apply <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="job-pill muted">No link</span>
+          )}
+        </div>
+      </div>
 
-      {job.reason && <p>{job.reason}</p>}
-      {job.relevance && job.description && <p>{job.description}</p>}
+      {job.reason && <p className="fit-note">{job.reason}</p>}
+      {job.relevance && job.description && <p className="fit-note">{job.description}</p>}
 
       <MatchLine job={job} />
 
@@ -236,14 +249,6 @@ function JobCard({
         workMode={job.workMode || ""}
         request={request}
       />
-
-      <p>
-        Source: {job.source} ·{" "}
-        <a href={job.url} target="_blank" rel="noopener noreferrer">
-          View job on {job.source}
-          <ExternalLink size={15} aria-hidden="true" />
-        </a>
-      </p>
 
       <div className="job-actions">
         <SaveListingButton
@@ -333,17 +338,15 @@ export default function JobResults({
 
   return (
     <section aria-label="Job listings">
-      <h2>
-        <SearchCheck size={22} aria-hidden="true" />
-        {MODES[mode]} jobs
-      </h2>
-      <p>
-        Job-title and text screening only. The fit score runs from 1.0 to 10.0
-        and is the share of skills named in the listing text that are also in
-        your skill list. Many sources show only a short preview, so it is an
-        estimate, not proof you qualify. Open each listing to review
-        requirements, location, and whether it is still available.
-      </p>
+      <div className="results-header">
+        <div>
+          <p className="results-eyebrow">Recommended for you</p>
+          <h2 className="results-title">Recommended Jobs</h2>
+          <p className="results-subtitle">
+            Jobs picked from your current search results. Review each listing on the source site before applying.
+          </p>
+        </div>
+      </div>
 
       <p className="refresh-note">
         {updatedAt
@@ -352,15 +355,13 @@ export default function JobResults({
               timeStyle: "short"
             })}.`
           : ""}{" "}
-        Listings refresh{" "}
-        {refreshHours ? `every ${refreshHours} hours` : "automatically"}.
+        Listings refresh {refreshHours ? `every ${refreshHours} hours` : "automatically"}.
       </p>
 
       {jobs.length > 0 && (
         <div className="freshness-bar">
           <p role="status">
-            {recentJobs.length} listing
-            {recentJobs.length === 1 ? "" : "s"} posted in the last 7 days.
+            {recentJobs.length} listing{recentJobs.length === 1 ? "" : "s"} posted in the last 7 days.
             Undated listings are not labeled.
           </p>
           <button
@@ -378,21 +379,13 @@ export default function JobResults({
       {error && <p role="alert" className="error">{error}</p>}
 
       {warnings.length > 0 && (
-        <p role="status">
-          Some sources could not be loaded: {warnings.join(" · ")}
-        </p>
+        <p role="status">Some sources could not be loaded: {warnings.join(" · ")}</p>
       )}
 
       {strongMatches.length > 0 && (
-        <p role="status">
+        <p role="status" className="match-status">
           <BellRing size={16} aria-hidden="true" />
-          {strongMatches.length} listing
-          {strongMatches.length === 1 ? "" : "s"} at or above{" "}
-          {formatScore(MATCH_ALERT_THRESHOLD)}/10 fit. Top:{" "}
-          {strongMatches[0].title}
-          {" · "}
-          {strongMatches[0].company || "Company not listed"} (
-          {formatScore(strongMatches[0].matchScore)}/10)
+          {strongMatches.length} strong match{strongMatches.length === 1 ? "" : "es"} at or above {formatScore(MATCH_ALERT_THRESHOLD)}/10.
         </p>
       )}
 
@@ -409,30 +402,32 @@ export default function JobResults({
           section.jobs.length > 0 && (
             <Fragment key={section.id}>
               <h3 className="group-title">{section.title}</h3>
-              {section.note && <p>{section.note}</p>}
-              {byScore(section.jobs).map((job) => (
-                <JobCard
-                  key={job.id}
-                  job={job}
-                  track={track}
-                  doneReasonsByListing={doneReasonsByListing}
-                  manualDoneIds={manualDoneIds}
-                  canMarkDone={canMarkDone}
-                  onToggleDone={onToggleDone}
-                  onShowSimilar={onShowSimilar}
-                  onSave={onSave}
-                  onApply={onApply}
-                  resumeText={resumeText}
-                  skillText={skillText}
-                  request={request}
-                />
-              ))}
+              {section.note && <p className="group-note">{section.note}</p>}
+              <div className="job-list">
+                {byScore(section.jobs).map((job) => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    track={track}
+                    doneReasonsByListing={doneReasonsByListing}
+                    manualDoneIds={manualDoneIds}
+                    canMarkDone={canMarkDone}
+                    onToggleDone={onToggleDone}
+                    onShowSimilar={onShowSimilar}
+                    onSave={onSave}
+                    onApply={onApply}
+                    resumeText={resumeText}
+                    skillText={skillText}
+                    request={request}
+                  />
+                ))}
+              </div>
             </Fragment>
           )
       )}
 
       {jobs.length > 0 && (
-        <p>
+        <p className="sources-line">
           Sources:{" "}
           {[...new Set(jobs.map((job) => job.source))]
             .filter(Boolean)
@@ -440,11 +435,7 @@ export default function JobResults({
               <span key={source}>
                 {index > 0 ? ", " : ""}
                 {SOURCE_URLS[source] ? (
-                  <a
-                    href={SOURCE_URLS[source]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={SOURCE_URLS[source]} target="_blank" rel="noopener noreferrer">
                     {source}
                   </a>
                 ) : (
