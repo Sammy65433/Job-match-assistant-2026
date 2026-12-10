@@ -83,7 +83,7 @@ export async function discoverHybridJobs(track, area) {
       track !== "ai-engineer") ||
     !AREAS[area]
   ) {
-    throw new Error("Choose software, data, or AI, and a valid area.");
+    throw new Error("Choose software, data, or an AI track, and a valid area.");
   } // end if invalid
 
   const loaders = [
