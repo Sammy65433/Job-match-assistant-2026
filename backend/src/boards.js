@@ -2,14 +2,31 @@ import { stripHtml } from "./text.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function isRetriable(err) {
+  return err.name === "TimeoutError" || err.name === "AbortError" ||
+    /returned (429|5\d\d)/.test(err.message || "");
+} // end isRetriable
+
 async function getJson(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  let lastErr;
 
-  if (!response.ok) {
-    throw new Error(`returned ${response.status}`);
-  } // end if not ok
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
 
-  return response.json();
+      if (!response.ok) {
+        throw new Error(`returned ${response.status}`);
+      } // end if not ok
+
+      return await response.json();
+    } catch (err) {
+      lastErr = err;
+      if (!isRetriable(err) || attempt === 1) throw err;
+      await sleep(1000);
+    } // end try/catch
+  } // end for attempts
+
+  throw lastErr;
 } // end getJson
 
 function joinLocation(parts) {

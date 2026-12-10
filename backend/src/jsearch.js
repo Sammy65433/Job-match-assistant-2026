@@ -22,6 +22,38 @@ const TRACK_QUERY = {
 
 const COUNTRY = "us";
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isRetriable(err) {
+  return err.name === "TimeoutError" || err.name === "AbortError" ||
+    /returned (429|5\d\d)/.test(err.message || "");
+} // end isRetriable
+
+async function fetchJson(url, headers) {
+  let lastErr;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(20000),
+        headers
+      });
+
+      if (!response.ok) {
+        throw new Error(`JSearch returned ${response.status}`);
+      } // end if not ok
+
+      return await response.json();
+    } catch (err) {
+      lastErr = err;
+      if (!isRetriable(err) || attempt === 1) throw err;
+      await sleep(1000);
+    } // end try/catch
+  } // end for attempts
+
+  throw lastErr;
+} // end fetchJson
+
 function remoteLabel(job) {
   if (job?.job_is_remote === true) return "Remote";
 
@@ -86,16 +118,7 @@ async function fetchDirect(query, apiKey) {
   url.searchParams.set("work_from_home", "true");
   url.searchParams.set("date_posted", "month");
 
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(15000),
-    headers: { "X-API-Key": apiKey }
-  });
-
-  if (!response.ok) {
-    throw new Error(`JSearch returned ${response.status}`);
-  } // end if not ok
-
-  const data = await response.json();
+  const data = await fetchJson(url, { "X-API-Key": apiKey });
   const jobs = Array.isArray(data?.data?.jobs)
     ? data.data.jobs
     : Array.isArray(data?.data)
@@ -113,19 +136,10 @@ async function fetchRapidApi(query, apiKey) {
   url.searchParams.set("date_posted", "month");
   url.searchParams.set("work_from_home", "true");
 
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(15000),
-    headers: {
-      "x-rapidapi-key": apiKey,
-      "x-rapidapi-host": RAPIDAPI_HOST
-    }
+  const data = await fetchJson(url, {
+    "x-rapidapi-key": apiKey,
+    "x-rapidapi-host": RAPIDAPI_HOST
   });
-
-  if (!response.ok) {
-    throw new Error(`JSearch returned ${response.status}`);
-  } // end if not ok
-
-  const data = await response.json();
   const jobs = Array.isArray(data?.data?.jobs)
     ? data.data.jobs
     : Array.isArray(data?.data)
