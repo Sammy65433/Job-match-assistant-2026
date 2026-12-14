@@ -604,6 +604,18 @@ export default function App() {
     setPage("cover");
   } // end backToCoverFromCompany
 
+  function showSimilarJobs(job) {
+    setSelectedJob(job);
+
+    // The matches render in the sidebar's Similar Jobs section, which can be
+    // off-screen — bring it into view so the click has visible feedback.
+    requestAnimationFrame(() => {
+      document
+        .querySelector(".sidebar-similar")
+        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  } // end showSimilarJobs
+
   function openPreviewFromBoard(boardName) {
     setTitle("");
     setCompany("");
@@ -672,7 +684,7 @@ export default function App() {
           onToggleDone={toggleDoneJob}
           onToggleOffline={toggleOfflineJob}
           onSkipJob={setSkipJob}
-          onShowSimilar={setSelectedJob}
+          onShowSimilar={showSimilarJobs}
           onSkillChange={(text) =>
             setSkillsByTrack((current) => ({
               ...current,
