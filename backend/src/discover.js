@@ -17,6 +17,7 @@ import { getReedJobs } from "./reed.js";
 import { getFindworkJobs } from "./findwork.js";
 import { getWeWorkRemotelyJobs } from "./wwr.js";
 import { getJSearchJobs } from "./jsearch.js";
+import { getWorkingNomadsJobs } from "./workingnomads.js";
 import {
   CACHE_TTL_MS,
   JOOBLE_CACHE_MS,
@@ -235,6 +236,11 @@ export async function discoverRemoteJobs(track) {
       name: "RemoteJobs.org",
       run: () =>
         cached("remotejobs-all", CACHE_TTL_MS, getRemoteJobsOrgJobs)
+    },
+    {
+      name: "Working Nomads",
+      run: () =>
+        cached("workingnomads-all", CACHE_TTL_MS, getWorkingNomadsJobs)
     },
     { name: "Company boards", run: () => loadRemoteBoards() },
     {

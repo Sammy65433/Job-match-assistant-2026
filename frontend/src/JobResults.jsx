@@ -45,6 +45,9 @@ const SOURCE_URLS = {
   RemoShift: "https://remoshift.com",
   "RemoteJobs.org": "https://remotejobs.org",
   "We Work Remotely": "https://weworkremotely.com",
+  "Working Nomads": "https://www.workingnomads.com",
+  Teamtailor: "https://www.teamtailor.com",
+  Recruitee: "https://recruitee.com",
   JSearch: "https://jsearch.com",
   Careerjet: "https://www.careerjet.com",
   USAJOBS: "https://www.usajobs.gov",
@@ -57,7 +60,9 @@ const ATS_SOURCES = new Set([
   "Lever",
   "Ashby",
   "SmartRecruiters",
-  "Workable"
+  "Workable",
+  "Teamtailor",
+  "Recruitee"
 ]);
 
 const AUDIO_GROUPS = [
@@ -220,8 +225,10 @@ function JobCard({
   onApply,
   doneReasonsByListing,
   manualDoneIds,
+  offlineIds,
   canMarkDone,
   onToggleDone,
+  onToggleOffline,
   onShowSimilar,
   resumeText,
   skillText,
@@ -233,10 +240,14 @@ function JobCard({
   const doneReasons = doneReasonsByListing?.get(key) || [];
   const isDone = doneReasons.length > 0;
   const manuallyDone = manualDoneIds?.has(key) ?? false;
+  const isOffline = offlineIds?.has(key) ?? false;
   const logo = jobLogo(job);
 
   return (
-    <article className={`job${isDone ? " job-done" : ""}`}>
+    <article
+      className={`job${isDone ? " job-done" : ""}${isOffline ? " job-offline" : ""}`}
+    >
+      {isOffline && <p className="offline-badge">✕ Offline</p>}
       {isDone && (
         <p className="done-badge">
           ✓ Already worked on — {doneReasons.join(" · ")}
@@ -343,6 +354,19 @@ function JobCard({
         <button
           type="button"
           className="secondary"
+          onClick={() => onToggleOffline?.(job)}
+          disabled={!canMarkDone}
+          title={
+            canMarkDone
+              ? "Mark this listing as taken offline"
+              : "Sign in to save this marker"
+          }
+        >
+          {isOffline ? "Undo offline" : "Mark offline"}
+        </button>
+        <button
+          type="button"
+          className="secondary"
           onClick={() => onShowSimilar?.(job)}
         >
           Similar jobs
@@ -364,8 +388,10 @@ export default function JobResults({
   refreshHours = null,
   doneReasonsByListing,
   manualDoneIds,
+  offlineIds,
   canMarkDone,
   onToggleDone,
+  onToggleOffline,
   onShowSimilar,
   onSave,
   onApply,
@@ -456,7 +482,7 @@ export default function JobResults({
               type="button"
               aria-pressed={atsOnly}
               onClick={() => setAtsOnly((current) => !current)}
-              title="Shows listings from known ATS/company-board sources (Greenhouse, Lever, Ashby, SmartRecruiters, Workable)."
+              title="Shows listings from known ATS/company-board sources (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Teamtailor, Recruitee)."
             >
               {atsOnly ? "Show all sources" : "ATS / company boards only"}
             </button>
@@ -505,8 +531,10 @@ export default function JobResults({
                     track={track}
                     doneReasonsByListing={doneReasonsByListing}
                     manualDoneIds={manualDoneIds}
+                    offlineIds={offlineIds}
                     canMarkDone={canMarkDone}
                     onToggleDone={onToggleDone}
+                    onToggleOffline={onToggleOffline}
                     onShowSimilar={onShowSimilar}
                     onSave={onSave}
                     onApply={onApply}

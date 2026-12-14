@@ -3,7 +3,9 @@ const COMPANY_BOARD_SOURCES = new Set([
   "Lever",
   "Ashby",
   "SmartRecruiters",
-  "Workable"
+  "Workable",
+  "Teamtailor",
+  "Recruitee"
 ]);
 
 export function statsKey(job) {

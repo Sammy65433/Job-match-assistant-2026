@@ -20,8 +20,10 @@ export default function ExternalJobBoards({
   onApply,
   doneReasonsByListing,
   manualDoneIds,
+  offlineIds,
   canMarkDone,
-  onToggleDone
+  onToggleDone,
+  onToggleOffline
 }) {
   const [keywords, setKeywords] = useState(() => defaultExternalKeywords(track));
   const [copied, setCopied] = useState(false);
@@ -128,9 +130,14 @@ export default function ExternalJobBoards({
               const doneReasons = doneReasonsByListing?.get(key) || [];
               const isDone = doneReasons.length > 0;
               const manuallyDone = manualDoneIds?.has(key) ?? false;
+              const isOffline = offlineIds?.has(key) ?? false;
 
               return (
-                <li key={`${job.source}:${job.id}`}>
+                <li
+                  key={`${job.source}:${job.id}`}
+                  className={isOffline ? "preview-offline" : ""}
+                >
+                  {isOffline && <p className="offline-badge">✕ Offline</p>}
                   {isDone && (
                     <p className="done-badge">
                       ✓ Already worked on — {doneReasons.join(" · ")}
@@ -167,6 +174,19 @@ export default function ExternalJobBoards({
                       title={canMarkDone ? "" : "Sign in to save this marker"}
                     >
                       {manuallyDone ? "Undo done" : "Mark done"}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => onToggleOffline?.(job)}
+                      disabled={!canMarkDone}
+                      title={
+                        canMarkDone
+                          ? "Mark this listing as taken offline"
+                          : "Sign in to save this marker"
+                      }
+                    >
+                      {isOffline ? "Undo offline" : "Mark offline"}
                     </button>
                   </div>
                 </li>

@@ -50,6 +50,7 @@ export default function App() {
   const [sessionNotice, setSessionNotice] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
   const [manualDoneIds, setManualDoneIds] = useState(() => new Set());
+  const [offlineIds, setOfflineIds] = useState(() => new Set());
 
   const [skillsByTrack, setSkillsByTrack] = useState(defaultSkillsByTrack);
   const [resumeTextByTrack, setResumeTextByTrack] = useState(
@@ -107,6 +108,7 @@ export default function App() {
 
     if (!userId) {
       setManualDoneIds(new Set());
+      setOfflineIds(new Set());
       return;
     } // end if signed out
 
@@ -119,6 +121,17 @@ export default function App() {
       );
     } catch {
       setManualDoneIds(new Set());
+    }
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:offline:${userId}`) || "[]"
+      );
+      setOfflineIds(
+        new Set(Array.isArray(stored) ? stored.filter((item) => item) : [])
+      );
+    } catch {
+      setOfflineIds(new Set());
     }
   }, []);
 
@@ -160,6 +173,10 @@ export default function App() {
     ? `job-match-assistant:done:${auth.user.id}`
     : "";
 
+  const offlineStorageKey = auth?.user?.id
+    ? `job-match-assistant:offline:${auth.user.id}`
+    : "";
+
   function toggleDoneJob(job) {
     const key = listingDoneKey(job);
 
@@ -180,6 +197,27 @@ export default function App() {
       return next;
     });
   } // end toggleDoneJob
+
+  function toggleOfflineJob(job) {
+    const key = listingDoneKey(job);
+
+    if (!key || !offlineStorageKey) return;
+
+    setOfflineIds((current) => {
+      const next = new Set(current);
+
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+
+      try {
+        localStorage.setItem(offlineStorageKey, JSON.stringify([...next]));
+      } catch {
+        // The marker still works for this session if storage is unavailable.
+      }
+
+      return next;
+    });
+  } // end toggleOfflineJob
 
   const doneReasonsByListing = useMemo(() => {
     const reasons = new Map();
@@ -588,8 +626,10 @@ export default function App() {
           refreshHours={remoteRefreshHours}
           doneReasonsByListing={doneReasonsByListing}
           manualDoneIds={manualDoneIds}
+          offlineIds={offlineIds}
           canMarkDone={Boolean(auth)}
           onToggleDone={toggleDoneJob}
+          onToggleOffline={toggleOfflineJob}
           onShowSimilar={setSelectedJob}
           onSkillChange={(text) =>
             setSkillsByTrack((current) => ({

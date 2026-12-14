@@ -165,12 +165,132 @@ function workableJobs(board) {
   });
 } // end workableJobs
 
+const COUNTRY_NAMES = {
+  AT: "Austria", AU: "Australia", BE: "Belgium", BG: "Bulgaria",
+  BR: "Brazil", CA: "Canada", CH: "Switzerland", CN: "China",
+  CY: "Cyprus", CZ: "Czechia", DE: "Germany", DK: "Denmark",
+  EE: "Estonia", ES: "Spain", FI: "Finland", FR: "France",
+  GB: "United Kingdom", GR: "Greece", HK: "Hong Kong", HR: "Croatia",
+  HU: "Hungary", IE: "Ireland", IL: "Israel", IN: "India",
+  IS: "Iceland", IT: "Italy", JP: "Japan", KR: "South Korea",
+  LT: "Lithuania", LU: "Luxembourg", LV: "Latvia", MT: "Malta",
+  MX: "Mexico", NL: "Netherlands", NO: "Norway", NZ: "New Zealand",
+  PL: "Poland", PT: "Portugal", RO: "Romania", RS: "Serbia",
+  SE: "Sweden", SG: "Singapore", SI: "Slovenia", SK: "Slovakia",
+  TR: "Turkey", UA: "Ukraine", UK: "United Kingdom", US: "United States",
+  AE: "United Arab Emirates"
+};
+
+function countryName(code) {
+  const key = String(code || "").trim().toUpperCase();
+  return COUNTRY_NAMES[key] || String(code || "").trim();
+} // end countryName
+
+function teamtailorLocation(jobPosting) {
+  const places = Array.isArray(jobPosting?.jobLocation)
+    ? jobPosting.jobLocation
+    : [];
+
+  const parts = [];
+
+  for (const place of places) {
+    const address = place?.address || {};
+    // addressRegion is unreliable on Teamtailor (continent or country name),
+    // so only locality and country are used.
+    parts.push(
+      address.addressLocality,
+      countryName(address.addressCountry)
+    );
+  } // end for places
+
+  return joinLocation([...new Set(parts.filter(Boolean))]);
+} // end teamtailorLocation
+
+function teamtailorJobs(board) {
+  return getJson(
+    `https://${encodeURIComponent(board.token)}.teamtailor.com/jobs.json`
+  ).then((data) => {
+    const items = Array.isArray(data?.items) ? data.items : [];
+
+    return items.map((item) => {
+      const posting = item._jobposting || {};
+
+      return {
+        id: `teamtailor-${board.token}-${item.id}`,
+        title: item.title || posting.title || "",
+        company: board.name,
+        location: teamtailorLocation(posting),
+        url: item.url,
+        description: stripHtml(
+          item.content_html || posting.description || "",
+          8000
+        ),
+        postedAt: item.date_published || posting.datePosted || "",
+        source: "Teamtailor"
+      };
+    });
+  });
+} // end teamtailorJobs
+
+function recruiteeTimestamp(value) {
+  const raw = String(value || "").trim();
+
+  if (!raw) return "";
+
+  return raw.includes("T")
+    ? raw
+    : raw.replace(" ", "T").replace(" UTC", "Z");
+} // end recruiteeTimestamp
+
+function recruiteeJobs(board) {
+  return getJson(
+    `https://${encodeURIComponent(board.token)}.recruitee.com/api/offers/`
+  ).then((data) => {
+    const offers = Array.isArray(data?.offers) ? data.offers : [];
+
+    return offers
+      .filter(
+        (offer) =>
+          !offer.status || /publish/i.test(String(offer.status))
+      )
+      .map((offer) => {
+        const location =
+          offer.location ||
+          joinLocation(
+            (Array.isArray(offer.locations) ? offer.locations : [])
+              .map((place) => place?.name)
+              .filter(Boolean)
+          );
+
+        return {
+          id: `recruitee-${board.token}-${
+            offer.id ?? offer.position ?? offer.slug ?? ""
+          }`,
+          title: offer.title || offer.sharing_title || "",
+          company: board.name,
+          location: remoteLocation(location, offer.remote === true),
+          url: offer.careers_apply_url || offer.careers_url,
+          description: stripHtml(
+            `${offer.description || ""} ${offer.requirements || ""}`,
+            8000
+          ),
+          postedAt: recruiteeTimestamp(
+            offer.published_at || offer.created_at
+          ),
+          source: "Recruitee"
+        };
+      });
+  });
+} // end recruiteeJobs
+
 const HANDLERS = {
   greenhouse: greenhouseJobs,
   lever: leverJobs,
   ashby: ashbyJobs,
   smartrecruiters: smartRecruitersJobs,
-  workable: workableJobs
+  workable: workableJobs,
+  teamtailor: teamtailorJobs,
+  recruitee: recruiteeJobs
 };
 
 async function getOneBoard(board) {

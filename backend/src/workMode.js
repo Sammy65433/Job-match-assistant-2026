@@ -6,6 +6,7 @@ const REMOTE_ONLY_SOURCES = new Set([
   "Arbeitnow",
   "RemoShift",
   "RemoteJobs.org",
+  "Working Nomads",
   "Reed",
   "Findwork"
 ]);

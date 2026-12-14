@@ -801,6 +801,23 @@
   font-weight: 700;
 }
 
+.offline-badge {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fdeceb;
+  color: #b3261e;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.page .job-offline .job-title,
+.page .job-offline .job-company {
+  text-decoration: line-through;
+  text-decoration-color: #d64545;
+  text-decoration-thickness: 2px;
+}
+
 /* ---------- Fit / status ---------- */
 .page .fit-card {
   display: flex;
@@ -998,6 +1015,12 @@
 .page .preview-list p {
   font-size: 0.88rem;
   color: var(--muted);
+}
+
+.page .preview-list li.preview-offline strong {
+  text-decoration: line-through;
+  text-decoration-color: #d64545;
+  text-decoration-thickness: 2px;
 }
 
 /* ---------- Details / tracker / interviews / cover ---------- */

@@ -9,12 +9,12 @@ Express API and MongoDB data layer for account access, job discovery, saved list
 - Verifies email/password sign-in and Google ID tokens, then issues app session tokens.
 - Restricts saved jobs and resume-check routes to authenticated users.
 - Scopes MongoDB saved-job reads and status updates to the verified account.
-- Finds remote software/data/AI listings through Remotive, RemoteOK, Hacker News, Jobicy, Himalayas, The Muse, Arbeitnow, RemoShift, RemoteJobs.org, and configured company-board adapters.
+- Finds remote software/data/AI listings through Remotive, RemoteOK, Hacker News, Jobicy, Himalayas, The Muse, Arbeitnow, RemoShift, RemoteJobs.org, Working Nomads, and configured company-board adapters.
 - Screens the AI track for technical AI/ML/LLM/prompt/NLP/vision roles and drops sales, training, annotation, and other non-engineering titles.
 - Optionally adds USAJOBS, Reed, and Findwork when their API keys are configured.
 - Provides Adzuna audio searches for Los Angeles and Newark/NYC, plus a Remotive remote audio source merged into the remote audio search. Remotive descriptions are normalized before audio scoring, and listings with too few recognized skill phrases return `matchScore: null`.
 - Finds hybrid software/data/AI listings for the Los Angeles and Newark/NYC areas. Data analyst keyword searches include “entry level,” and explicit early-career language in titles or descriptions is classified ahead of unspecified levels.
-- Reads company job boards from Greenhouse, Lever, Ashby, SmartRecruiters, and Workable (`data/companyBoards.js`).
+- Reads company job boards from Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Teamtailor, and Recruitee (`data/companyBoards.js`).
 - Refreshes every discovery source automatically every `JOB_REFRESH_HOURS` (default 12) and on startup. `/api/discover/status` reports the last and next refresh. Jooble uses a separate 24-hour cache, one bounded retry on 429/5xx, and up to 72 hours of stale fallback instead of clearing all caches on every refresh.
 - Supports pasted-job skill previews and limited resume keyword checks.
 - Scores discovery listings with an optional Rust native module; the original JavaScript scorer remains the fallback. See `rust-core/README.md`.
@@ -58,7 +58,7 @@ Configure server-side variables privately:
 | `JOB_REFRESH_HOURS` | Hours between automatic refreshes, 1–168; defaults to `12` |
 | `DISABLE_JOB_REFRESH` | Set to `1` to turn off the background refresh (useful in tests) |
 
-No-key sources: Remotive, RemoteOK, Jobicy, Himalayas, The Muse (key optional), Arbeitnow, RemoShift, RemoteJobs.org, and the Greenhouse/Lever/Ashby/SmartRecruiters/Workable public board endpoints.
+No-key sources: Remotive, RemoteOK, Jobicy, Himalayas, The Muse (key optional), Arbeitnow, RemoShift, RemoteJobs.org, Working Nomads, and the Greenhouse/Lever/Ashby/SmartRecruiters/Workable/Teamtailor/Recruitee public board endpoints.
 
 Never commit `.env` or put backend secrets in Vite variables. Rotate any previously exposed credentials before relying on the deployment.
 

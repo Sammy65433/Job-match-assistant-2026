@@ -8,9 +8,9 @@ I built this app to organize job searches across software engineering, data anal
 
 ## What it does
 
-- Searches remote software, data, AI engineering, and AI solutions listings from Remotive, RemoteOK, Hacker News, Jobicy, Himalayas, The Muse, Arbeitnow, RemoShift, and RemoteJobs.org.
+- Searches remote software, data, AI engineering, and AI solutions listings from Remotive, RemoteOK, Hacker News, Jobicy, Himalayas, The Muse, Arbeitnow, RemoShift, RemoteJobs.org, and Working Nomads.
 - Optionally adds USAJOBS, Reed, and Findwork when their API keys are configured.
-- Reads company boards from Greenhouse, Lever, Ashby, SmartRecruiters, and Workable.
+- Reads company boards from Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Teamtailor, and Recruitee.
 - Refreshes all discovery sources automatically every 12 hours by default (`JOB_REFRESH_HOURS`) and shows the last refresh time in the results. Jooble results use a longer 24-hour cache and can be reused for up to 72 hours when a refresh is rate limited.
 - Searches audio-related listings near Los Angeles and Newark/NYC through Adzuna and remote audio listings through Remotive.
 - Computes audio fit ratings from listing text and the user's audio skills, using Remotive descriptions where available; listings without enough recognized skill phrases show **Not rated** instead of a guessed score.

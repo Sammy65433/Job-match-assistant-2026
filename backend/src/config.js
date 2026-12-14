@@ -37,7 +37,10 @@ export const SOURCES = [
   "Careerjet",
   "USAJOBS",
   "Reed",
-  "Findwork"
+  "Findwork",
+  "Working Nomads",
+  "Teamtailor",
+  "Recruitee"
 ];
 
 export const HOUR_MS = 60 * 60 * 1000;

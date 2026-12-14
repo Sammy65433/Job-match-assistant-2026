@@ -18,8 +18,10 @@ export default function FindJobsView({
   refreshHours,
   doneReasonsByListing,
   manualDoneIds,
+  offlineIds,
   canMarkDone,
   onToggleDone,
+  onToggleOffline,
   onShowSimilar,
   onSkillChange,
   onModeChange,
@@ -64,8 +66,10 @@ export default function FindJobsView({
         onApply={onApply}
         doneReasonsByListing={doneReasonsByListing}
         manualDoneIds={manualDoneIds}
+        offlineIds={offlineIds}
         canMarkDone={canMarkDone}
         onToggleDone={onToggleDone}
+        onToggleOffline={onToggleOffline}
       />
 
       <section id="job-results" aria-label="Real job results">
@@ -83,8 +87,10 @@ export default function FindJobsView({
           onApply={onApply}
           doneReasonsByListing={doneReasonsByListing}
           manualDoneIds={manualDoneIds}
+          offlineIds={offlineIds}
           canMarkDone={canMarkDone}
           onToggleDone={onToggleDone}
+          onToggleOffline={onToggleOffline}
           onShowSimilar={onShowSimilar}
           resumeText={resumeText}
           skillText={skillText}
