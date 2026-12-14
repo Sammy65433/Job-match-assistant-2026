@@ -51,6 +51,7 @@ export default function App() {
   const [selectedJob, setSelectedJob] = useState(null);
   const [manualDoneIds, setManualDoneIds] = useState(() => new Set());
   const [offlineIds, setOfflineIds] = useState(() => new Set());
+  const [skipRecords, setSkipRecords] = useState(() => ({}));
 
   const [skillsByTrack, setSkillsByTrack] = useState(defaultSkillsByTrack);
   const [resumeTextByTrack, setResumeTextByTrack] = useState(
@@ -109,6 +110,7 @@ export default function App() {
     if (!userId) {
       setManualDoneIds(new Set());
       setOfflineIds(new Set());
+      setSkipRecords({});
       return;
     } // end if signed out
 
@@ -132,6 +134,19 @@ export default function App() {
       );
     } catch {
       setOfflineIds(new Set());
+    }
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:skip:${userId}`) || "{}"
+      );
+      setSkipRecords(
+        stored && typeof stored === "object" && !Array.isArray(stored)
+          ? stored
+          : {}
+      );
+    } catch {
+      setSkipRecords({});
     }
   }, []);
 
@@ -177,6 +192,10 @@ export default function App() {
     ? `job-match-assistant:offline:${auth.user.id}`
     : "";
 
+  const skipStorageKey = auth?.user?.id
+    ? `job-match-assistant:skip:${auth.user.id}`
+    : "";
+
   function toggleDoneJob(job) {
     const key = listingDoneKey(job);
 
@@ -218,6 +237,27 @@ export default function App() {
       return next;
     });
   } // end toggleOfflineJob
+
+  function setSkipJob(job, reason) {
+    const key = listingDoneKey(job);
+
+    if (!key || !skipStorageKey) return;
+
+    setSkipRecords((current) => {
+      const next = { ...current };
+
+      if (reason) next[key] = reason;
+      else delete next[key];
+
+      try {
+        localStorage.setItem(skipStorageKey, JSON.stringify(next));
+      } catch {
+        // The marker still works for this session if storage is unavailable.
+      }
+
+      return next;
+    });
+  } // end setSkipJob
 
   const doneReasonsByListing = useMemo(() => {
     const reasons = new Map();
@@ -627,9 +667,11 @@ export default function App() {
           doneReasonsByListing={doneReasonsByListing}
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
+          skipRecords={skipRecords}
           canMarkDone={Boolean(auth)}
           onToggleDone={toggleDoneJob}
           onToggleOffline={toggleOfflineJob}
+          onSkipJob={setSkipJob}
           onShowSimilar={setSelectedJob}
           onSkillChange={(text) =>
             setSkillsByTrack((current) => ({

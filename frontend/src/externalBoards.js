@@ -115,6 +115,18 @@ export function buildExternalBoards({ keywords, location, mode }) {
         ibp: "htl;jobs"
       }),
       note: "Aggregated results from across the web."
+    },
+    {
+      id: "remoterocketship",
+      name: "Remote Rocketship",
+      url: "https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded",
+      note: "Remote-only board, newest first."
+    },
+    {
+      id: "teal",
+      name: "Teal",
+      url: "https://www.tealhq.com/jobs",
+      note: "Tech-focused board. Set the workplace filter on their site."
     }
   ];
 } // end buildExternalBoards

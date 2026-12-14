@@ -9,6 +9,8 @@ import {
   SearchCheck
 } from "lucide-react";
 import SaveListingButton from "./SaveListingButton.jsx";
+import SkipJobControls from "./SkipJobControls.jsx";
+import JobLoading from "./components/JobLoading.jsx";
 import FitExplainer from "./components/FitExplainer.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
@@ -227,9 +229,11 @@ function JobCard({
   doneReasonsByListing,
   manualDoneIds,
   offlineIds,
+  skipRecords,
   canMarkDone,
   onToggleDone,
   onToggleOffline,
+  onSkipJob,
   onShowSimilar,
   resumeText,
   skillText,
@@ -242,6 +246,7 @@ function JobCard({
   const isDone = doneReasons.length > 0;
   const manuallyDone = manualDoneIds?.has(key) ?? false;
   const isOffline = offlineIds?.has(key) ?? false;
+  const skipReason = skipRecords?.[key] || "";
   const logo = jobLogo(job);
 
   return (
@@ -249,6 +254,9 @@ function JobCard({
       className={`job${isDone ? " job-done" : ""}${isOffline ? " job-offline" : ""}`}
     >
       {isOffline && <p className="offline-badge">✕ Offline</p>}
+      {skipReason && (
+        <p className="skip-badge">Not applying — {skipReason}</p>
+      )}
       {isDone && (
         <p className="done-badge">
           ✓ Already worked on — {doneReasons.join(" · ")}
@@ -365,6 +373,12 @@ function JobCard({
         >
           {isOffline ? "Undo offline" : "Mark offline"}
         </button>
+        <SkipJobControls
+          job={job}
+          reason={skipReason}
+          canMarkDone={canMarkDone}
+          onSkipJob={onSkipJob}
+        />
         <button
           type="button"
           className="secondary"
@@ -390,9 +404,11 @@ export default function JobResults({
   doneReasonsByListing,
   manualDoneIds,
   offlineIds,
+  skipRecords,
   canMarkDone,
   onToggleDone,
   onToggleOffline,
+  onSkipJob,
   onShowSimilar,
   onSave,
   onApply,
@@ -491,7 +507,7 @@ export default function JobResults({
         </div>
       )}
 
-      {loading && <p role="status">Loading jobs...</p>}
+      {loading && <JobLoading />}
 
       {error && <p role="alert" className="error">{error}</p>}
 
@@ -533,9 +549,11 @@ export default function JobResults({
                     doneReasonsByListing={doneReasonsByListing}
                     manualDoneIds={manualDoneIds}
                     offlineIds={offlineIds}
+                    skipRecords={skipRecords}
                     canMarkDone={canMarkDone}
                     onToggleDone={onToggleDone}
                     onToggleOffline={onToggleOffline}
+                    onSkipJob={onSkipJob}
                     onShowSimilar={onShowSimilar}
                     onSave={onSave}
                     onApply={onApply}

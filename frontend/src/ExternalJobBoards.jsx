@@ -6,6 +6,8 @@ import {
   externalLocation
 } from "./externalBoards.js";
 import SaveListingButton from "./SaveListingButton.jsx";
+import SkipJobControls from "./SkipJobControls.jsx";
+import JobLoading from "./components/JobLoading.jsx";
 import { listingDoneKey, postedDateInfo, recentJobPreviews } from "./listingKeys.js";
 
 export default function ExternalJobBoards({
@@ -21,9 +23,11 @@ export default function ExternalJobBoards({
   doneReasonsByListing,
   manualDoneIds,
   offlineIds,
+  skipRecords,
   canMarkDone,
   onToggleDone,
-  onToggleOffline
+  onToggleOffline,
+  onSkipJob
 }) {
   const [keywords, setKeywords] = useState(() => defaultExternalKeywords(track));
   const [copied, setCopied] = useState(false);
@@ -112,7 +116,7 @@ export default function ExternalJobBoards({
           Only sources that provide a posting date can appear here.
         </p>
 
-        {loading && <p role="status">Loading recent listings...</p>}
+        {loading && <JobLoading />}
 
         {!loading && !searched && (
           <p>Run Find real jobs to fill this preview.</p>
@@ -131,6 +135,7 @@ export default function ExternalJobBoards({
               const isDone = doneReasons.length > 0;
               const manuallyDone = manualDoneIds?.has(key) ?? false;
               const isOffline = offlineIds?.has(key) ?? false;
+              const skipReason = skipRecords?.[key] || "";
 
               return (
                 <li
@@ -138,6 +143,9 @@ export default function ExternalJobBoards({
                   className={isOffline ? "preview-offline" : ""}
                 >
                   {isOffline && <p className="offline-badge">✕ Offline</p>}
+                  {skipReason && (
+                    <p className="skip-badge">Not applying — {skipReason}</p>
+                  )}
                   {isDone && (
                     <p className="done-badge">
                       ✓ Already worked on — {doneReasons.join(" · ")}
@@ -188,6 +196,12 @@ export default function ExternalJobBoards({
                     >
                       {isOffline ? "Undo offline" : "Mark offline"}
                     </button>
+                    <SkipJobControls
+                      job={job}
+                      reason={skipReason}
+                      canMarkDone={canMarkDone}
+                      onSkipJob={onSkipJob}
+                    />
                   </div>
                 </li>
               );
