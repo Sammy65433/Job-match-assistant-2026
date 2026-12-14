@@ -60,6 +60,12 @@ export default function FindJobsView({
         searched={searched}
         loading={loading}
         onAddFoundJob={onAddFoundJob}
+        onSave={onSave}
+        onApply={onApply}
+        doneReasonsByListing={doneReasonsByListing}
+        manualDoneIds={manualDoneIds}
+        canMarkDone={canMarkDone}
+        onToggleDone={onToggleDone}
       />
 
       <section id="job-results" aria-label="Real job results">

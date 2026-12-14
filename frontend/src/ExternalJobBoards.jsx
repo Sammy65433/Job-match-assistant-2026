@@ -5,7 +5,8 @@ import {
   defaultExternalKeywords,
   externalLocation
 } from "./externalBoards.js";
-import { postedDateInfo, recentJobPreviews } from "./listingKeys.js";
+import SaveListingButton from "./SaveListingButton.jsx";
+import { listingDoneKey, postedDateInfo, recentJobPreviews } from "./listingKeys.js";
 
 export default function ExternalJobBoards({
   track,
@@ -14,7 +15,13 @@ export default function ExternalJobBoards({
   jobs,
   searched,
   loading,
-  onAddFoundJob
+  onAddFoundJob,
+  onSave,
+  onApply,
+  doneReasonsByListing,
+  manualDoneIds,
+  canMarkDone,
+  onToggleDone
 }) {
   const [keywords, setKeywords] = useState(() => defaultExternalKeywords(track));
   const [copied, setCopied] = useState(false);
@@ -117,9 +124,18 @@ export default function ExternalJobBoards({
           <ul className="preview-list">
             {recentJobs.map((job) => {
               const dateInfo = postedDateInfo(job);
+              const key = listingDoneKey(job);
+              const doneReasons = doneReasonsByListing?.get(key) || [];
+              const isDone = doneReasons.length > 0;
+              const manuallyDone = manualDoneIds?.has(key) ?? false;
 
               return (
                 <li key={`${job.source}:${job.id}`}>
+                  {isDone && (
+                    <p className="done-badge">
+                      ✓ Already worked on — {doneReasons.join(" · ")}
+                    </p>
+                  )}
                   <strong>
                     {job.title} · {job.company || "Company not listed"}
                   </strong>
@@ -136,6 +152,23 @@ export default function ExternalJobBoards({
                       View listing <span aria-hidden="true">↗</span>
                     </a>
                   )}
+                  <div className="job-actions">
+                    <SaveListingButton
+                      job={job}
+                      track={track}
+                      onSave={onSave}
+                      onApply={onApply}
+                    />
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => onToggleDone?.(job)}
+                      disabled={!canMarkDone}
+                      title={canMarkDone ? "" : "Sign in to save this marker"}
+                    >
+                      {manuallyDone ? "Undo done" : "Mark done"}
+                    </button>
+                  </div>
                 </li>
               );
             })}
