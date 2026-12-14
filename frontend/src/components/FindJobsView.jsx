@@ -74,6 +74,7 @@ export default function FindJobsView({
         onToggleDone={onToggleDone}
         onToggleOffline={onToggleOffline}
         onSkipJob={onSkipJob}
+        request={request}
       />
 
       <section id="job-results" aria-label="Real job results">

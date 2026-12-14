@@ -8,6 +8,7 @@ import {
 import SaveListingButton from "./SaveListingButton.jsx";
 import SkipJobControls from "./SkipJobControls.jsx";
 import JobLoading from "./components/JobLoading.jsx";
+import CompanyJobs from "./components/CompanyJobs.jsx";
 import { listingDoneKey, postedDateInfo, recentJobPreviews } from "./listingKeys.js";
 
 export default function ExternalJobBoards({
@@ -27,7 +28,8 @@ export default function ExternalJobBoards({
   canMarkDone,
   onToggleDone,
   onToggleOffline,
-  onSkipJob
+  onSkipJob,
+  request
 }) {
   const [keywords, setKeywords] = useState(() => defaultExternalKeywords(track));
   const [copied, setCopied] = useState(false);
@@ -203,6 +205,7 @@ export default function ExternalJobBoards({
                       onSkipJob={onSkipJob}
                     />
                   </div>
+                  <CompanyJobs job={job} request={request} />
                 </li>
               );
             })}

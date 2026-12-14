@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { discoverAudioJobs } from "../audio.js";
+import { getCompanyJobs } from "../companyJobs.js";
 import { AREAS, AUDIO_MODES, DISCOVERY_TRACKS } from "../config.js";
 import { discoverRemoteJobs } from "../discover.js";
 import { discoverHybridJobs } from "../hybrid.js";
@@ -134,6 +135,28 @@ router.get("/hybrid", async (req, res) => {
   } catch (error) {
     console.error("Could not discover hybrid jobs:", error.message);
     return res.status(502).json({ error: "Could not fetch job listings." });
+  }
+});
+
+router.get("/company-jobs", async (req, res) => {
+  const company =
+    typeof req.query.company === "string" ? req.query.company.trim() : "";
+  const url = typeof req.query.url === "string" ? req.query.url.trim() : "";
+
+  if (!company && !url) {
+    return res.status(400).json({ error: "Provide a company or listing URL." });
+  } // end if missing
+
+  try {
+    return res.json(
+      await getCompanyJobs({
+        company: company.slice(0, 150),
+        url: url.slice(0, 2000)
+      })
+    );
+  } catch (error) {
+    console.error("Could not fetch company jobs:", error);
+    return res.status(502).json({ error: "Could not fetch company jobs." });
   }
 });
 

@@ -13,6 +13,7 @@ import SkipJobControls from "./SkipJobControls.jsx";
 import JobLoading from "./components/JobLoading.jsx";
 import FitExplainer from "./components/FitExplainer.jsx";
 import PasteScoreBox from "./components/PasteScoreBox.jsx";
+import CompanyJobs from "./components/CompanyJobs.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
 import { listingDoneKey, postedDateInfo } from "./listingKeys.js";
@@ -354,6 +355,8 @@ function JobCard({
         workMode={job.workMode || ""}
         request={request}
       />
+
+      <CompanyJobs job={job} request={request} />
 
       <div className="job-actions">
         <SaveListingButton
