@@ -884,6 +884,60 @@
   gap: 8px;
 }
 
+.paste-score {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 14px 16px;
+  border: 1px solid #ece7f3;
+  border-radius: 10px;
+  background: #faf8fd;
+}
+
+.paste-score label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.paste-score textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.paste-score-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.paste-score-result {
+  margin: 0;
+}
+
+.smart-paste {
+  margin: 12px 0;
+}
+
+.smart-paste-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid #ece7f3;
+  border-radius: 10px;
+  background: #faf8fd;
+}
+
+.smart-paste-box label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.smart-paste-box textarea {
+  width: 100%;
+  resize: vertical;
+}
+
 .page .job-offline .job-title,
 .page .job-offline .job-company {
   text-decoration: line-through;

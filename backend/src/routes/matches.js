@@ -3,11 +3,13 @@ import { Router } from "express";
 import { jobs } from "../../data/jobs.js";
 import { matchJob } from "../match.js";
 import { requireJobUser } from "../middleware/requireJobUser.js";
+import { withScores } from "../scoringEngine.js";
 import {
   validCompany,
   validDescription,
   validSkills,
-  validTitle
+  validTitle,
+  validTrack
 } from "../validation.js";
 
 const router = Router();
@@ -58,6 +60,42 @@ router.post("/matches/custom", requireJobUser, (req, res) => {
       },
       { skills }
     )
+  });
+});
+
+/* Re-scores one discovery listing when the user pastes the full description
+ * from the source page. Uses the same scoring engine as Find real jobs so the
+ * result is consistent with the card's match panel.
+ */
+router.post("/matches/rescore", requireJobUser, (req, res) => {
+  const { track, skills, title, description } = req.body ?? {};
+
+  if (
+    !validTrack(track) ||
+    !validSkills(skills) ||
+    !validTitle(title) ||
+    !validDescription(description, { required: true })
+  ) {
+    return res.status(400).json({ error: "Invalid rescore request." });
+  } // end if invalid
+
+  const [scored] = withScores(
+    [
+      {
+        id: "rescore",
+        title: title.trim(),
+        description: description.trim()
+      }
+    ],
+    track,
+    skills
+  );
+
+  return res.json({
+    matchScore:
+      typeof scored?.matchScore === "number" ? scored.matchScore : null,
+    matchedSkills: scored?.matchedSkills || [],
+    missingSkills: scored?.missingSkills || []
   });
 });
 

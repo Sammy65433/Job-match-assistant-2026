@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { ClipboardPaste } from "lucide-react";
 import FitExplainer from "./FitExplainer.jsx";
 import { fitForScore, formatScore } from "../tracks.js";
+import { parsePastedListing } from "../listingPaste.js";
 
 export default function PreviewJobView({
   track,
@@ -28,6 +30,41 @@ export default function PreviewJobView({
   onSave
 }) {
   const fit = customMatch ? fitForScore(customMatch.score) : null;
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [rawPaste, setRawPaste] = useState("");
+  const [pasteNote, setPasteNote] = useState("");
+
+  function fillFromPaste() {
+    const parsed = parsePastedListing(rawPaste);
+    const filled = [];
+
+    if (parsed.title) {
+      onTitleChange(parsed.title);
+      filled.push("title");
+    } // end if title
+    if (parsed.company) {
+      onCompanyChange(parsed.company);
+      filled.push("company");
+    } // end if company
+    if (parsed.description) {
+      onDescriptionChange(parsed.description);
+      filled.push("description");
+    } // end if description
+    if (parsed.requiredSkills) {
+      onRequiredSkillChange(parsed.requiredSkills);
+      filled.push("required skills");
+    } // end if skills
+    if (parsed.url) {
+      onListingUrlChange(parsed.url);
+      filled.push("listing URL");
+    } // end if url
+
+    setPasteNote(
+      filled.length
+        ? `Filled in ${filled.join(", ")} — review the fields below before scoring.`
+        : "Could not find a job title in that text. Try pasting the listing page contents."
+    );
+  } // end fillFromPaste
 
   return (
     <section aria-label="Custom job preview">
@@ -54,6 +91,42 @@ export default function PreviewJobView({
         Enter required skills from the listing. This preview uses your editable
         skills, not verified resume evidence.
       </p>
+
+      <div className="smart-paste">
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => setPasteOpen((open) => !open)}
+        >
+          {pasteOpen ? "Hide smart paste" : "Paste the whole listing"}
+        </button>
+        {pasteOpen && (
+          <div className="smart-paste-box">
+            <label htmlFor="smart-paste-text">
+              Copy the entire job listing page (or paste its text) and drop it
+              here — title, company, description, skills, and link are filled
+              in for you to review.
+            </label>
+            <textarea
+              id="smart-paste-text"
+              rows={6}
+              value={rawPaste}
+              onChange={(event) => setRawPaste(event.target.value)}
+              placeholder="Paste everything you copied from the job board..."
+            />
+            <div className="paste-score-actions">
+              <button
+                type="button"
+                onClick={fillFromPaste}
+                disabled={!rawPaste.trim()}
+              >
+                Fill in fields
+              </button>
+            </div>
+            {pasteNote && <p className="fit-note">{pasteNote}</p>}
+          </div>
+        )}
+      </div>
 
       <form onSubmit={onSubmit}>
         <label htmlFor="job-title">Job title</label>

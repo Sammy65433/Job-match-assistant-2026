@@ -307,7 +307,7 @@ export default function App() {
       path.startsWith("/api/cover-letters") ||
       path.startsWith("/api/fit-explainer") ||
       path.startsWith("/api/companies") ||
-      path === "/api/matches/custom";
+      path.startsWith("/api/matches/");
 
     if (isPrivate && !token) {
       throw new Error("Sign in to use this feature.");

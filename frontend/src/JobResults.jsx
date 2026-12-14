@@ -12,6 +12,7 @@ import SaveListingButton from "./SaveListingButton.jsx";
 import SkipJobControls from "./SkipJobControls.jsx";
 import JobLoading from "./components/JobLoading.jsx";
 import FitExplainer from "./components/FitExplainer.jsx";
+import PasteScoreBox from "./components/PasteScoreBox.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
 import { listingDoneKey, postedDateInfo } from "./listingKeys.js";
@@ -49,6 +50,7 @@ const SOURCE_URLS = {
   "We Work Remotely": "https://weworkremotely.com",
   "Working Nomads": "https://www.workingnomads.com",
   Freehire: "https://freehire.me",
+  BeBee: "https://bebee.com",
   Teamtailor: "https://www.teamtailor.com",
   Recruitee: "https://recruitee.com",
   JSearch: "https://jsearch.com",
@@ -323,6 +325,15 @@ function JobCard({
       {job.relevance && job.description && <p className="fit-note">{job.description}</p>}
 
       <MatchLine job={job} />
+
+      {!hasScore(job) && (
+        <PasteScoreBox
+          track={track}
+          title={job.title}
+          skillText={skillText}
+          request={request}
+        />
+      )}
 
       <FitExplainer
         track={track}

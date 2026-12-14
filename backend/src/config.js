@@ -40,6 +40,7 @@ export const SOURCES = [
   "Findwork",
   "Working Nomads",
   "Freehire",
+  "BeBee",
   "Teamtailor",
   "Recruitee"
 ];
