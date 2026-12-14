@@ -9,7 +9,7 @@ Express API and MongoDB data layer for account access, job discovery, saved list
 - Verifies email/password sign-in and Google ID tokens, then issues app session tokens.
 - Restricts saved jobs and resume-check routes to authenticated users.
 - Scopes MongoDB saved-job reads and status updates to the verified account.
-- Finds remote software/data/AI listings through Remotive, RemoteOK, Hacker News, Jobicy, Himalayas, The Muse, Arbeitnow, RemoShift, RemoteJobs.org, Working Nomads, and configured company-board adapters.
+- Finds remote software/data/AI listings through Remotive, RemoteOK, Hacker News, Jobicy, Himalayas, The Muse, Arbeitnow, RemoShift, RemoteJobs.org, Working Nomads, Freehire, and configured company-board adapters.
 - Screens the AI track for technical AI/ML/LLM/prompt/NLP/vision roles and drops sales, training, annotation, and other non-engineering titles.
 - Optionally adds USAJOBS, Reed, and Findwork when their API keys are configured.
 - Provides Adzuna audio searches for Los Angeles and Newark/NYC, plus a Remotive remote audio source merged into the remote audio search. Remotive descriptions are normalized before audio scoring, and listings with too few recognized skill phrases return `matchScore: null`.
@@ -58,7 +58,7 @@ Configure server-side variables privately:
 | `JOB_REFRESH_HOURS` | Hours between automatic refreshes, 1–168; defaults to `12` |
 | `DISABLE_JOB_REFRESH` | Set to `1` to turn off the background refresh (useful in tests) |
 
-No-key sources: Remotive, RemoteOK, Jobicy, Himalayas, The Muse (key optional), Arbeitnow, RemoShift, RemoteJobs.org, Working Nomads, and the Greenhouse/Lever/Ashby/SmartRecruiters/Workable/Teamtailor/Recruitee public board endpoints.
+No-key sources: Remotive, RemoteOK, Jobicy, Himalayas, The Muse (key optional), Arbeitnow, RemoShift, RemoteJobs.org, Working Nomads, Freehire, and the Greenhouse/Lever/Ashby/SmartRecruiters/Workable/Teamtailor/Recruitee public board endpoints.
 
 Never commit `.env` or put backend secrets in Vite variables. Rotate any previously exposed credentials before relying on the deployment.
 

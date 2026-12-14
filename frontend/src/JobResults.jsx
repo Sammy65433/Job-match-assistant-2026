@@ -46,6 +46,7 @@ const SOURCE_URLS = {
   "RemoteJobs.org": "https://remotejobs.org",
   "We Work Remotely": "https://weworkremotely.com",
   "Working Nomads": "https://www.workingnomads.com",
+  Freehire: "https://freehire.me",
   Teamtailor: "https://www.teamtailor.com",
   Recruitee: "https://recruitee.com",
   JSearch: "https://jsearch.com",

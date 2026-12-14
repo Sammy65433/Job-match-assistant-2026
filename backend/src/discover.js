@@ -18,6 +18,7 @@ import { getFindworkJobs } from "./findwork.js";
 import { getWeWorkRemotelyJobs } from "./wwr.js";
 import { getJSearchJobs } from "./jsearch.js";
 import { getWorkingNomadsJobs } from "./workingnomads.js";
+import { getFreeHireJobs } from "./freehire.js";
 import {
   CACHE_TTL_MS,
   JOOBLE_CACHE_MS,
@@ -241,6 +242,13 @@ export async function discoverRemoteJobs(track) {
       name: "Working Nomads",
       run: () =>
         cached("workingnomads-all", CACHE_TTL_MS, getWorkingNomadsJobs)
+    },
+    {
+      name: "Freehire",
+      run: () =>
+        cached(`freehire-${track}`, CACHE_TTL_MS, () =>
+          getFreeHireJobs(track)
+        )
     },
     { name: "Company boards", run: () => loadRemoteBoards() },
     {
