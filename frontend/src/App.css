@@ -964,10 +964,51 @@
 }
 
 .page .job-offline .job-title,
-.page .job-offline .job-company {
+.page .job-offline .job-company,
+.page .job-offline .job-compact-title {
   text-decoration: line-through;
   text-decoration-color: #d64545;
   text-decoration-thickness: 2px;
+}
+
+.job-compact {
+  padding: 10px 14px;
+}
+
+.job-compact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.job-compact-main {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.job-compact-title {
+  font-size: 0.95rem;
+}
+
+.job-compact-sub {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.job-compact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.job-compact .done-badge,
+.job-compact .offline-badge,
+.job-compact .skip-badge {
+  margin-bottom: 6px;
 }
 
 /* ---------- Fit / status ---------- */

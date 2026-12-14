@@ -251,6 +251,87 @@ function JobCard({
   const isOffline = offlineIds?.has(key) ?? false;
   const skipReason = skipRecords?.[key] || "";
   const logo = jobLogo(job);
+  const [expanded, setExpanded] = useState(false);
+  const marked = isDone || isOffline || Boolean(skipReason);
+
+  if (marked && !expanded) {
+    return (
+      <article
+        className={`job job-compact${isOffline ? " job-offline" : ""}`}
+      >
+        {isOffline && <p className="offline-badge">✕ Offline</p>}
+        {skipReason && (
+          <p className="skip-badge">Not applying — {skipReason}</p>
+        )}
+        {isDone && (
+          <p className="done-badge">
+            ✓ Already worked on — {doneReasons.join(" · ")}
+          </p>
+        )}
+        <div className="job-compact-row">
+          <div className="job-brand" aria-hidden="true">
+            {logo ? (
+              <img src={logo} alt="" className="company-logo" loading="lazy" />
+            ) : (
+              <span className="company-initial">
+                {companyInitial(job.company)}
+              </span>
+            )}
+          </div>
+          <div className="job-compact-main">
+            <strong className="job-compact-title">{job.title}</strong>
+            <span className="job-compact-sub">
+              {job.company || "Company not listed"} · {job.source}
+              {postInfo.label ? ` · ${postInfo.label}` : ""}
+            </span>
+          </div>
+          <div className="job-compact-actions">
+            {job.url && (
+              <a
+                className="apply-link"
+                href={job.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Apply
+              </a>
+            )}
+            {manuallyDone && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => onToggleDone?.(job)}
+              >
+                Undo done
+              </button>
+            )}
+            {isOffline && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => onToggleOffline?.(job)}
+              >
+                Undo offline
+              </button>
+            )}
+            <SkipJobControls
+              job={job}
+              reason={skipReason}
+              canMarkDone={canMarkDone}
+              onSkipJob={onSkipJob}
+            />
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setExpanded(true)}
+            >
+              Details
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  } // end compact marked card
 
   return (
     <article
@@ -356,6 +437,16 @@ function JobCard({
         request={request}
       />
 
+      {marked && (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => setExpanded(false)}
+        >
+          Collapse
+        </button>
+      )}
+
       <CompanyJobs job={job} request={request} />
 
       <div className="job-actions">
@@ -432,11 +523,23 @@ export default function JobResults({
 }) {
   const [newOnly, setNewOnly] = useState(false);
   const [atsOnly, setAtsOnly] = useState(false);
+  const [hideMarked, setHideMarked] = useState(false);
   const recentJobs = jobs.filter((job) => postedDateInfo(job).isNew);
   const atsJobs = jobs.filter((job) => ATS_SOURCES.has(job.source));
   const visibleJobs = jobs.filter((job) => {
     if (newOnly && !postedDateInfo(job).isNew) return false;
     if (atsOnly && !ATS_SOURCES.has(job.source)) return false;
+
+    if (hideMarked) {
+      const key = listingDoneKey(job);
+      const marked =
+        (doneReasonsByListing?.get(key) || []).length > 0 ||
+        offlineIds?.has(key) ||
+        Boolean(skipRecords?.[key]);
+
+      if (marked) return false;
+    } // end if hideMarked
+
     return true;
   });
 
@@ -517,6 +620,14 @@ export default function JobResults({
             >
               {atsOnly ? "Show all sources" : "ATS / company boards only"}
             </button>
+            <button
+              type="button"
+              aria-pressed={hideMarked}
+              onClick={() => setHideMarked((current) => !current)}
+              title="Hides listings you marked done, offline, or not applying."
+            >
+              {hideMarked ? "Show marked" : "Hide marked"}
+            </button>
           </div>
         </div>
       )}
@@ -540,11 +651,12 @@ export default function JobResults({
         <p>No listings matched in the current results.</p>
       )}
 
-      {visibleJobs.length === 0 && jobs.length > 0 && (newOnly || atsOnly) && (
+      {visibleJobs.length === 0 && jobs.length > 0 && (newOnly || atsOnly || hideMarked) && (
         <p>
           No listings match the selected filter{newOnly && atsOnly ? "s" : ""}.
           {newOnly ? " No dated listings were posted in the last 7 days." : ""}
           {atsOnly ? " No ATS/company-board listings are in the current results." : ""}
+          {hideMarked ? " Every listing is marked done, offline, or not applying." : ""}
         </p>
       )}
 
