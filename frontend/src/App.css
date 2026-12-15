@@ -1449,6 +1449,14 @@
   background: #faf8fd;
 }
 
+.page .applications-table .app-row-highlight > td {
+  background: #fff3d6;
+}
+
+.page .applications-table .app-row-highlight > td:first-child {
+  box-shadow: inset 3px 0 0 #d97706;
+}
+
 .page .app-answer-cell {
   max-width: 340px;
 }

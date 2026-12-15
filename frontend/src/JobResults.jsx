@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   BellRing,
   BriefcaseBusiness,
@@ -18,7 +18,7 @@ import JobInsights from "./components/JobInsights.jsx";
 import CompanyJobs from "./components/CompanyJobs.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
-import { listingDoneKey, postedDateInfo } from "./listingKeys.js";
+import { jobHighlightKey, listingDoneKey, postedDateInfo } from "./listingKeys.js";
 import {
   fitForScore,
   formatScore,
@@ -558,16 +558,23 @@ const SAVED_STAGE_LABELS = {
 };
 
 function JobRow(props) {
-  const { job, doneReasonsByListing, savedStatusByKey, manualDoneIds, offlineIds, skipRecords } = props;
+  const { job, doneReasonsByListing, savedStatusByKey, manualDoneIds, offlineIds, skipRecords, highlighted = false } = props;
   const info = jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords);
   const savedStage = savedStatusByKey?.get(info.key) || "";
   const postInfo = postedDateInfo(job);
   const age = ageLabel(job);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(highlighted);
+  const rowRef = useRef(null);
+
+  useEffect(() => {
+    if (highlighted) {
+      rowRef.current?.scrollIntoView({ block: "center" });
+    }
+  }, [highlighted]);
 
   return (
     <>
-      <tr className={`status-row-${info.status}${expanded ? " app-row-open" : ""}`}>
+      <tr ref={rowRef} className={`status-row-${info.status}${expanded ? " app-row-open" : ""}${highlighted ? " app-row-highlight" : ""}`}>
         <td>
           <button
             type="button"
@@ -659,6 +666,7 @@ export default function JobResults({
   onShowSimilar,
   onJobScored,
   onWriteCoverLetter,
+  highlightJobKey = "",
   onSave,
   onApply,
   resumeText = "",
@@ -835,6 +843,10 @@ export default function JobResults({
                       <JobRow
                         key={job.id}
                         job={job}
+                        highlighted={
+                          Boolean(highlightJobKey) &&
+                          jobHighlightKey(job) === highlightJobKey
+                        }
                         track={track}
                         doneReasonsByListing={doneReasonsByListing}
                         savedStatusByKey={savedStatusByKey}

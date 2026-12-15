@@ -15,7 +15,7 @@ import PreviewJobView from "./components/PreviewJobView.jsx";
 import { useAppliedListings } from "./hooks/useAppliedListings.js";
 import { useDoneRecords } from "./hooks/useDoneRecords.js";
 import { useSavedJobs } from "./hooks/useSavedJobs.js";
-import { listingDoneKey, matchesDoneRecord } from "./listingKeys.js";
+import { jobHighlightKey, listingDoneKey, matchesDoneRecord } from "./listingKeys.js";
 import { similarJobs } from "./similarJobs.js";
 
 const SESSION_EXPIRED_NOTICE =
@@ -49,6 +49,7 @@ export default function App() {
   const [auth, setAuth] = useState(null);
   const [sessionNotice, setSessionNotice] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
+  const [highlightJobKey, setHighlightJobKey] = useState("");
   const [manualDoneIds, setManualDoneIds] = useState(() => new Set());
   const [offlineIds, setOfflineIds] = useState(() => new Set());
   const [skipRecords, setSkipRecords] = useState(() => ({}));
@@ -106,6 +107,7 @@ export default function App() {
     setCoverPrefill(null);
     setCompanyPrefill(null);
     setSelectedJob(null);
+    setHighlightJobKey("");
     setPage("jobs");
 
     const userId = nextAuth?.user?.id;
@@ -203,6 +205,15 @@ export default function App() {
     } catch {
       // Keep the default skills when stored text is unreadable.
     }
+
+    try {
+      const stored = localStorage.getItem(
+        `job-match-assistant:highlight:${userId}`
+      );
+      setHighlightJobKey(typeof stored === "string" ? stored : "");
+    } catch {
+      setHighlightJobKey("");
+    }
   }, []);
 
   const handleSessionExpired = useCallback(() => {
@@ -263,6 +274,10 @@ export default function App() {
     ? `job-match-assistant:skills:${auth.user.id}`
     : "";
 
+  const highlightStorageKey = auth?.user?.id
+    ? `job-match-assistant:highlight:${auth.user.id}`
+    : "";
+
   useEffect(() => {
     if (!resumeStorageKey) return;
 
@@ -282,6 +297,20 @@ export default function App() {
       // Skills still apply for this session if storage is unavailable.
     }
   }, [skillsStorageKey, skillsByTrack]);
+
+  useEffect(() => {
+    if (!highlightStorageKey) return;
+
+    try {
+      if (highlightJobKey) {
+        localStorage.setItem(highlightStorageKey, highlightJobKey);
+      } else {
+        localStorage.removeItem(highlightStorageKey);
+      }
+    } catch {
+      // Highlight still applies for this session if storage is unavailable.
+    }
+  }, [highlightStorageKey, highlightJobKey]);
 
   function persistListingScores(next) {
     setListingScores(next);
@@ -805,6 +834,7 @@ export default function App() {
   } // end updateInterviews
 
   function writeCoverLetter(job) {
+    setHighlightJobKey(jobHighlightKey(job));
     setCoverPrefill({
       company: String(job.company || "").trim().slice(0, 150),
       role: String(job.title || "").trim().slice(0, 150),
@@ -938,6 +968,7 @@ export default function App() {
           onApply={applyListing}
           onAddFoundJob={openPreviewFromBoard}
           onWriteCoverLetter={writeCoverLetter}
+          highlightJobKey={highlightJobKey}
           resumeText={resumeTextByTrack[track]}
           request={request}
         />

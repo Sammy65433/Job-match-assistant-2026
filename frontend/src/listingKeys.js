@@ -14,6 +14,17 @@ export function listingDoneKey(job) {
   return `${job.source}:${job.id}`;
 } // end listingDoneKey
 
+/* Stable identity for "the job you were just working on" — used to re-find
+ * and highlight a row after visiting another tab. Falls back to
+ * company+title when a listing has no source id.
+ */
+export function jobHighlightKey(job) {
+  return (
+    listingDoneKey(job) ||
+    `${normalizeText(job?.company)}|${normalizeText(job?.title)}`
+  );
+} // end jobHighlightKey
+
 function sameCompany(job, record) {
   const jobCompany = normalizeText(job?.company);
   const recordCompany = normalizeText(record?.company);
