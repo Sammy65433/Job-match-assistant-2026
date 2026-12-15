@@ -55,7 +55,8 @@ export default function ApplicationsView({
   onStatusChange,
   onInterviewsChange,
   onWriteCoverLetter,
-  onError
+  onError,
+  doneKeys
 }) {
   const [stageFilter, setStageFilter] = useState("all");
   const [expandedId, setExpandedId] = useState(null);
@@ -145,6 +146,7 @@ export default function ApplicationsView({
                   <th>Source</th>
                   <th>Pay</th>
                   <th>Stage</th>
+                  <th>Done</th>
                   <th>Date applied</th>
                   <th>Link</th>
                 </tr>
@@ -167,6 +169,7 @@ export default function ApplicationsView({
                       onWriteCoverLetter={onWriteCoverLetter}
                       onError={onError}
                       onToggle={() => toggleExpanded(job._id)}
+                      doneMarked={isDoneMarked(job, doneKeys)}
                     />
                   );
                 })}
@@ -179,6 +182,12 @@ export default function ApplicationsView({
   );
 } // end ApplicationsView
 
+function isDoneMarked(job, doneKeys) {
+  if (!doneKeys || !job?.source || !job?.sourceJobId) return false;
+
+  return doneKeys.has(`${job.source}:${job.sourceJobId}`);
+} // end isDoneMarked
+
 function ApplicationRows({
   job,
   expanded,
@@ -190,7 +199,8 @@ function ApplicationRows({
   onInterviewsChange,
   onWriteCoverLetter,
   onError,
-  onToggle
+  onToggle,
+  doneMarked
 }) {
   return (
     <>
@@ -231,6 +241,13 @@ function ApplicationRows({
             ))}
           </select>
         </td>
+        <td>
+          {doneMarked ? (
+            <span className="status-pill status-done">Done</span>
+          ) : (
+            "—"
+          )}
+        </td>
         <td>{formatDate(job.appliedAt)}</td>
         <td>
           {job.url ? (
@@ -249,7 +266,7 @@ function ApplicationRows({
       </tr>
       {expanded && (
         <tr className="app-detail-row">
-          <td colSpan={8}>
+          <td colSpan={9}>
             <SavedJobCard
               job={job}
               track={track}

@@ -18,6 +18,7 @@ export default function FindJobsView({
   updatedAt,
   refreshHours,
   doneReasonsByListing,
+  savedStatusByKey,
   manualDoneIds,
   offlineIds,
   skipRecords,
@@ -97,6 +98,7 @@ export default function FindJobsView({
           onSave={onSave}
           onApply={onApply}
           doneReasonsByListing={doneReasonsByListing}
+          savedStatusByKey={savedStatusByKey}
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
           skipRecords={skipRecords}

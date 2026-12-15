@@ -530,9 +530,19 @@ function jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRec
   return { key, doneReasons, isDone, isOffline, skipReason, lookedAt, marked, manuallyDone: manualDoneIds?.has(key) ?? false, status, statusLabel };
 } // end jobStatus
 
+const SAVED_STAGE_LABELS = {
+  saved: "Saved",
+  ready: "Ready",
+  applied: "Applied",
+  interview: "Interview",
+  closed: "Closed",
+  rejected: "Not selected"
+};
+
 function JobRow(props) {
-  const { job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords } = props;
+  const { job, doneReasonsByListing, savedStatusByKey, manualDoneIds, offlineIds, skipRecords } = props;
   const info = jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords);
+  const savedStage = savedStatusByKey?.get(info.key) || "";
   const postInfo = postedDateInfo(job);
   const age = ageLabel(job);
   const [expanded, setExpanded] = useState(false);
@@ -572,6 +582,11 @@ function JobRow(props) {
         </td>
         <td>
           <span className={`status-pill status-${info.status}`}>{info.statusLabel}</span>
+          {savedStage && (
+            <span className={`status-pill status-${savedStage}`}>
+              {SAVED_STAGE_LABELS[savedStage] || savedStage}
+            </span>
+          )}
           {info.isDone && info.doneReasons.length > 0 && (
             <span className="app-sub">{info.doneReasons.join(" · ")}</span>
           )}
@@ -615,6 +630,7 @@ export default function JobResults({
   updatedAt = null,
   refreshHours = null,
   doneReasonsByListing,
+  savedStatusByKey,
   manualDoneIds,
   offlineIds,
   skipRecords,
@@ -802,6 +818,7 @@ export default function JobResults({
                         job={job}
                         track={track}
                         doneReasonsByListing={doneReasonsByListing}
+                        savedStatusByKey={savedStatusByKey}
                         manualDoneIds={manualDoneIds}
                         offlineIds={offlineIds}
                         skipRecords={skipRecords}

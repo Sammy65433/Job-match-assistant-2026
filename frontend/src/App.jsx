@@ -430,6 +430,21 @@ export default function App() {
     return reasons;
   }, [remoteJobs, appliedListingIds, manualDoneIds, doneRecords]);
 
+  const savedStatusByKey = useMemo(() => {
+    const map = new Map();
+
+    for (const job of savedJobs) {
+      if (job?.source && job?.sourceJobId) {
+        map.set(
+          `${job.source}:${job.sourceJobId}`,
+          job.status || "saved"
+        );
+      }
+    }
+
+    return map;
+  }, [savedJobs]);
+
   const similarListings = useMemo(
     () => similarJobs(remoteJobs, selectedJob, 5),
     [remoteJobs, selectedJob]
@@ -831,6 +846,7 @@ export default function App() {
           updatedAt={remoteUpdatedAt}
           refreshHours={remoteRefreshHours}
           doneReasonsByListing={doneReasonsByListing}
+          savedStatusByKey={savedStatusByKey}
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
           skipRecords={skipRecords}
@@ -951,6 +967,7 @@ export default function App() {
           onInterviewsChange={updateInterviews}
           onWriteCoverLetter={writeCoverLetter}
           onError={setSavedJobsError}
+          doneKeys={manualDoneIds}
         />
         )}
         </div>
