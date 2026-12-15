@@ -53,7 +53,8 @@ router.post("/from-listing", async (req, res) => {
     description,
     source,
     sourceJobId,
-    url
+    url,
+    applied
   } = req.body ?? {};
 
   if (
@@ -67,6 +68,8 @@ router.post("/from-listing", async (req, res) => {
   ) {
     return res.status(400).json({ error: "Invalid listing." });
   }
+
+  const appliedNow = applied === true;
 
   try {
     const savedJob = await SavedJob.findOneAndUpdate(
@@ -86,7 +89,8 @@ router.post("/from-listing", async (req, res) => {
           source,
           sourceJobId: sourceJobId.trim(),
           url,
-          status: "saved"
+          status: appliedNow ? "applied" : "saved",
+          appliedAt: appliedNow ? new Date() : null
         }
       },
       {

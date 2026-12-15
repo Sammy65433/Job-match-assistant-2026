@@ -201,6 +201,8 @@ export default function App() {
 
     if (!key || !doneStorageKey) return;
 
+    const markingDone = !manualDoneIds.has(key);
+
     setManualDoneIds((current) => {
       const next = new Set(current);
 
@@ -215,7 +217,83 @@ export default function App() {
 
       return next;
     });
+
+    void syncDoneApplication(job, key, markingDone);
   } // end toggleDoneJob
+
+  async function syncDoneApplication(job, key, applied) {
+    if (!token) return;
+
+    try {
+      const data = await request(
+        `/api/saved-jobs?track=${encodeURIComponent(track)}`,
+        {}
+      );
+      const jobs = Array.isArray(data.savedJobs) ? data.savedJobs : [];
+      const existing = jobs.find(
+        (item) =>
+          item.source &&
+          item.sourceJobId &&
+          `${item.source}:${item.sourceJobId}` === key
+      );
+
+      const patchStatus = async (savedJob, status) => {
+        const updated = await request(
+          `/api/saved-jobs/${encodeURIComponent(savedJob._id)}/status`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status })
+          }
+        );
+
+        setSavedJobs((current) =>
+          current.map((item) =>
+            item._id === savedJob._id ? updated.savedJob : item
+          )
+        );
+      }; // end patchStatus
+
+      if (applied) {
+        if (existing) {
+          if (existing.status === "saved" || existing.status === "ready") {
+            await patchStatus(existing, "applied");
+          }
+        } else if (job.url && job.source && job.id) {
+          const created = await request("/api/saved-jobs/from-listing", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              track,
+              title: String(job.title || "").trim().slice(0, 150),
+              company: String(job.company || "Company not listed")
+                .trim()
+                .slice(0, 150),
+              description: descriptionText(job.description || "").slice(0, 10000),
+              source: job.source,
+              sourceJobId: String(job.id).slice(0, 200),
+              url: job.url,
+              applied: true
+            })
+          });
+
+          setSavedJobs((current) =>
+            current.some((item) => item._id === created.savedJob._id)
+              ? current
+              : [created.savedJob, ...current]
+          );
+        } else {
+          return;
+        }
+      } else if (existing && existing.status === "applied") {
+        await patchStatus(existing, "saved");
+      }
+
+      setMarkerRefresh((count) => count + 1);
+    } catch (error) {
+      setFormError(`Could not update Saved jobs: ${error.message}`);
+    }
+  } // end syncDoneApplication
 
   function toggleOfflineJob(job) {
     const key = listingDoneKey(job);
