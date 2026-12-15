@@ -76,12 +76,18 @@ const SKILL_GROUPS = {
     ["compression", "audio compression"],
     ["reverb", "delay"],
     ["session file organization", "session organization", "session backups"],
-    ["audio visual", "audiovisual", "audio-visual", "av", "av technician",
+    ["audio visual", "audiovisual", "audio-visual", "audio/video",
+      "av", "av technician",
       "av engineer", "av engineering", "av design"],
     ["av integration", "av systems", "av project manager", "codec",
       "crestron", "extron", "biamp", "q-sys", "qsys", "control system",
       "touch panel", "acoustic treatment", "acoustics", "conference room",
       "dsp", "zoom rooms", "teams rooms"],
+    ["audio quality assurance", "audio qa", "audio annotation",
+      "data annotation", "annotation", "labeling", "waveform",
+      "clipping", "distortion", "dropout", "dropouts", "audio artifacts",
+      "audio quality", "audio review", "media review", "audio tools",
+      "audio software"],
     ["live events", "live event", "event production", "event technician",
       "live production", "concert production", "touring", "stage manager"],
     ["sound reinforcement", "pa system", "line array", "loudspeaker",
@@ -478,9 +484,8 @@ export function impliedHave(have, track = "software") {
 
   if (track === "audio") {
     if (has(AUDIO_WORKSTATION_EVIDENCE)) {
-      ["audio engineering", "audio editing", "audio recording"].forEach(
-        (role) => set.add(role)
-      );
+      ["audio engineering", "audio editing", "audio recording",
+        "audio quality assurance"].forEach((role) => set.add(role));
     }
 
     /* A live-sound engineer works live events — credit the event side too.
