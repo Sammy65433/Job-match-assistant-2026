@@ -35,6 +35,7 @@ const savedJobSchema = new mongoose.Schema(
     },
     requiredSkills: { type: [String], default: [] },
     source: { type: String, default: "", trim: true, maxlength: 50 },
+    salary: { type: String, default: "", trim: true, maxlength: 300 },
     url: { type: String, default: "", trim: true, maxlength: 2000 },
     sourceJobId: {
       type: String,

@@ -65,6 +65,8 @@ export default function SavedJobCard({
           : "Requirements not reviewed"}
       </p>
 
+      {job.salary && <p className="job-salary">{job.salary}</p>}
+
       <fieldset>
         <legend>Application status</legend>
         {Object.entries(STATUS_LABELS).map(([value, label]) => (

@@ -54,6 +54,7 @@ router.post("/from-listing", async (req, res) => {
     source,
     sourceJobId,
     url,
+    salary,
     applied
   } = req.body ?? {};
 
@@ -89,6 +90,7 @@ router.post("/from-listing", async (req, res) => {
           source,
           sourceJobId: sourceJobId.trim(),
           url: typeof url === "string" ? url.trim().slice(0, 2000) : "",
+          salary: cleanedText(salary, 300),
           status: appliedNow ? "applied" : "saved",
           appliedAt: appliedNow ? new Date() : null
         }
@@ -99,6 +101,16 @@ router.post("/from-listing", async (req, res) => {
         runValidators: true
       }
     ).lean();
+
+    const salaryText = cleanedText(salary, 300);
+
+    if (salaryText && !savedJob.salary) {
+      await SavedJob.updateOne(
+        { _id: savedJob._id },
+        { $set: { salary: salaryText } }
+      );
+      savedJob.salary = salaryText;
+    }
 
     return res.status(201).json({ savedJob });
   } catch (error) {
@@ -116,10 +128,12 @@ router.post("/", async (req, res) => {
     requiredSkills,
     source,
     url,
+    salary,
     applied
   } = req.body ?? {};
   const sourceText = cleanedText(source, 50).replace(/[^\w\s.-]/g, "").trim();
   const urlText = cleanedText(url, 2000);
+  const salaryText = cleanedText(salary, 300);
 
   if (
     !validTrack(track) ||
@@ -144,6 +158,7 @@ router.post("/", async (req, res) => {
       requiredSkills: requiredSkills.map((skill) => skill.trim()),
       source: sourceText || "Manual",
       url: urlText,
+      salary: salaryText,
       status: appliedNow ? "applied" : "saved",
       appliedAt: appliedNow ? new Date() : null
     });

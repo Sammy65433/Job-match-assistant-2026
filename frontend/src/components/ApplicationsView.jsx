@@ -143,6 +143,7 @@ export default function ApplicationsView({
                   <th>Job</th>
                   <th>Company</th>
                   <th>Source</th>
+                  <th>Pay</th>
                   <th>Stage</th>
                   <th>Date applied</th>
                   <th>Link</th>
@@ -214,6 +215,7 @@ function ApplicationRows({
         </td>
         <td>{job.company || "—"}</td>
         <td>{job.source || "—"}</td>
+        <td className="app-pay">{job.salary || "—"}</td>
         <td>
           <select
             aria-label={`Stage for ${job.title}`}
@@ -247,7 +249,7 @@ function ApplicationRows({
       </tr>
       {expanded && (
         <tr className="app-detail-row">
-          <td colSpan={7}>
+          <td colSpan={8}>
             <SavedJobCard
               job={job}
               track={track}

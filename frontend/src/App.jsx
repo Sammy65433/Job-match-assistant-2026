@@ -84,6 +84,7 @@ export default function App() {
   const [description, setDescription] = useState("");
   const [requiredSkillText, setRequiredSkillText] = useState("");
   const [listingUrl, setListingUrl] = useState("");
+  const [salaryText, setSalaryText] = useState("");
   const [appliedNow, setAppliedNow] = useState(false);
   const [sourceHint, setSourceHint] = useState("");
 
@@ -99,6 +100,7 @@ export default function App() {
     setDescription("");
     setRequiredSkillText("");
     setListingUrl("");
+    setSalaryText("");
     setAppliedNow(false);
     setSourceHint("");
     setCoverPrefill(null);
@@ -330,6 +332,7 @@ export default function App() {
               source: job.source,
               sourceJobId: String(job.id).slice(0, 200),
               url: job.url,
+              salary: String(job.salary || "").slice(0, 300),
               applied: true
             })
           });
@@ -613,6 +616,7 @@ export default function App() {
         requiredSkills,
         source: sourceHint || "Manual",
         url: listingUrl,
+        salary: salaryText,
         applied: appliedNow
       });
 
@@ -623,6 +627,7 @@ export default function App() {
       setDescription("");
       setRequiredSkillText("");
       setListingUrl("");
+      setSalaryText("");
       setAppliedNow(false);
     } catch (error) {
       setFormError(error.message);
@@ -643,7 +648,8 @@ export default function App() {
       description: descriptionText(job.description || "").slice(0, 10000),
       source: job.source,
       sourceJobId: String(job.id).slice(0, 200),
-      url: job.url
+      url: job.url,
+      salary: String(job.salary || "").slice(0, 300)
     });
 
     if (listingTrack === track) {
@@ -770,6 +776,7 @@ export default function App() {
     setRequiredSkillText("");
     setCustomMatch(null);
     setListingUrl("");
+    setSalaryText("");
     setAppliedNow(false);
     setSourceHint(String(boardName || "External job board").slice(0, 50));
     setFormError("");
@@ -866,6 +873,7 @@ export default function App() {
           resumeText={resumeTextByTrack[track]}
           skillText={skillText}
           listingUrl={listingUrl}
+          salaryText={salaryText}
           appliedNow={appliedNow}
           sourceHint={sourceHint}
           request={request}
@@ -874,6 +882,7 @@ export default function App() {
           onDescriptionChange={setDescription}
           onRequiredSkillChange={setRequiredSkillText}
           onListingUrlChange={setListingUrl}
+          onSalaryChange={setSalaryText}
           onAppliedChange={setAppliedNow}
           onSubmit={previewCustomJob}
           onSave={saveJob}

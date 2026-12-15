@@ -17,6 +17,7 @@ export default function PreviewJobView({
   resumeText,
   skillText,
   listingUrl,
+  salaryText,
   appliedNow,
   sourceHint,
   request,
@@ -25,6 +26,7 @@ export default function PreviewJobView({
   onDescriptionChange,
   onRequiredSkillChange,
   onListingUrlChange,
+  onSalaryChange,
   onAppliedChange,
   onSubmit,
   onSave
@@ -172,6 +174,16 @@ export default function PreviewJobView({
           value={listingUrl}
           placeholder="https://..."
           onChange={(event) => onListingUrlChange(event.target.value)}
+        />
+
+        <label htmlFor="listing-salary">Pay / salary (optional)</label>
+        <input
+          id="listing-salary"
+          type="text"
+          maxLength={300}
+          value={salaryText}
+          placeholder="$120,000 - $150,000 or whatever the listing says"
+          onChange={(event) => onSalaryChange(event.target.value)}
         />
 
         <label className="checkbox-label" htmlFor="already-applied">
