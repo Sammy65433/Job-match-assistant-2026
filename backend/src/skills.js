@@ -59,9 +59,12 @@ const SKILL_GROUPS = {
     ["vocal tracking", "vocal recording", "voice tracking", "voice recording"],
     ["vocal production", "voice production"],
     ["vocal tuning", "pitch correction", "autotune", "auto-tune"],
-    ["mixing", "audio mixing", "mix engineer", "mixdown", "mix-down"],
+    ["mixing", "audio mixing", "mix engineer", "mixdown", "mix-down",
+      "audio mixer", "mixer", "sound board", "digital mixer"],
     ["mastering", "audio mastering", "mastering engineer"],
-    ["sound design", "sound designer", "sound effects", "sfx"],
+    ["sound design", "sound designer", "sound effects", "sfx",
+      "spatial audio", "soundscape"],
+    ["audio middleware", "fmod", "wwise", "game audio middleware"],
     ["live sound", "live audio", "front of house", "foh", "monitor engineer"],
     ["signal flow", "signal chain", "audio routing"],
     ["microphone placement", "mic placement", "microphone technique", "mic setup"],
@@ -72,7 +75,27 @@ const SKILL_GROUPS = {
     ["eq", "equalization"],
     ["compression", "audio compression"],
     ["reverb", "delay"],
-    ["session file organization", "session organization", "session backups"]
+    ["session file organization", "session organization", "session backups"],
+    ["audio visual", "audiovisual", "audio-visual", "av", "av technician",
+      "av engineer", "av engineering", "av design"],
+    ["av integration", "av systems", "av project manager", "codec",
+      "crestron", "extron", "biamp", "q-sys", "qsys", "control system",
+      "touch panel", "acoustic treatment", "acoustics", "conference room",
+      "dsp", "zoom rooms", "teams rooms"],
+    ["live events", "live event", "event production", "event technician",
+      "live production", "concert production", "touring", "stage manager"],
+    ["sound reinforcement", "pa system", "line array", "loudspeaker",
+      "speaker system", "stage monitor", "backline", "rf system",
+      "wireless microphone", "in-ear monitors", "iem", "headset"],
+    ["broadcast", "broadcast engineering", "rf engineer", "television",
+      "tv production", "radio broadcasting"],
+    ["game audio", "audio for games", "game sound"],
+    ["foley", "field recording", "location sound", "dialogue editing",
+      "adr", "automated dialogue replacement", "dubbing", "localization",
+      "sound editing", "audio post"],
+    ["video production", "video engineer", "video switching", "switcher",
+      "technical director", "video wall", "led wall", "projector",
+      "lighting design", "stage lighting", "dmx"]
   ],
   ai: [
     ["python"],
@@ -453,10 +476,19 @@ export function impliedHave(have, track = "software") {
     }
   }
 
-  if (track === "audio" && has(AUDIO_WORKSTATION_EVIDENCE)) {
-    ["audio engineering", "audio editing", "audio recording"].forEach(
-      (role) => set.add(role)
-    );
+  if (track === "audio") {
+    if (has(AUDIO_WORKSTATION_EVIDENCE)) {
+      ["audio engineering", "audio editing", "audio recording"].forEach(
+        (role) => set.add(role)
+      );
+    }
+
+    /* A live-sound engineer works live events — credit the event side too.
+     */
+    if (set.has("live sound")) {
+      set.add("live events");
+      set.add("live event");
+    }
   }
 
   return set;

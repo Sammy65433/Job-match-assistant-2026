@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import "./App.css";
 import { TRACKS, parseSkills } from "./tracks.js";
@@ -165,6 +165,44 @@ export default function App() {
     } catch {
       setListingScores({});
     }
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:resume:${userId}`) || "{}"
+      );
+      if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+        setResumeTextByTrack((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            Object.entries(stored).map(([key, value]) => [
+              key,
+              typeof value === "string" ? value : ""
+            ])
+          )
+        }));
+      }
+    } catch {
+      // Keep the empty defaults when stored resume text is unreadable.
+    }
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:skills:${userId}`) || "{}"
+      );
+      if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+        setSkillsByTrack((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            Object.entries(stored).map(([key, value]) => [
+              key,
+              typeof value === "string" ? value : ""
+            ])
+          )
+        }));
+      }
+    } catch {
+      // Keep the default skills when stored text is unreadable.
+    }
   }, []);
 
   const handleSessionExpired = useCallback(() => {
@@ -216,6 +254,34 @@ export default function App() {
   const scoresStorageKey = auth?.user?.id
     ? `job-match-assistant:scores:${auth.user.id}`
     : "";
+
+  const resumeStorageKey = auth?.user?.id
+    ? `job-match-assistant:resume:${auth.user.id}`
+    : "";
+
+  const skillsStorageKey = auth?.user?.id
+    ? `job-match-assistant:skills:${auth.user.id}`
+    : "";
+
+  useEffect(() => {
+    if (!resumeStorageKey) return;
+
+    try {
+      localStorage.setItem(resumeStorageKey, JSON.stringify(resumeTextByTrack));
+    } catch {
+      // Resume text still applies for this session if storage is unavailable.
+    }
+  }, [resumeStorageKey, resumeTextByTrack]);
+
+  useEffect(() => {
+    if (!skillsStorageKey) return;
+
+    try {
+      localStorage.setItem(skillsStorageKey, JSON.stringify(skillsByTrack));
+    } catch {
+      // Skills still apply for this session if storage is unavailable.
+    }
+  }, [skillsStorageKey, skillsByTrack]);
 
   function persistListingScores(next) {
     setListingScores(next);
