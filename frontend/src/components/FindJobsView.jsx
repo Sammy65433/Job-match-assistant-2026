@@ -37,6 +37,7 @@ export default function FindJobsView({
   onSave,
   onApply,
   onAddFoundJob,
+  onWriteCoverLetter,
   resumeText,
   request
 }) {
@@ -108,6 +109,7 @@ export default function FindJobsView({
           onSkipJob={onSkipJob}
           onShowSimilar={onShowSimilar}
           onJobScored={onJobScored}
+          onWriteCoverLetter={onWriteCoverLetter}
           resumeText={resumeText}
           skillText={skillText}
           request={request}

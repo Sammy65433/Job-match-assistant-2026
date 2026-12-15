@@ -6,6 +6,7 @@ import {
   DollarSign,
   ExternalLink,
   MapPin,
+  PenLine,
   SearchCheck
 } from "lucide-react";
 import SaveListingButton from "./SaveListingButton.jsx";
@@ -240,6 +241,7 @@ function JobCard({
   onSkipJob,
   onShowSimilar,
   onJobScored,
+  onWriteCoverLetter,
   resumeText,
   skillText,
   request,
@@ -504,6 +506,14 @@ function JobCard({
         >
           Similar jobs
         </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onWriteCoverLetter?.(job)}
+        >
+          <PenLine size={15} aria-hidden="true" />
+          Cover letter
+        </button>
       </div>
     </article>
   );
@@ -648,6 +658,7 @@ export default function JobResults({
   onSkipJob,
   onShowSimilar,
   onJobScored,
+  onWriteCoverLetter,
   onSave,
   onApply,
   resumeText = "",
@@ -836,6 +847,7 @@ export default function JobResults({
                         onSkipJob={onSkipJob}
                         onShowSimilar={onShowSimilar}
                         onJobScored={onJobScored}
+                        onWriteCoverLetter={onWriteCoverLetter}
                         onSave={onSave}
                         onApply={onApply}
                         resumeText={resumeText}

@@ -871,6 +871,7 @@ export default function App() {
           onSave={saveListing}
           onApply={applyListing}
           onAddFoundJob={openPreviewFromBoard}
+          onWriteCoverLetter={writeCoverLetter}
           resumeText={resumeTextByTrack[track]}
           request={request}
         />
