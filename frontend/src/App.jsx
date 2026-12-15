@@ -6,6 +6,7 @@ import ResumeComparison from "./ResumeComparison.jsx";
 import LoginPage from "./LoginPage.jsx";
 import { apiRequest } from "./api.js";
 import { descriptionText } from "./descriptionText.js";
+import ApplicationsView from "./components/ApplicationsView.jsx";
 import AppSidebar from "./components/AppSidebar.jsx";
 import CompanyView from "./components/CompanyView.jsx";
 import CoverLetterView from "./components/CoverLetterView.jsx";
@@ -52,6 +53,7 @@ export default function App() {
   const [manualDoneIds, setManualDoneIds] = useState(() => new Set());
   const [offlineIds, setOfflineIds] = useState(() => new Set());
   const [skipRecords, setSkipRecords] = useState(() => ({}));
+  const [listingScores, setListingScores] = useState(() => ({}));
 
   const [skillsByTrack, setSkillsByTrack] = useState(defaultSkillsByTrack);
   const [resumeTextByTrack, setResumeTextByTrack] = useState(
@@ -111,6 +113,7 @@ export default function App() {
       setManualDoneIds(new Set());
       setOfflineIds(new Set());
       setSkipRecords({});
+      setListingScores({});
       return;
     } // end if signed out
 
@@ -148,6 +151,19 @@ export default function App() {
     } catch {
       setSkipRecords({});
     }
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:scores:${userId}`) || "{}"
+      );
+      setListingScores(
+        stored && typeof stored === "object" && !Array.isArray(stored)
+          ? stored
+          : {}
+      );
+    } catch {
+      setListingScores({});
+    }
   }, []);
 
   const handleSessionExpired = useCallback(() => {
@@ -164,7 +180,7 @@ export default function App() {
     error: savedJobsError,
     setError: setSavedJobsError
   } = useSavedJobs({
-    enabled: page === "saved",
+    enabled: page === "saved" || page === "applications",
     track,
     token,
     onSessionExpired: handleSessionExpired
@@ -195,6 +211,48 @@ export default function App() {
   const skipStorageKey = auth?.user?.id
     ? `job-match-assistant:skip:${auth.user.id}`
     : "";
+
+  const scoresStorageKey = auth?.user?.id
+    ? `job-match-assistant:scores:${auth.user.id}`
+    : "";
+
+  function persistListingScores(next) {
+    setListingScores(next);
+
+    if (!scoresStorageKey) return;
+
+    try {
+      const entries = Object.entries(next)
+        .sort((a, b) => (b[1]?.scoredAt || 0) - (a[1]?.scoredAt || 0))
+        .slice(0, 300);
+
+      localStorage.setItem(scoresStorageKey, JSON.stringify(Object.fromEntries(entries)));
+    } catch {
+      // Scores still apply for this session if storage is unavailable.
+    }
+  } // end persistListingScores
+
+  function updateJobScore(job, result) {
+    const key = listingDoneKey(job);
+
+    if (!key || typeof result?.matchScore !== "number") return;
+
+    const payload = {
+      matchScore: result.matchScore,
+      matchedSkills: Array.isArray(result.matchedSkills) ? result.matchedSkills : [],
+      missingSkills: Array.isArray(result.missingSkills) ? result.missingSkills : [],
+      track,
+      scoredAt: Date.now()
+    };
+
+    persistListingScores({ ...listingScores, [key]: payload });
+
+    setRemoteJobs((current) =>
+      current.map((item) =>
+        listingDoneKey(item) === key ? { ...item, ...payload } : item
+      )
+    );
+  } // end updateJobScore
 
   function toggleDoneJob(job) {
     const key = listingDoneKey(job);
@@ -468,7 +526,19 @@ export default function App() {
 
     try {
       const data = await request(jobsUrl());
-      setRemoteJobs(Array.isArray(data.jobs) ? data.jobs : []);
+      const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+
+      setRemoteJobs(
+        jobs.map((job) => {
+          const stored = listingScores[listingDoneKey(job)];
+
+          return stored &&
+            stored.track === track &&
+            typeof job.matchScore !== "number"
+            ? { ...job, ...stored }
+            : job;
+        })
+      );
       setRemoteWarnings(Array.isArray(data.errors) ? data.errors : []);
       setRemoteUpdatedAt(data.updatedAt || null);
       setRemoteRefreshHours(
@@ -763,6 +833,7 @@ export default function App() {
           onToggleOffline={toggleOfflineJob}
           onSkipJob={setSkipJob}
           onShowSimilar={showSimilarJobs}
+          onJobScored={updateJobScore}
           onSkillChange={(text) =>
             setSkillsByTrack((current) => ({
               ...current,
@@ -872,6 +943,16 @@ export default function App() {
           onInterviewsChange={updateInterviews}
           onWriteCoverLetter={writeCoverLetter}
           onError={setSavedJobsError}
+        />
+        )}
+
+      {page === "applications" && (
+        <ApplicationsView
+          track={track}
+          savedJobs={savedJobs}
+          loading={savedJobsLoading}
+          error={savedJobsError}
+          onStatusChange={updateStatus}
         />
         )}
         </div>

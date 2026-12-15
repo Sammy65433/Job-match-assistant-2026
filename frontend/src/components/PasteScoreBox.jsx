@@ -2,7 +2,13 @@ import { useId, useState } from "react";
 
 import { fitForScore, formatScore, parseSkills } from "../tracks.js";
 
-export default function PasteScoreBox({ track, title, skillText, request }) {
+export default function PasteScoreBox({
+  track,
+  title,
+  skillText,
+  request,
+  onScored
+}) {
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -27,6 +33,7 @@ export default function PasteScoreBox({ track, title, skillText, request }) {
         })
       });
       setResult(data);
+      onScored?.(data);
     } catch (err) {
       setError(err.message);
     } finally {

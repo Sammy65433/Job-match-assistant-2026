@@ -26,6 +26,7 @@ export default function FindJobsView({
   onToggleOffline,
   onSkipJob,
   onShowSimilar,
+  onJobScored,
   onSkillChange,
   onModeChange,
   onAreaChange,
@@ -102,6 +103,7 @@ export default function FindJobsView({
           onToggleOffline={onToggleOffline}
           onSkipJob={onSkipJob}
           onShowSimilar={onShowSimilar}
+          onJobScored={onJobScored}
           resumeText={resumeText}
           skillText={skillText}
           request={request}

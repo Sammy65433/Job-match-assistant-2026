@@ -238,6 +238,7 @@ function JobCard({
   onToggleOffline,
   onSkipJob,
   onShowSimilar,
+  onJobScored,
   resumeText,
   skillText,
   request
@@ -252,7 +253,8 @@ function JobCard({
   const skipReason = skipRecords?.[key] || "";
   const logo = jobLogo(job);
   const [expanded, setExpanded] = useState(false);
-  const marked = isDone || isOffline || Boolean(skipReason);
+  const lookedAt = isOffline || Boolean(skipReason);
+  const marked = isDone || lookedAt;
 
   if (marked && !expanded) {
     return (
@@ -358,7 +360,8 @@ function JobCard({
 
         <div className="job-main">
           <div className="job-badges">
-            {postInfo.isNew && <span className="new-badge">New!</span>}
+            {postInfo.isNew && !lookedAt && !isDone && <span className="new-badge">New!</span>}
+            {lookedAt && <span className="job-pill looked-at">Looked at</span>}
             {job.workMode && <span className="job-pill">{MODES[job.workMode] || job.workMode}</span>}
             {job.source && <span className="job-pill muted">{job.source}</span>}
           </div>
@@ -414,6 +417,7 @@ function JobCard({
           title={job.title}
           skillText={skillText}
           request={request}
+          onScored={(result) => onJobScored?.(job, result)}
         />
       )}
 
@@ -515,6 +519,7 @@ export default function JobResults({
   onToggleOffline,
   onSkipJob,
   onShowSimilar,
+  onJobScored,
   onSave,
   onApply,
   resumeText = "",
@@ -681,6 +686,7 @@ export default function JobResults({
                     onToggleOffline={onToggleOffline}
                     onSkipJob={onSkipJob}
                     onShowSimilar={onShowSimilar}
+                    onJobScored={onJobScored}
                     onSave={onSave}
                     onApply={onApply}
                     resumeText={resumeText}

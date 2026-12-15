@@ -1347,3 +1347,50 @@
     padding: 18px;
   }
 }
+
+/* ---------- Applications tracker ---------- */
+
+.page .applications-table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.page .applications-table th,
+.page .applications-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.page .applications-table th {
+  background: #faf8fd;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.page .applications-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.page .applications-table select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.85rem;
+}
+
+.job-pill.looked-at {
+  background: #eef2ff;
+  color: #4338ca;
+}

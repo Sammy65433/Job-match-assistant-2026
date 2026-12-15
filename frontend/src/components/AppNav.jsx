@@ -1,6 +1,7 @@
 import {
   Bookmark,
   Building2,
+  ClipboardList,
   ClipboardPaste,
   FileCheck2,
   LogOut,
@@ -14,7 +15,8 @@ const TABS = [
   ["resume", "Resume evidence", FileCheck2],
   ["cover", "Cover letter", PenLine],
   ["company", "Company & interviews", Building2],
-  ["saved", "Saved jobs", Bookmark]
+  ["saved", "Saved jobs", Bookmark],
+  ["applications", "Applications", ClipboardList]
 ];
 
 export default function AppNav({ page, onChangePage, onSignOut }) {
