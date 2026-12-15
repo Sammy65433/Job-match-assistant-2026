@@ -459,6 +459,7 @@ export default function App() {
       path.startsWith("/api/resume/") ||
       path.startsWith("/api/cover-letters") ||
       path.startsWith("/api/fit-explainer") ||
+      path.startsWith("/api/job-insights") ||
       path.startsWith("/api/companies") ||
       path.startsWith("/api/matches/");
 
