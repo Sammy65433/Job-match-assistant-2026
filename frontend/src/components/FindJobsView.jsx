@@ -76,6 +76,8 @@ export default function FindJobsView({
         onToggleDone={onToggleDone}
         onToggleOffline={onToggleOffline}
         onSkipJob={onSkipJob}
+        onJobScored={onJobScored}
+        skillText={skillText}
         request={request}
       />
 

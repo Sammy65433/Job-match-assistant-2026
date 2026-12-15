@@ -9,6 +9,8 @@ import SaveListingButton from "./SaveListingButton.jsx";
 import SkipJobControls from "./SkipJobControls.jsx";
 import JobLoading from "./components/JobLoading.jsx";
 import CompanyJobs from "./components/CompanyJobs.jsx";
+import PasteScoreBox from "./components/PasteScoreBox.jsx";
+import { fitForScore, formatScore } from "./tracks.js";
 import { listingDoneKey, postedDateInfo, recentJobPreviews } from "./listingKeys.js";
 
 export default function ExternalJobBoards({
@@ -29,6 +31,8 @@ export default function ExternalJobBoards({
   onToggleDone,
   onToggleOffline,
   onSkipJob,
+  onJobScored,
+  skillText,
   request
 }) {
   const [keywords, setKeywords] = useState(() => defaultExternalKeywords(track));
@@ -138,6 +142,10 @@ export default function ExternalJobBoards({
               const manuallyDone = manualDoneIds?.has(key) ?? false;
               const isOffline = offlineIds?.has(key) ?? false;
               const skipReason = skipRecords?.[key] || "";
+              const fit =
+                typeof job.matchScore === "number"
+                  ? fitForScore(job.matchScore)
+                  : null;
 
               return (
                 <li
@@ -168,6 +176,20 @@ export default function ExternalJobBoards({
                     >
                       View listing <span aria-hidden="true">↗</span>
                     </a>
+                  )}
+                  {typeof job.matchScore === "number" ? (
+                    <p className="fit-note">
+                      Match: <strong>{formatScore(job.matchScore)}/10</strong>
+                      {fit ? ` — ${fit.label}` : ""}
+                    </p>
+                  ) : (
+                    <PasteScoreBox
+                      track={track}
+                      title={job.title}
+                      skillText={skillText}
+                      request={request}
+                      onScored={(result) => onJobScored?.(job, result)}
+                    />
                   )}
                   <div className="job-actions">
                     <SaveListingButton
