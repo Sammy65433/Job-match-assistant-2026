@@ -1500,3 +1500,82 @@
 .page .jobs-table .app-detail-row .job {
   margin: 0;
 }
+
+/* ---------- Stage / status row tints ---------- */
+
+.page .applications-table tr.stage-applied > td,
+.page .applications-table tr.status-row-done > td {
+  background: #e9f6ee;
+}
+
+.page .applications-table tr.stage-interview > td,
+.page .applications-table tr.status-row-looked > td {
+  background: #e9f0fe;
+}
+
+.page .applications-table tr.stage-saved > td,
+.page .applications-table tr.stage-ready > td,
+.page .applications-table tr.status-row-skip > td {
+  background: #fff6e3;
+}
+
+.page .applications-table tr.stage-closed > td,
+.page .applications-table tr.status-row-offline > td {
+  background: #f3f3f6;
+}
+
+.page .applications-table tr.stage-rejected > td {
+  background: #fceeee;
+}
+
+.page .applications-table tr.status-row-new > td {
+  background: #fdfcff;
+}
+
+.page .company-cell > span {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.page .track-actions {
+  padding: 10px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: #faf8fd;
+}
+
+.page .status-pill.status-saved,
+.page .status-pill.status-ready {
+  background: #fff3d6;
+  color: #8a5a00;
+}
+
+.page .status-pill.status-applied {
+  background: #e7f6ec;
+  color: #1c7a3d;
+}
+
+.page .status-pill.status-interview {
+  background: #e9f0fe;
+  color: #2c4fa8;
+}
+
+.page .status-pill.status-closed {
+  background: #f3f3f6;
+  color: #6b6478;
+}
+
+.page .status-pill.status-rejected {
+  background: #fceeee;
+  color: #b33535;
+}
+
+.page .applications-table .app-pay {
+  max-width: 180px;
+  font-size: 0.82rem;
+  color: #444;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

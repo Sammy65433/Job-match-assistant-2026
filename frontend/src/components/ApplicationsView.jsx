@@ -193,7 +193,7 @@ function ApplicationRows({
 }) {
   return (
     <>
-      <tr className={expanded ? "app-row-open" : ""}>
+      <tr className={`stage-${stageOf(job)}${expanded ? " app-row-open" : ""}`}>
         <td>
           <button
             type="button"

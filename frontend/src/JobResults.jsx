@@ -539,7 +539,7 @@ function JobRow(props) {
 
   return (
     <>
-      <tr className={expanded ? "app-row-open" : ""}>
+      <tr className={`status-row-${info.status}${expanded ? " app-row-open" : ""}`}>
         <td>
           <button
             type="button"
@@ -560,6 +560,7 @@ function JobRow(props) {
         </td>
         <td>{job.source || "—"}</td>
         <td>{age || postInfo.label || "—"}</td>
+        <td className="app-pay">{job.salary || "—"}</td>
         <td>
           {hasScore(job) ? (
             <span className={`match-pill match-${fitForScore(job.matchScore)?.tone || "neutral"}`}>
@@ -594,7 +595,7 @@ function JobRow(props) {
       </tr>
       {expanded && (
         <tr className="app-detail-row">
-          <td colSpan={7}>
+          <td colSpan={8}>
             <JobCard {...props} forceExpanded />
           </td>
         </tr>
@@ -776,6 +777,7 @@ export default function JobResults({
               <th>Job</th>
               <th>Source</th>
               <th>Posted</th>
+              <th>Pay</th>
               <th>Match</th>
               <th>Status</th>
               <th>Apply</th>
@@ -787,7 +789,7 @@ export default function JobResults({
                 section.jobs.length > 0 && (
                   <Fragment key={section.id}>
                     <tr className="app-section-row">
-                      <td colSpan={7}>
+                      <td colSpan={8}>
                         <strong>{section.title}</strong>
                         {section.note && (
                           <span className="app-sub"> — {section.note}</span>

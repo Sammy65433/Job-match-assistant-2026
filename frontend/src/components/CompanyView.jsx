@@ -34,6 +34,39 @@ function contactSummary(profile) {
     .join(" | ");
 } // end contactSummary
 
+const TRACK_LABELS = {
+  saved: "Saved",
+  ready: "Ready",
+  applied: "Applied",
+  interview: "Interview",
+  closed: "Closed",
+  rejected: "Not selected"
+};
+
+function normText(value) {
+  return String(value || "").trim().toLowerCase();
+} // end normText
+
+function findTracked(savedJobs, companyName, title) {
+  const name = normText(companyName);
+
+  if (!name) return null;
+
+  const sameCompany = savedJobs.filter(
+    (job) => normText(job.company) === name
+  );
+
+  if (!sameCompany.length) return null;
+
+  const role = normText(title);
+
+  return (
+    sameCompany.find(
+      (job) => role && normText(job.title) === role
+    ) || sameCompany[0]
+  );
+} // end findTracked
+
 export default function CompanyView({
   track,
   trackLabel,
@@ -67,6 +100,8 @@ export default function CompanyView({
   const [interviewAnswersInput, setInterviewAnswersInput] = useState([]);
   const [interviewAnswersInputKey, setInterviewAnswersInputKey] = useState("");
   const [saving, setSaving] = useState(false);
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [savedJobs, setSavedJobs] = useState([]);
   const [generatingAnswer, setGeneratingAnswer] = useState(false);
   const [generatingInterview, setGeneratingInterview] = useState(false);
   const [error, setError] = useState("");
@@ -168,6 +203,29 @@ export default function CompanyView({
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    requestRef
+      .current(`/api/saved-jobs?track=${encodeURIComponent(track)}`)
+      .then((data) => {
+        if (active) {
+          setSavedJobs(
+            Array.isArray(data.savedJobs) ? data.savedJobs : []
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setSavedJobs([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [track]);
+
+  const trackedJob = findTracked(savedJobs, company, jobTitle);
 
   function clearMessages() {
     setError("");
@@ -324,6 +382,69 @@ export default function CompanyView({
       setError(err.message);
     } // end try/catch
   } // end deleteCompany
+
+  async function syncTracked(status) {
+    if (!company.trim()) {
+      setError("Enter a company name first.");
+      return;
+    } // end if missing company
+
+    setTrackBusy(true);
+    clearMessages();
+
+    try {
+      const existing = findTracked(savedJobs, company, jobTitle);
+
+      if (existing) {
+        const data = await requestRef.current(
+          `/api/saved-jobs/${encodeURIComponent(existing._id)}/status`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status })
+          }
+        );
+
+        setSavedJobs((current) =>
+          current.map((job) =>
+            job._id === data.savedJob._id ? data.savedJob : job
+          )
+        );
+        setNotice(
+          `Applications stage set to ${TRACK_LABELS[status] || status}.`
+        );
+      } else {
+        const role = jobTitle.trim() || company.trim();
+        const data = await requestRef.current("/api/saved-jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            track,
+            title: role.slice(0, 150),
+            company,
+            description: (
+              jobDescription.trim() ||
+              notes.trim() ||
+              `Application for ${role} at ${company.trim()}.`
+            ).slice(0, 15000),
+            requiredSkills: [],
+            applied: status === "applied"
+          })
+        });
+
+        setSavedJobs((current) => [data.savedJob, ...current]);
+        setNotice(
+          status === "applied"
+            ? "Added to Applications as applied."
+            : "Added to Applications as saved — mark it applied once you apply."
+        );
+      } // end create vs update
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setTrackBusy(false);
+    } // end try/catch
+  } // end syncTracked
 
   async function deleteProfile(item) {
     if (!item?._id) return;
@@ -676,7 +797,10 @@ export default function CompanyView({
               </tr>
             </thead>
             <tbody>
-              {profiles.map((item) => (
+              {profiles.map((item) => {
+                const tracked = findTracked(savedJobs, item.company, item.jobTitle);
+
+                return (
                 <tr
                   key={item._id}
                   className={item._id === selectedId ? "app-row-open" : ""}
@@ -691,7 +815,16 @@ export default function CompanyView({
                           loading="lazy"
                         />
                       )}
-                      <strong>{item.company}</strong>
+                      <span>
+                        <strong>{item.company}</strong>
+                        {tracked && (
+                          <span
+                            className={`status-pill status-${tracked.status || "saved"}`}
+                          >
+                            {TRACK_LABELS[tracked.status || "saved"]}
+                          </span>
+                        )}
+                      </span>
                     </span>
                   </td>
                   <td>{item.jobTitle || "—"}</td>
@@ -721,7 +854,8 @@ export default function CompanyView({
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}
@@ -864,6 +998,59 @@ export default function CompanyView({
             </button>
           )}
         </div>
+
+        {company.trim() && (
+          <div className="cover-actions track-actions">
+            {trackedJob ? (
+              <>
+                <span
+                  className={`status-pill status-${trackedJob.status || "saved"}`}
+                  title="Stage in the Applications tab"
+                >
+                  Applications: {TRACK_LABELS[trackedJob.status || "saved"]}
+                </span>
+                {(trackedJob.status === "saved" ||
+                  trackedJob.status === "ready") && (
+                  <button
+                    type="button"
+                    disabled={trackBusy}
+                    onClick={() => syncTracked("applied")}
+                  >
+                    {trackBusy ? "Saving..." : "Mark applied"}
+                  </button>
+                )}
+                {trackedJob.status === "applied" && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={trackBusy}
+                    onClick={() => syncTracked("saved")}
+                  >
+                    Not applied yet
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={trackBusy}
+                  onClick={() => syncTracked("saved")}
+                >
+                  Add to Applications
+                </button>
+                <button
+                  type="button"
+                  disabled={trackBusy}
+                  onClick={() => syncTracked("applied")}
+                >
+                  {trackBusy ? "Saving..." : "Mark applied"}
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </form>
 
       <form onSubmit={generateAnswer} className="company-section">
