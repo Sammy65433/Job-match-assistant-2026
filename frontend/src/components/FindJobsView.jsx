@@ -1,3 +1,4 @@
+import BoardImport from "./BoardImport.jsx";
 import ExternalJobBoards from "../ExternalJobBoards.jsx";
 import JobResults from "../JobResults.jsx";
 import JobSearchForm from "../JobSearchForm.jsx";
@@ -76,6 +77,8 @@ export default function FindJobsView({
         onSkipJob={onSkipJob}
         request={request}
       />
+
+      <BoardImport track={track} skillText={skillText} request={request} />
 
       <section id="job-results" aria-label="Real job results">
         <JobResults

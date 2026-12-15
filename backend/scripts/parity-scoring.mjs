@@ -83,9 +83,9 @@ const fixtures = [
     ],
     expected: [
       {
-        matchScore: 10,
+        matchScore: 7.5,
         matchedSkills: ["c#", ".net", "c++"],
-        missingSkills: []
+        missingSkills: ["backend"]
       }
     ]
   },

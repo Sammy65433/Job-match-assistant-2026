@@ -99,4 +99,77 @@ router.post("/matches/rescore", requireJobUser, (req, res) => {
   });
 });
 
+/* Bulk import for rows pasted off a school/career job board. Each row only
+ * carries table fields (title, company, pay, location), so descriptions are
+ * synthesized from those fields — listings too thin for the scorer return a
+ * null matchScore and the UI offers per-row full-description rescoring.
+ */
+router.post("/board-import", requireJobUser, (req, res) => {
+  const { track, skills, rows } = req.body ?? {};
+
+  if (
+    !validTrack(track) ||
+    !validSkills(skills) ||
+    !Array.isArray(rows) ||
+    rows.length === 0 ||
+    rows.length > 250
+  ) {
+    return res.status(400).json({ error: "Invalid board import." });
+  } // end if invalid
+
+  const jobs = rows.slice(0, 250).map((row, index) => {
+    const title = String(row?.title || row?.name || "").trim().slice(0, 150);
+    const company = String(row?.company || "").trim().slice(0, 150);
+    const description = [
+      title,
+      company,
+      row?.name && row.name !== title ? row.name : "",
+      row?.level,
+      row?.workplace,
+      row?.pay,
+      [row?.city, row?.state].filter(Boolean).join(", "),
+      row?.deadline ? `Application deadline ${row.deadline}` : ""
+    ]
+      .filter(Boolean)
+      .join(". ")
+      .slice(0, 2000);
+
+    return {
+      id: `board-import-${Date.now()}-${index}`,
+      title,
+      company,
+      location: [row?.city, row?.state].filter(Boolean).join(", "),
+      workplace: row?.workplace || null,
+      level: row?.level || null,
+      pay: row?.pay || null,
+      deadline: row?.deadline || null,
+      description,
+      source: "school-board",
+      url: typeof row?.url === "string" ? row.url.slice(0, 500) : null
+    };
+  });
+
+  const scored = withScores(jobs, track, skills).sort(
+    (a, b) => (b.matchScore ?? -1) - (a.matchScore ?? -1)
+  );
+
+  return res.json({
+    count: scored.length,
+    scored: scored.length,
+    jobs: scored.map((job) => ({
+      id: job.id,
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      workplace: job.workplace,
+      level: job.level,
+      pay: job.pay,
+      deadline: job.deadline,
+      matchScore: job.matchScore,
+      matchedSkills: job.matchedSkills || [],
+      missingSkills: job.missingSkills || []
+    }))
+  });
+});
+
 export default router;
