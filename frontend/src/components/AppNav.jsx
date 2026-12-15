@@ -1,5 +1,4 @@
 import {
-  Bookmark,
   Building2,
   ClipboardList,
   ClipboardPaste,
@@ -15,7 +14,6 @@ const TABS = [
   ["resume", "Resume evidence", FileCheck2],
   ["cover", "Cover letter", PenLine],
   ["company", "Company & interviews", Building2],
-  ["saved", "Saved jobs", Bookmark],
   ["applications", "Applications", ClipboardList]
 ];
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { ClipboardList, ExternalLink } from "lucide-react";
+import { ChevronDown, ChevronRight, ClipboardList, ExternalLink } from "lucide-react";
 
+import SavedJobCard from "./SavedJobCard.jsx";
 import { TRACKS } from "../tracks.js";
 
 const STAGE_OPTIONS = [
@@ -48,9 +49,16 @@ export default function ApplicationsView({
   savedJobs,
   loading,
   error,
-  onStatusChange
+  resumeText,
+  skillText,
+  request,
+  onStatusChange,
+  onInterviewsChange,
+  onWriteCoverLetter,
+  onError
 }) {
   const [stageFilter, setStageFilter] = useState("all");
+  const [expandedId, setExpandedId] = useState(null);
 
   const counts = useMemo(() => {
     const totals = {};
@@ -71,6 +79,10 @@ export default function ApplicationsView({
     return [...filtered].sort((a, b) => sortDate(b) - sortDate(a));
   }, [savedJobs, stageFilter]);
 
+  function toggleExpanded(jobId) {
+    setExpandedId((current) => (current === jobId ? null : jobId));
+  } // end toggleExpanded
+
   return (
     <section aria-label="Job applications">
       <h2>
@@ -80,7 +92,8 @@ export default function ApplicationsView({
       <p>
         Every saved job and its stage in one place — like the school career
         portal. Marking a listing done on Recommended Jobs files it here as
-        Applied automatically. Change a stage with the dropdown.
+        Applied automatically. Open a row for resume comparison, requirement
+        explanations, cover letters, and interview prep.
       </p>
 
       {error && (
@@ -126,6 +139,7 @@ export default function ApplicationsView({
             <table className="applications-table">
               <thead>
                 <tr>
+                  <th aria-label="Expand" />
                   <th>Job</th>
                   <th>Company</th>
                   <th>Source</th>
@@ -135,45 +149,26 @@ export default function ApplicationsView({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((job) => (
-                  <tr key={job._id}>
-                    <td>
-                      <strong>{job.title}</strong>
-                    </td>
-                    <td>{job.company || "—"}</td>
-                    <td>{job.source || "—"}</td>
-                    <td>
-                      <select
-                        aria-label={`Stage for ${job.title}`}
-                        value={stageOf(job)}
-                        onChange={(event) =>
-                          onStatusChange?.(job._id, event.target.value)
-                        }
-                      >
-                        {STAGE_OPTIONS.map(([value, label]) => (
-                          <option key={value} value={value}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>{formatDate(job.appliedAt)}</td>
-                    <td>
-                      {job.url ? (
-                        <a
-                          href={job.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Open ${job.title} listing`}
-                        >
-                          <ExternalLink size={15} aria-hidden="true" />
-                        </a>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {rows.map((job) => {
+                  const expanded = expandedId === job._id;
+
+                  return (
+                    <ApplicationRows
+                      key={job._id}
+                      job={job}
+                      expanded={expanded}
+                      track={track}
+                      resumeText={resumeText}
+                      skillText={skillText}
+                      request={request}
+                      onStatusChange={onStatusChange}
+                      onInterviewsChange={onInterviewsChange}
+                      onWriteCoverLetter={onWriteCoverLetter}
+                      onError={onError}
+                      onToggle={() => toggleExpanded(job._id)}
+                    />
+                  );
+                })}
               </tbody>
             </table>
           )}
@@ -182,3 +177,91 @@ export default function ApplicationsView({
     </section>
   );
 } // end ApplicationsView
+
+function ApplicationRows({
+  job,
+  expanded,
+  track,
+  resumeText,
+  skillText,
+  request,
+  onStatusChange,
+  onInterviewsChange,
+  onWriteCoverLetter,
+  onError,
+  onToggle
+}) {
+  return (
+    <>
+      <tr className={expanded ? "app-row-open" : ""}>
+        <td>
+          <button
+            type="button"
+            className="secondary app-expand"
+            onClick={onToggle}
+            aria-expanded={expanded}
+            aria-label={expanded ? "Hide details" : "Show details"}
+          >
+            {expanded ? (
+              <ChevronDown size={15} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={15} aria-hidden="true" />
+            )}
+          </button>
+        </td>
+        <td>
+          <strong>{job.title}</strong>
+        </td>
+        <td>{job.company || "—"}</td>
+        <td>{job.source || "—"}</td>
+        <td>
+          <select
+            aria-label={`Stage for ${job.title}`}
+            value={stageOf(job)}
+            onChange={(event) =>
+              onStatusChange?.(job._id, event.target.value)
+            }
+          >
+            {STAGE_OPTIONS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </td>
+        <td>{formatDate(job.appliedAt)}</td>
+        <td>
+          {job.url ? (
+            <a
+              href={job.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${job.title} listing`}
+            >
+              <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          ) : (
+            "—"
+          )}
+        </td>
+      </tr>
+      {expanded && (
+        <tr className="app-detail-row">
+          <td colSpan={7}>
+            <SavedJobCard
+              job={job}
+              track={track}
+              resumeText={resumeText}
+              skillText={skillText}
+              request={request}
+              onStatusChange={onStatusChange}
+              onInterviewsChange={onInterviewsChange}
+              onWriteCoverLetter={onWriteCoverLetter}
+              onError={onError}
+            />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+} // end ApplicationRows

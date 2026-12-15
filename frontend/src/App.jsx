@@ -12,7 +12,6 @@ import CompanyView from "./components/CompanyView.jsx";
 import CoverLetterView from "./components/CoverLetterView.jsx";
 import FindJobsView from "./components/FindJobsView.jsx";
 import PreviewJobView from "./components/PreviewJobView.jsx";
-import SavedJobsView from "./components/SavedJobsView.jsx";
 import { useAppliedListings } from "./hooks/useAppliedListings.js";
 import { useDoneRecords } from "./hooks/useDoneRecords.js";
 import { useSavedJobs } from "./hooks/useSavedJobs.js";
@@ -180,7 +179,7 @@ export default function App() {
     error: savedJobsError,
     setError: setSavedJobsError
   } = useSavedJobs({
-    enabled: page === "saved" || page === "applications",
+    enabled: page === "applications",
     track,
     token,
     onSessionExpired: handleSessionExpired
@@ -317,7 +316,7 @@ export default function App() {
           if (existing.status === "saved" || existing.status === "ready") {
             await patchStatus(existing, "applied");
           }
-        } else if (job.url && job.source && job.id) {
+        } else if (job.source && job.id) {
           const created = await request("/api/saved-jobs/from-listing", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -930,8 +929,8 @@ export default function App() {
         />
       )}
 
-      {page === "saved" && (
-        <SavedJobsView
+      {page === "applications" && (
+        <ApplicationsView
           track={track}
           savedJobs={savedJobs}
           loading={savedJobsLoading}
@@ -943,16 +942,6 @@ export default function App() {
           onInterviewsChange={updateInterviews}
           onWriteCoverLetter={writeCoverLetter}
           onError={setSavedJobsError}
-        />
-        )}
-
-      {page === "applications" && (
-        <ApplicationsView
-          track={track}
-          savedJobs={savedJobs}
-          loading={savedJobsLoading}
-          error={savedJobsError}
-          onStatusChange={updateStatus}
         />
         )}
         </div>

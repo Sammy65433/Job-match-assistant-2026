@@ -64,7 +64,7 @@ router.post("/from-listing", async (req, res) => {
     !validDescription(description) ||
     !validSource(source) ||
     !validSourceJobId(sourceJobId) ||
-    !validListingUrl(url)
+    (url && !validListingUrl(url))
   ) {
     return res.status(400).json({ error: "Invalid listing." });
   }
@@ -88,7 +88,7 @@ router.post("/from-listing", async (req, res) => {
           requiredSkills: [],
           source,
           sourceJobId: sourceJobId.trim(),
-          url,
+          url: typeof url === "string" ? url.trim().slice(0, 2000) : "",
           status: appliedNow ? "applied" : "saved",
           appliedAt: appliedNow ? new Date() : null
         }

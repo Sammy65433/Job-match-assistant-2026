@@ -1394,3 +1394,17 @@
   background: #eef2ff;
   color: #4338ca;
 }
+
+.page .applications-table .app-expand {
+  padding: 4px 8px;
+  display: inline-flex;
+}
+
+.page .applications-table .app-detail-row > td {
+  padding: 0;
+  background: #faf8fd;
+}
+
+.page .applications-table .app-detail-row .job {
+  margin: 12px;
+}

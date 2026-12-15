@@ -42,7 +42,8 @@ export const SOURCES = [
   "Freehire",
   "BeBee",
   "Teamtailor",
-  "Recruitee"
+  "Recruitee",
+  "school-board"
 ];
 
 export const HOUR_MS = 60 * 60 * 1000;
