@@ -417,6 +417,58 @@ const DEV_TRACKS = new Set([
   "software", "ai", "ai-engineer", "gen-ai-engineer"
 ]);
 
+/* Years-of-experience handling. The frontend sends the applicant's years as a
+ * sentinel skill ("experience:15") inside the skills list; listings state
+ * their ask as "10+ years of experience"-style phrases. Neither is a skill
+ * group — both are compared separately and reported as an informational
+ * flag, not a scored skill.
+ */
+const EXPERIENCE_SENTINEL = /^experience\s*:\s*(\d{1,2})$/i;
+
+export function extractExperienceYears(skills) {
+  let years = null;
+
+  for (const skill of skills || []) {
+    const match = EXPERIENCE_SENTINEL.exec(String(skill).trim());
+
+    if (match) {
+      years = Math.max(years ?? 0, Number(match[1]));
+    }
+  }
+
+  return years;
+} // end extractExperienceYears
+
+const EXPERIENCE_PATTERNS = [
+  /(\d{1,2})\s*\+?\s*(?:[-–—]\s*\d{1,2}\s*\+?)?\s*years?\b[^.\n]{0,40}?\b(?:experience|exp)\b/gi,
+  /\b(?:minimum|min\.?|at least|require[sd]?|must have|prefer(?:red|ably)?|seeking|looking for|plus)\s+(?:of\s+)?(\d{1,2})\s*\+?\s*(?:[-–—]\s*\d{1,2}\s*\+?)?\s*years?\b/gi
+];
+
+export function detectExperienceRequired(text) {
+  const source = String(text || "");
+  let required = null;
+
+  for (const pattern of EXPERIENCE_PATTERNS) {
+    pattern.lastIndex = 0;
+
+    let match;
+
+    while ((match = pattern.exec(source))) {
+      const years = Number(match[1]);
+
+      if (Number.isFinite(years) && years >= 1 && years <= 40) {
+        required = Math.max(required ?? 0, years);
+      }
+    }
+  }
+
+  return required;
+} // end detectExperienceRequired
+
+export function isExperienceSentinel(skill) {
+  return EXPERIENCE_SENTINEL.test(String(skill || "").trim());
+} // end isExperienceSentinel
+
 export function impliedHave(have, track = "software") {
   const set = have instanceof Set ? new Set(have) : new Set(have);
   const has = (evidence) => [...evidence].some((skill) => set.has(skill));

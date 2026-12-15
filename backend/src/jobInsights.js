@@ -1,4 +1,5 @@
 import { generateGeminiText } from "./gemini.js";
+import { detectExperienceRequired } from "./skills.js";
 
 const MAX_LISTING = 15000;
 const MAX_RESUME = 8000;
@@ -130,6 +131,8 @@ export async function generateJobInsights({
   workMode,
   resumeText
 }) {
+  const yearsRequired = detectExperienceRequired(description);
+
   const listingBits = [
     `Career track: ${track}`,
     `Job title: ${title}`,
@@ -137,6 +140,9 @@ export async function generateJobInsights({
     location ? `Location: ${location}` : "",
     workMode ? `Work mode: ${workMode}` : "",
     salary ? `Disclosed pay: ${salary}` : "",
+    yearsRequired !== null
+      ? `Experience requirement mentioned in listing: ~${yearsRequired}+ years`
+      : "",
     "",
     "Listing text:",
     description

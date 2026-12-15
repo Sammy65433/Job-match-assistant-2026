@@ -1,4 +1,12 @@
-import { buildSkillGroups, cleanSkill, impliedHave, matchGroups } from "./skills.js";
+import {
+  buildSkillGroups,
+  cleanSkill,
+  detectExperienceRequired,
+  extractExperienceYears,
+  impliedHave,
+  isExperienceSentinel,
+  matchGroups
+} from "./skills.js";
 import { withScores as withScoresJs } from "./listingScore.js";
 import { getNativeScoring, nativeScoringInfo } from "./nativeScoring.js";
 import { splitJobSections } from "./requirements.js";
@@ -127,14 +135,47 @@ function applyRequirementWeights(jobs, track, skills) {
  * JavaScript scorer. Any native failure also returns to JavaScript.
  * Requirement weighting runs on top of either engine so both stay aligned.
  */
+/* Experience is reported, not scored: the listing's years ask and the
+ * applicant's declared years ride along on each job, and an under-qualified
+ * listing gets an informational missing-skills entry. The numeric score is
+ * left untouched so a years gap informs rather than dominates.
+ */
+function attachExperience(jobs, years) {
+  return jobs.map((job) => {
+    const required = detectExperienceRequired(
+      `${job?.title || ""} ${job?.description || ""}`
+    );
+
+    if (required === null && years === null) return job;
+
+    const next = { ...job };
+
+    if (required !== null) next.experienceRequired = required;
+    if (years !== null) next.experienceYears = years;
+
+    if (required !== null && years !== null && years < required) {
+      next.missingSkills = [
+        ...(Array.isArray(next.missingSkills) ? next.missingSkills : []),
+        `${required}+ years experience`
+      ];
+    }
+
+    return next;
+  });
+} // end attachExperience
+
 export function withScores(jobs, track, skills) {
+  const skillList = (skills || []).filter(
+    (skill) => !isExperienceSentinel(skill)
+  );
+  const applicantYears = extractExperienceYears(skills);
   let scored;
 
   if (!rustAllowed() || !getNativeScoring()) {
-    scored = withScoresJs(jobs, track, skills);
+    scored = withScoresJs(jobs, track, skillList);
   } else {
     try {
-      scored = withScoresNative(jobs, track, skills);
+      scored = withScoresNative(jobs, track, skillList);
     } catch (error) {
       if (!warnedAboutFailure) {
         warnedAboutFailure = true;
@@ -143,11 +184,13 @@ export function withScores(jobs, track, skills) {
           error.message
         );
       }
-      scored = withScoresJs(jobs, track, skills);
+      scored = withScoresJs(jobs, track, skillList);
     }
   }
 
-  return applyRequirementWeights(scored, track, skills);
+  const weighted = applyRequirementWeights(scored, track, skillList);
+
+  return attachExperience(weighted, applicantYears);
 }
 
 function rustAllowed() {

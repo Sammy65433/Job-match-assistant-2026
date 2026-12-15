@@ -13,6 +13,8 @@ export default function JobSearchForm({
   onAreaChange,
   onIndustryChange,
   onLevelChange,
+  yearsText = "",
+  onYearsChange,
   onSubmit
 }) {
   return (
@@ -25,6 +27,21 @@ export default function JobSearchForm({
         rows={4}
         value={skillText}
         onChange={(event) => onSkillChange(event.target.value)}
+      />
+
+      <label htmlFor="years-experience">
+        Years of experience in this field (optional)
+      </label>
+      <input
+        id="years-experience"
+        type="number"
+        min="0"
+        max="50"
+        step="1"
+        inputMode="numeric"
+        value={yearsText}
+        onChange={(event) => onYearsChange?.(event.target.value)}
+        placeholder="e.g. 15"
       />
 
       <label htmlFor="work-mode">Work type</label>

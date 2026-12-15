@@ -9,7 +9,7 @@ import PasteScoreBox from "./PasteScoreBox.jsx";
  * same engine as Find real jobs, and thin listings can be rescored one at a
  * time with the full description.
  */
-export default function BoardImport({ track, skillText, request }) {
+export default function BoardImport({ track, skillText, yearsText = "", request }) {
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -40,7 +40,12 @@ export default function BoardImport({ track, skillText, request }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           track,
-          skills: parseSkills(skillText),
+          skills: [
+            ...parseSkills(skillText),
+            ...(/^\d{1,2}$/.test(String(yearsText).trim())
+              ? [`experience:${String(yearsText).trim()}`]
+              : [])
+          ],
           rows
         })
       });
@@ -133,7 +138,7 @@ export default function BoardImport({ track, skillText, request }) {
                   </div>
                 )}
                 <div style={{ width: "100%" }}>
-                  <PasteScoreBox track={track} title={job.title} skillText={skillText} request={request} />
+                  <PasteScoreBox track={track} title={job.title} skillText={skillText} yearsText={yearsText} request={request} />
                 </div>
               </div>
             );

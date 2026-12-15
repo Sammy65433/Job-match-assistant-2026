@@ -242,6 +242,7 @@ function JobCard({
   onShowSimilar,
   onJobScored,
   onWriteCoverLetter,
+  yearsText = "",
   resumeText,
   skillText,
   request,
@@ -415,11 +416,23 @@ function JobCard({
 
       <MatchLine job={job} />
 
+      {typeof job.experienceRequired === "number" && (
+        <p className="fit-note">
+          Experience asked: ~{job.experienceRequired}+ years
+          {typeof job.experienceYears === "number" &&
+            ` · You listed ${job.experienceYears} year${job.experienceYears === 1 ? "" : "s"}`}
+          {typeof job.experienceYears === "number" &&
+            job.experienceYears < job.experienceRequired &&
+            " — below the ask"}
+        </p>
+      )}
+
       {!hasScore(job) && (
         <PasteScoreBox
           track={track}
           title={job.title}
           skillText={skillText}
+          yearsText={yearsText}
           request={request}
           onScored={(result) => onJobScored?.(job, result)}
         />
@@ -667,6 +680,7 @@ export default function JobResults({
   onJobScored,
   onWriteCoverLetter,
   highlightJobKey = "",
+  yearsText = "",
   onSave,
   onApply,
   resumeText = "",
@@ -860,6 +874,7 @@ export default function JobResults({
                         onShowSimilar={onShowSimilar}
                         onJobScored={onJobScored}
                         onWriteCoverLetter={onWriteCoverLetter}
+                        yearsText={yearsText}
                         onSave={onSave}
                         onApply={onApply}
                         resumeText={resumeText}

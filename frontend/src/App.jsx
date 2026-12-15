@@ -43,6 +43,10 @@ function emptyResumeTextByTrack() {
   };
 } // end emptyResumeTextByTrack
 
+function emptyYearsByTrack() {
+  return Object.fromEntries(Object.keys(TRACKS).map((key) => [key, ""]));
+} // end emptyYearsByTrack
+
 export default function App() {
   const [page, setPage] = useState("jobs");
   const [track, setTrack] = useState("software");
@@ -56,6 +60,7 @@ export default function App() {
   const [listingScores, setListingScores] = useState(() => ({}));
 
   const [skillsByTrack, setSkillsByTrack] = useState(defaultSkillsByTrack);
+  const [yearsByTrack, setYearsByTrack] = useState(emptyYearsByTrack);
   const [resumeTextByTrack, setResumeTextByTrack] = useState(
     emptyResumeTextByTrack
   );
@@ -95,6 +100,7 @@ export default function App() {
     setFormError("");
     setResumeTextByTrack(emptyResumeTextByTrack());
     setSkillsByTrack(defaultSkillsByTrack());
+    setYearsByTrack(emptyYearsByTrack());
     setCustomMatch(null);
     setTitle("");
     setCompany("");
@@ -214,6 +220,25 @@ export default function App() {
     } catch {
       setHighlightJobKey("");
     }
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:years:${userId}`) || "{}"
+      );
+      if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+        setYearsByTrack((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            Object.entries(stored).map(([key, value]) => [
+              key,
+              typeof value === "string" ? value : ""
+            ])
+          )
+        }));
+      }
+    } catch {
+      // Keep empty years when stored text is unreadable.
+    }
   }, []);
 
   const handleSessionExpired = useCallback(() => {
@@ -278,6 +303,10 @@ export default function App() {
     ? `job-match-assistant:highlight:${auth.user.id}`
     : "";
 
+  const yearsStorageKey = auth?.user?.id
+    ? `job-match-assistant:years:${auth.user.id}`
+    : "";
+
   useEffect(() => {
     if (!resumeStorageKey) return;
 
@@ -311,6 +340,16 @@ export default function App() {
       // Highlight still applies for this session if storage is unavailable.
     }
   }, [highlightStorageKey, highlightJobKey]);
+
+  useEffect(() => {
+    if (!yearsStorageKey) return;
+
+    try {
+      localStorage.setItem(yearsStorageKey, JSON.stringify(yearsByTrack));
+    } catch {
+      // Years still apply for this session if storage is unavailable.
+    }
+  }, [yearsStorageKey, yearsByTrack]);
 
   function persistListingScores(next) {
     setListingScores(next);
@@ -546,6 +585,18 @@ export default function App() {
   );
 
   const skillText = skillsByTrack[track];
+  const yearsText = yearsByTrack[track] || "";
+
+  /* Sent as a sentinel skill ("experience:N") so the scorer can compare the
+   * listing's years ask against the applicant's declared years.
+   */
+  function skillsWithYears(text = skillText) {
+    const years = String(yearsText).trim();
+
+    return [text, years && /^\d{1,2}$/.test(years) ? `experience:${years}` : ""]
+      .filter(Boolean)
+      .join(",");
+  } // end skillsWithYears
 
   async function request(path, options = {}) {
     const isPrivate =
@@ -617,7 +668,7 @@ export default function App() {
   } // end changeLevel
 
   function jobsUrl() {
-    const skills = encodeURIComponent(skillText);
+    const skills = encodeURIComponent(skillsWithYears());
     const filters = `industry=${encodeURIComponent(industry)}&level=${encodeURIComponent(level)}`;
     const where = `area=${encodeURIComponent(area)}`;
     const which = `track=${encodeURIComponent(track)}`;
@@ -674,7 +725,7 @@ export default function App() {
   async function previewCustomJob(event) {
     event.preventDefault();
 
-    const skills = parseSkills(skillText);
+    const skills = parseSkills(skillsWithYears());
     const requiredSkills = parseSkills(requiredSkillText);
 
     if (!skills.length || !requiredSkills.length) {
@@ -969,6 +1020,13 @@ export default function App() {
           onAddFoundJob={openPreviewFromBoard}
           onWriteCoverLetter={writeCoverLetter}
           highlightJobKey={highlightJobKey}
+          yearsText={yearsText}
+          onYearsChange={(text) =>
+            setYearsByTrack((current) => ({
+              ...current,
+              [track]: text
+            }))
+          }
           resumeText={resumeTextByTrack[track]}
           request={request}
         />

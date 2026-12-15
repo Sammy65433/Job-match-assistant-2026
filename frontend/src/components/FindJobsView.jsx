@@ -39,6 +39,8 @@ export default function FindJobsView({
   onAddFoundJob,
   onWriteCoverLetter,
   highlightJobKey = "",
+  yearsText = "",
+  onYearsChange,
   resumeText,
   request
 }) {
@@ -57,6 +59,8 @@ export default function FindJobsView({
         onAreaChange={onAreaChange}
         onIndustryChange={onIndustryChange}
         onLevelChange={onLevelChange}
+        onYearsChange={onYearsChange}
+        yearsText={yearsText}
         onSubmit={onSubmit}
       />
 
@@ -65,6 +69,7 @@ export default function FindJobsView({
         track={track}
         mode={mode}
         area={area}
+        yearsText={yearsText}
         jobs={jobs}
         searched={searched}
         loading={loading}
@@ -84,7 +89,7 @@ export default function FindJobsView({
         request={request}
       />
 
-      <BoardImport track={track} skillText={skillText} request={request} />
+      <BoardImport track={track} skillText={skillText} yearsText={yearsText} request={request} />
 
       <section id="job-results" aria-label="Real job results">
         <JobResults
@@ -112,6 +117,7 @@ export default function FindJobsView({
           onJobScored={onJobScored}
           onWriteCoverLetter={onWriteCoverLetter}
           highlightJobKey={highlightJobKey}
+          yearsText={yearsText}
           resumeText={resumeText}
           skillText={skillText}
           request={request}

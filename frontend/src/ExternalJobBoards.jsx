@@ -33,6 +33,7 @@ export default function ExternalJobBoards({
   onSkipJob,
   onJobScored,
   skillText,
+  yearsText = "",
   request
 }) {
   const [keywords, setKeywords] = useState(() => defaultExternalKeywords(track));
@@ -187,6 +188,7 @@ export default function ExternalJobBoards({
                       track={track}
                       title={job.title}
                       skillText={skillText}
+                      yearsText={yearsText}
                       request={request}
                       onScored={(result) => onJobScored?.(job, result)}
                     />

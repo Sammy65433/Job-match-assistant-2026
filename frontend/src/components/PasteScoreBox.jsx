@@ -6,6 +6,7 @@ export default function PasteScoreBox({
   track,
   title,
   skillText,
+  yearsText = "",
   request,
   onScored
 }) {
@@ -27,7 +28,12 @@ export default function PasteScoreBox({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           track,
-          skills: parseSkills(skillText),
+          skills: [
+            ...parseSkills(skillText),
+            ...(/^\d{1,2}$/.test(String(yearsText).trim())
+              ? [`experience:${String(yearsText).trim()}`]
+              : [])
+          ],
           title: String(title || "").slice(0, 150),
           description: text.trim().slice(0, 10000)
         })
