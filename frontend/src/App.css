@@ -1712,3 +1712,16 @@
   line-height: 1.55;
   white-space: pre-line;
 }
+
+/* Offline listings: red strike-through in the jobs table */
+
+.page .applications-table tr.status-row-offline > td {
+  opacity: 0.75;
+}
+
+.page .applications-table tr.status-row-offline .app-sub,
+.page .applications-table tr.status-row-offline > td strong {
+  text-decoration: line-through;
+  text-decoration-color: #d64545;
+  text-decoration-thickness: 2px;
+}
