@@ -1,4 +1,4 @@
-import { buildSkillGroups, cleanSkill, matchGroups } from "./skills.js";
+import { buildSkillGroups, cleanSkill, impliedHave, matchGroups } from "./skills.js";
 
 const MIN_DETECTED = 3;
 
@@ -11,7 +11,10 @@ export function withScores(jobs, track, skills) {
   if (mine.length === 0) return jobs;
 
   const { groups, alias } = buildSkillGroups(track, mine);
-  const have = new Set(mine.map((skill) => alias.get(skill) ?? skill));
+  const have = impliedHave(
+    new Set(mine.map((skill) => alias.get(skill) ?? skill)),
+    track
+  );
 
   return jobs.map((job) => {
     const text = cleanSkill(`${job.title || ""} ${job.description || ""}`);

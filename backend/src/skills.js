@@ -8,7 +8,7 @@ const SKILL_GROUPS = {
     "javascript", "typescript", "react", "node.js", "express", "mongodb",
     "sql", "postgresql", "python", "java", "html", "css", "git",
     ["rest apis", "rest api", "apis", "api"], "graphql", "docker", "aws", "next.js", "vue", "angular",
-    "c#", ".net", "php", "tailwind", "redux",
+    "c#", ".net", "php", ["tailwind", "tailwind css", "tailwindcss"], "redux",
     "full stack", "full-stack", "fullstack",
     "front end", "frontend", "front-end", "back end", "backend", "back-end",
     "devops", "dev ops", "software engineer", "software developer",
@@ -121,7 +121,8 @@ const SKILL_GROUPS = {
     ["data engineer", "data engineers", "data analyst", "data analysts",
       "data scientist", "data scientists", "data science"],
     ["full stack", "full-stack", "fullstack"],
-    ["backend", "back-end", "back end", "frontend", "front-end", "front end"],
+    ["frontend", "front-end", "front end"],
+    ["backend", "back-end", "back end"],
     ["software engineer", "software developer", "software programmer"],
     ["javascript"],
     ["typescript"],
@@ -196,7 +197,8 @@ const SKILL_GROUPS = {
     ["data engineer", "data engineers", "data analyst", "data analysts",
       "data scientist", "data scientists", "data science"],
     ["full stack", "full-stack", "fullstack"],
-    ["backend", "back-end", "back end", "frontend", "front-end", "front end"],
+    ["frontend", "front-end", "front end"],
+    ["backend", "back-end", "back end"],
     ["software engineer", "software developer", "software programmer"],
     ["javascript"],
     ["typescript"],
@@ -258,7 +260,8 @@ const SKILL_GROUPS = {
     ["data engineer", "data engineers", "data analyst", "data analysts",
       "data scientist", "data scientists", "data science"],
     ["full stack", "full-stack", "fullstack"],
-    ["backend", "back-end", "back end", "frontend", "front-end", "front end"],
+    ["frontend", "front-end", "front end"],
+    ["backend", "back-end", "back end"],
     ["software engineer", "software developer", "software programmer"],
     ["javascript"],
     ["typescript"],
@@ -325,6 +328,139 @@ export function buildSkillGroups(track, skills = []) {
 
   return { groups, alias };
 } // end buildSkillGroups
+
+/* Generic role words ("frontend", "backend", "full stack") describe a kind of
+ * work rather than a tool. Someone whose profile lists React plainly does
+ * frontend work, so those role words count as covered when the underlying
+ * stack is present. Group keys (not raw phrases) are used because `have`
+ * already maps user skills through the alias table.
+ */
+const FRONTEND_EVIDENCE = new Set([
+  "react", "vue", "angular", "svelte", "next.js", "nuxt", "html", "css",
+  "tailwind", "redux", "frontend", "front-end", "front end", "javascript",
+  "typescript"
+]);
+
+const BACKEND_EVIDENCE = new Set([
+  "node.js", "express", "python", "java", "mongodb", "postgresql", "sql",
+  "spring boot", "django", "flask", "fastapi", "laravel", ".net", "c#",
+  "php", "microservices", "rest apis", "graphql", "nosql", "redis",
+  "kafka", "rabbitmq", "backend", "back-end", "back end"
+]);
+
+/* Data-track role words. "Data analyst" describes work, not a tool — someone
+ * whose profile lists SQL, Excel, or Tableau plainly does analyst work.
+ */
+const DATA_ANALYST_EVIDENCE = new Set([
+  "sql", "excel", "tableau", "power bi", "looker", "qlik", "microstrategy",
+  "python", "pandas", "statistics", "etl", "data analysis",
+  "data visualization", "power query", "a/b testing", "ab testing",
+  "hypothesis testing", "regression", "business intelligence", "sqlite",
+  "bigquery", "snowflake", "redshift", "databricks"
+]);
+
+const DATA_ENGINEER_EVIDENCE = new Set([
+  "sql", "python", "etl", "spark", "pyspark", "hadoop", "kafka", "airflow",
+  "dbt", "snowflake", "bigquery", "redshift", "databricks", "scala",
+  "data pipeline", "data pipelines", "data warehouse", "data lake",
+  "data infrastructure", "docker"
+]);
+
+const DATA_SCIENTIST_EVIDENCE = new Set([
+  "machine learning", "deep learning", "artificial intelligence",
+  "pytorch", "tensorflow", "keras", "scikit-learn", "scikit learn",
+  "xgboost", "nlp", "natural language processing", "computer vision",
+  "neural networks", "llm", "generative ai", "genai", "gen ai",
+  "statistics", "regression", "classification", "clustering",
+  "feature engineering", "pandas", "numpy", "jupyter"
+]);
+
+/* Audio role words. Owning a workstation (Pro Tools, Logic, Ableton) means
+ * the person records and edits — it does not mean they mix, master, or do
+ * live sound, so only the engineering/editing/recording roles are implied.
+ */
+const AUDIO_WORKSTATION_EVIDENCE = new Set([
+  "pro tools", "logic pro", "ableton live", "digital audio workstation",
+  "daw", "audio recording", "studio sessions", "session file organization"
+]);
+
+const DEV_TRACKS = new Set([
+  "software", "ai", "ai-engineer", "gen-ai-engineer"
+]);
+
+export function impliedHave(have, track = "software") {
+  const set = have instanceof Set ? new Set(have) : new Set(have);
+  const has = (evidence) => [...evidence].some((skill) => set.has(skill));
+
+  if (DEV_TRACKS.has(track)) {
+    const hasFrontend = has(FRONTEND_EVIDENCE);
+    const hasBackend = has(BACKEND_EVIDENCE);
+
+    if (hasFrontend) {
+      set.add("frontend");
+      set.add("front-end");
+      set.add("front end");
+    }
+
+    if (hasBackend) {
+      set.add("backend");
+      set.add("back-end");
+      set.add("back end");
+    }
+
+    if (hasFrontend && hasBackend) {
+      set.add("full stack");
+      set.add("full-stack");
+      set.add("fullstack");
+    }
+
+    /* "Software engineer" is a role, not a tool — anyone with a real dev
+     * stack already does this work, so the title words count as covered.
+     */
+    if (hasFrontend || hasBackend) {
+      [
+        "software engineer",
+        "software developer",
+        "software programmer",
+        "software programmers",
+        "programmer"
+      ].forEach((role) => set.add(role));
+    }
+
+    /* The AI tracks fold every data role into one "data engineer" group.
+     * A Python + SQL profile does real data work, so credit the role.
+     */
+    if (track !== "software" && set.has("python") && set.has("sql")) {
+      set.add("data engineer");
+    }
+  }
+
+  if (track === "data") {
+    if (has(DATA_ANALYST_EVIDENCE)) {
+      ["data analyst", "data analysts", "data analytics",
+        "business intelligence"].forEach((role) => set.add(role));
+    }
+
+    if (has(DATA_ENGINEER_EVIDENCE)) {
+      ["data engineer", "data engineers", "data engineering",
+        "data pipeline", "data pipelines", "data warehouse",
+        "data lake", "data infrastructure"].forEach((role) => set.add(role));
+    }
+
+    if (has(DATA_SCIENTIST_EVIDENCE)) {
+      ["data scientist", "data scientists", "data science",
+        "machine learning"].forEach((role) => set.add(role));
+    }
+  }
+
+  if (track === "audio" && has(AUDIO_WORKSTATION_EVIDENCE)) {
+    ["audio engineering", "audio editing", "audio recording"].forEach(
+      (role) => set.add(role)
+    );
+  }
+
+  return set;
+} // end impliedHave
 
 export function matchGroups(text, groups, have) {
   const detected = groups.filter((group) =>

@@ -1,4 +1,4 @@
-import { buildSkillGroups, cleanSkill, matchGroups } from "./skills.js";
+import { buildSkillGroups, cleanSkill, impliedHave, matchGroups } from "./skills.js";
 import { withScores as withScoresJs } from "./listingScore.js";
 import { getNativeScoring, nativeScoringInfo } from "./nativeScoring.js";
 import { splitJobSections } from "./requirements.js";
@@ -25,7 +25,12 @@ function prepare(jobs, track, skills) {
   if (mine.length === 0) return null;
 
   const { groups, alias } = buildSkillGroups(track, mine);
-  const have = [...new Set(mine.map((skill) => alias.get(skill) ?? skill))];
+  const have = [
+    ...impliedHave(
+      mine.map((skill) => alias.get(skill) ?? skill),
+      track
+    )
+  ];
 
   const input = jobs.map((job) => ({
     title: String(job?.title || ""),

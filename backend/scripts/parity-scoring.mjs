@@ -72,7 +72,7 @@ const fixtures = [
     ]
   },
   {
-    name: "symbol skills c++, c#, and .net match literally",
+    name: "symbol skills c++, c#, and .net match literally; backend implied",
     track: "software",
     skills: ["c++", "c#", ".net"],
     jobs: [
@@ -83,14 +83,14 @@ const fixtures = [
     ],
     expected: [
       {
-        matchScore: 7.5,
-        matchedSkills: ["c#", ".net", "c++"],
-        missingSkills: ["backend"]
+        matchScore: 10,
+        matchedSkills: ["c#", ".net", "backend", "c++"],
+        missingSkills: []
       }
     ]
   },
   {
-    name: "audio aliases collapse to one group per skill",
+    name: "audio aliases collapse to one group per skill; engineer role implied",
     track: "audio",
     skills: ["pro tools", "autotune", "ableton"],
     jobs: [
@@ -101,9 +101,9 @@ const fixtures = [
     ],
     expected: [
       {
-        matchScore: 7.5,
-        matchedSkills: ["pro tools", "ableton live", "vocal tuning"],
-        missingSkills: ["audio engineering"]
+        matchScore: 10,
+        matchedSkills: ["pro tools", "ableton live", "audio engineering", "vocal tuning"],
+        missingSkills: []
       }
     ]
   },
