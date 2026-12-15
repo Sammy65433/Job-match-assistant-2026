@@ -2,6 +2,7 @@ import { PenLine } from "lucide-react";
 
 import FitExplainer from "./FitExplainer.jsx";
 import InterviewRounds from "./InterviewRounds.jsx";
+import JobInsights from "./JobInsights.jsx";
 import ResumeJobCheck from "../ResumeJobCheck.jsx";
 import { descriptionText } from "../descriptionText.js";
 import { roundsForJob } from "../interviews.js";
@@ -174,6 +175,13 @@ export default function SavedJobCard({
         matchScore={null}
         matchedSkills={[]}
         missingSkills={job.requiredSkills || []}
+        request={request}
+      />
+
+      <JobInsights
+        job={job}
+        track={track}
+        resumeText={resumeText}
         request={request}
       />
 

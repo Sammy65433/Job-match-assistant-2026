@@ -13,6 +13,7 @@ import SkipJobControls from "./SkipJobControls.jsx";
 import JobLoading from "./components/JobLoading.jsx";
 import FitExplainer from "./components/FitExplainer.jsx";
 import PasteScoreBox from "./components/PasteScoreBox.jsx";
+import JobInsights from "./components/JobInsights.jsx";
 import CompanyJobs from "./components/CompanyJobs.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
@@ -439,6 +440,13 @@ function JobCard({
         industries={job.industries || []}
         level={job.level || ""}
         workMode={job.workMode || ""}
+        request={request}
+      />
+
+      <JobInsights
+        job={job}
+        track={track}
+        resumeText={resumeText}
         request={request}
       />
 

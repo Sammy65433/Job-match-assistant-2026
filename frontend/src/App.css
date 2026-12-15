@@ -1579,3 +1579,136 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ---------- Job insights (Role DNA / salary / skills / Q&A) ---------- */
+
+.page .job-insights {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fbfaff;
+}
+
+.page .insights-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: #2d1f45;
+  font-weight: 800;
+}
+
+.page .insights-head .insights-refresh {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
+.page .insights-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.page .insights-block h4 {
+  margin: 0 0 8px;
+  color: #2d1f45;
+  font-size: 0.95rem;
+}
+
+.page .dna-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.page .dna-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.85rem;
+  color: #333;
+}
+
+.page .dna-labels strong {
+  color: var(--brand);
+}
+
+.page .dna-bar {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 2px;
+}
+
+.page .dna-seg {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #ece7f4;
+}
+
+.page .dna-seg.on {
+  background: var(--brand);
+}
+
+.page .dna-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.page .insights-note {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  color: #444;
+  line-height: 1.5;
+}
+
+.page .salary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.page .salary-grid > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.page .salary-cap {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.page .salary-grid strong {
+  color: #2d1f45;
+  font-size: 0.95rem;
+}
+
+.page .insights-qa {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.page .insights-qa li strong {
+  color: #2d1f45;
+  font-size: 0.9rem;
+}
+
+.page .insights-qa li p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: #444;
+  line-height: 1.55;
+  white-space: pre-line;
+}
