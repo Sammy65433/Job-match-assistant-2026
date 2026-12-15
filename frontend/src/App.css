@@ -1408,3 +1408,95 @@
 .page .applications-table .app-detail-row .job {
   margin: 12px;
 }
+
+/* ---------- Shared table bits (jobs / cover / companies) ---------- */
+
+.page .app-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.page .app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.page .app-actions .secondary {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.page .applications-table .app-section-row td {
+  background: #f3eefb;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+}
+
+.page .applications-table .app-section-row strong {
+  color: #2d1f45;
+}
+
+.page .applications-table .app-section-row .app-sub {
+  display: inline;
+  margin-left: 6px;
+}
+
+.page .applications-table .app-row-open > td {
+  background: #faf8fd;
+}
+
+.page .app-answer-cell {
+  max-width: 340px;
+}
+
+.page .app-answer-cell p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #444;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: display: -webkit-box;
+  overflow: hidden;
+}
+
+.page .company-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page .match-pill,
+.page .status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.page .match-pill.match-perfect { background: #e7f6ec; color: #1c7a3d; }
+.page .match-pill.match-great { background: #e3f2e8; color: #2c8a4b; }
+.page .match-pill.match-good { background: #fdf3d7; color: #9a6b12; }
+.page .match-pill.match-possible { background: #fdeee0; color: #b3541e; }
+.page .match-pill.match-stretch { background: #fbe4e4; color: #b33535; }
+.page .match-pill.match-neutral { background: #eef0f4; color: #5b6472; }
+
+.page .status-pill.status-new { background: #eef2ff; color: #4338ca; }
+.page .status-pill.status-done { background: #e7f6ec; color: #1c7a3d; }
+.page .status-pill.status-looked { background: #eef2ff; color: #4338ca; }
+.page .status-pill.status-offline { background: #f1f0f4; color: #6b6478; }
+.page .status-pill.status-skip { background: #fdeee0; color: #b3541e; }
+
+.page .jobs-table .app-detail-row > td {
+  background: #fff;
+  padding: 14px;
+}
+
+.page .jobs-table .app-detail-row .job {
+  margin: 0;
+}

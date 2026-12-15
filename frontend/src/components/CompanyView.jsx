@@ -325,6 +325,26 @@ export default function CompanyView({
     } // end try/catch
   } // end deleteCompany
 
+  async function deleteProfile(item) {
+    if (!item?._id) return;
+    if (!window.confirm(`Delete the saved info for ${item.company}?`)) return;
+
+    clearMessages();
+
+    try {
+      await requestRef.current(`/api/companies/${encodeURIComponent(item._id)}`, {
+        method: "DELETE"
+      });
+      setProfiles((current) => current.filter((entry) => entry._id !== item._id));
+
+      if (selectedId === item._id) newCompany();
+
+      setNotice("Company info deleted.");
+    } catch (err) {
+      setError(err.message);
+    } // end try/catch
+  } // end deleteProfile
+
   async function generateAnswer(event) {
     event.preventDefault();
     clearMessages();
@@ -644,32 +664,66 @@ export default function CompanyView({
         </div>
 
         {profiles.length > 0 && (
-          <ul className="company-list">
-            {profiles.map((item) => (
-              <li key={item._id}>
-                <button
-                  type="button"
-                  className="cover-draft-open"
-                  aria-current={item._id === selectedId ? "true" : undefined}
-                  onClick={() => openProfile(item)}
+          <table className="applications-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Answers</th>
+                <th>Interview Qs</th>
+                <th>Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {profiles.map((item) => (
+                <tr
+                  key={item._id}
+                  className={item._id === selectedId ? "app-row-open" : ""}
                 >
-                  {faviconUrl(item.website) && (
-                    <img
-                      src={faviconUrl(item.website)}
-                      alt=""
-                      className="company-logo"
-                      loading="lazy"
-                    />
-                  )}
-                  <strong>{item.company}</strong>
-                  <span>
-                    {item.jobTitle || "No role saved"} · Updated{" "}
-                    {formatDate(item.updatedAt)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+                  <td>
+                    <span className="company-cell">
+                      {faviconUrl(item.website) && (
+                        <img
+                          src={faviconUrl(item.website)}
+                          alt=""
+                          className="company-logo"
+                          loading="lazy"
+                        />
+                      )}
+                      <strong>{item.company}</strong>
+                    </span>
+                  </td>
+                  <td>{item.jobTitle || "—"}</td>
+                  <td>{Array.isArray(item.answers) ? item.answers.length : 0}</td>
+                  <td>
+                    {Array.isArray(item.interview?.questions)
+                      ? item.interview.questions.length
+                      : 0}
+                  </td>
+                  <td>{formatDate(item.updatedAt)}</td>
+                  <td className="app-actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-current={item._id === selectedId ? "true" : undefined}
+                      onClick={() => openProfile(item)}
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => deleteProfile(item)}
+                      aria-label={`Delete saved info for ${item.company}`}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
 
         <div className="cover-grid">
@@ -859,30 +913,43 @@ export default function CompanyView({
         {answers.length > 0 && (
           <>
             <h4>Saved answers</h4>
-            <ul className="qa-list">
-              {answers.map((item) => (
-                <li key={item._id} className="qa-item">
-                  <strong>{item.question}</strong>
-                  <p>{item.answer}</p>
-                  <div className="cover-actions">
-                    <button
-                      type="button"
-                      className="secondary"
-                      onClick={() => copyText(item.answer, "Answer copied to the clipboard.")}
-                    >
-                      <Copy size={15} aria-hidden="true" /> Copy
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary"
-                      onClick={() => deleteAnswer(item._id)}
-                    >
-                      <Trash2 size={15} aria-hidden="true" /> Delete
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <table className="applications-table">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Answer</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {answers.map((item) => (
+                  <tr key={item._id}>
+                    <td>
+                      <strong>{item.question}</strong>
+                    </td>
+                    <td className="app-answer-cell">
+                      <p>{item.answer}</p>
+                    </td>
+                    <td className="app-actions">
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => copyText(item.answer, "Answer copied to the clipboard.")}
+                      >
+                        <Copy size={15} aria-hidden="true" /> Copy
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => deleteAnswer(item._id)}
+                      >
+                        <Trash2 size={15} aria-hidden="true" /> Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </>
         )}
       </form>

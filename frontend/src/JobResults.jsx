@@ -241,7 +241,8 @@ function JobCard({
   onJobScored,
   resumeText,
   skillText,
-  request
+  request,
+  forceExpanded = false
 }) {
   const key = listingDoneKey(job);
   const postInfo = postedDateInfo(job);
@@ -256,7 +257,7 @@ function JobCard({
   const lookedAt = isOffline || Boolean(skipReason);
   const marked = isDone || lookedAt;
 
-  if (marked && !expanded) {
+  if (marked && !expanded && !forceExpanded) {
     return (
       <article
         className={`job job-compact${isOffline ? " job-offline" : ""}`}
@@ -500,6 +501,108 @@ function JobCard({
   );
 } // end JobCard
 
+function jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords) {
+  const key = listingDoneKey(job);
+  const doneReasons = doneReasonsByListing?.get(key) || [];
+  const isDone = doneReasons.length > 0;
+  const isOffline = offlineIds?.has(key) ?? false;
+  const skipReason = skipRecords?.[key] || "";
+  const lookedAt = isOffline || Boolean(skipReason);
+  const marked = isDone || lookedAt;
+
+  let status = "new";
+  let statusLabel = "New";
+
+  if (isDone) {
+    status = "done";
+    statusLabel = "Done";
+  } else if (isOffline) {
+    status = "offline";
+    statusLabel = "Offline";
+  } else if (skipReason) {
+    status = "skip";
+    statusLabel = "Not applying";
+  } else if (lookedAt) {
+    status = "looked";
+    statusLabel = "Looked at";
+  } // end status chain
+
+  return { key, doneReasons, isDone, isOffline, skipReason, lookedAt, marked, manuallyDone: manualDoneIds?.has(key) ?? false, status, statusLabel };
+} // end jobStatus
+
+function JobRow(props) {
+  const { job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords } = props;
+  const info = jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords);
+  const postInfo = postedDateInfo(job);
+  const age = ageLabel(job);
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <>
+      <tr className={expanded ? "app-row-open" : ""}>
+        <td>
+          <button
+            type="button"
+            className="secondary app-expand"
+            onClick={() => setExpanded((current) => !current)}
+            aria-expanded={expanded}
+            aria-label={expanded ? `Hide details for ${job.title}` : `Show details for ${job.title}`}
+          >
+            {expanded ? "Hide" : "Details"}
+          </button>
+        </td>
+        <td>
+          <strong>{job.title}</strong>
+          <span className="app-sub">
+            {job.company || "Company not listed"}
+            {job.location ? ` · ${job.location}` : ""}
+          </span>
+        </td>
+        <td>{job.source || "—"}</td>
+        <td>{age || postInfo.label || "—"}</td>
+        <td>
+          {hasScore(job) ? (
+            <span className={`match-pill match-${fitForScore(job.matchScore)?.tone || "neutral"}`}>
+              {formatScore(job.matchScore)}/10
+            </span>
+          ) : (
+            <span className="match-pill match-neutral">NR</span>
+          )}
+        </td>
+        <td>
+          <span className={`status-pill status-${info.status}`}>{info.statusLabel}</span>
+          {info.isDone && info.doneReasons.length > 0 && (
+            <span className="app-sub">{info.doneReasons.join(" · ")}</span>
+          )}
+          {info.skipReason && <span className="app-sub">{info.skipReason}</span>}
+        </td>
+        <td>
+          {job.url ? (
+            <a
+              className="apply-link"
+              href={job.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Apply for ${job.title}`}
+            >
+              Apply <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          ) : (
+            "—"
+          )}
+        </td>
+      </tr>
+      {expanded && (
+        <tr className="app-detail-row">
+          <td colSpan={7}>
+            <JobCard {...props} forceExpanded />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+} // end JobRow
+
 export default function JobResults({
   track,
   mode,
@@ -665,38 +768,59 @@ export default function JobResults({
         </p>
       )}
 
-      {sections.map(
-        (section) =>
-          section.jobs.length > 0 && (
-            <Fragment key={section.id}>
-              <h3 className="group-title">{section.title}</h3>
-              {section.note && <p className="group-note">{section.note}</p>}
-              <div className="job-list">
-                {byScore(section.jobs).map((job) => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                    track={track}
-                    doneReasonsByListing={doneReasonsByListing}
-                    manualDoneIds={manualDoneIds}
-                    offlineIds={offlineIds}
-                    skipRecords={skipRecords}
-                    canMarkDone={canMarkDone}
-                    onToggleDone={onToggleDone}
-                    onToggleOffline={onToggleOffline}
-                    onSkipJob={onSkipJob}
-                    onShowSimilar={onShowSimilar}
-                    onJobScored={onJobScored}
-                    onSave={onSave}
-                    onApply={onApply}
-                    resumeText={resumeText}
-                    skillText={skillText}
-                    request={request}
-                  />
-                ))}
-              </div>
-            </Fragment>
-          )
+      {sections.some((section) => section.jobs.length > 0) && (
+        <table className="applications-table jobs-table">
+          <thead>
+            <tr>
+              <th aria-label="Details" />
+              <th>Job</th>
+              <th>Source</th>
+              <th>Posted</th>
+              <th>Match</th>
+              <th>Status</th>
+              <th>Apply</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sections.map(
+              (section) =>
+                section.jobs.length > 0 && (
+                  <Fragment key={section.id}>
+                    <tr className="app-section-row">
+                      <td colSpan={7}>
+                        <strong>{section.title}</strong>
+                        {section.note && (
+                          <span className="app-sub"> — {section.note}</span>
+                        )}
+                      </td>
+                    </tr>
+                    {byScore(section.jobs).map((job) => (
+                      <JobRow
+                        key={job.id}
+                        job={job}
+                        track={track}
+                        doneReasonsByListing={doneReasonsByListing}
+                        manualDoneIds={manualDoneIds}
+                        offlineIds={offlineIds}
+                        skipRecords={skipRecords}
+                        canMarkDone={canMarkDone}
+                        onToggleDone={onToggleDone}
+                        onToggleOffline={onToggleOffline}
+                        onSkipJob={onSkipJob}
+                        onShowSimilar={onShowSimilar}
+                        onJobScored={onJobScored}
+                        onSave={onSave}
+                        onApply={onApply}
+                        resumeText={resumeText}
+                        skillText={skillText}
+                        request={request}
+                      />
+                    ))}
+                  </Fragment>
+                )
+            )}
+          </tbody>
+        </table>
       )}
 
       {jobs.length > 0 && (

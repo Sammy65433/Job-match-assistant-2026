@@ -615,35 +615,51 @@ export default function CoverLetterView({
         )}
 
         {drafts.length > 0 && (
-          <ul className="cover-drafts">
-            {drafts.map((draft) => (
-              <li key={draft._id}>
-                <button
-                  type="button"
-                  className="cover-draft-open"
-                  onClick={() => openDraft(draft)}
-                  aria-current={draftId === draft._id ? "true" : undefined}
+          <table className="applications-table">
+            <thead>
+              <tr>
+                <th>Role</th>
+                <th>Company</th>
+                <th>Tone</th>
+                <th>Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {drafts.map((draft) => (
+                <tr
+                  key={draft._id}
+                  className={draftId === draft._id ? "app-row-open" : ""}
                 >
-                  <strong>
-                    {draft.role} · {draft.company}
-                  </strong>
-                  <span>
-                    {formatDate(draft.updatedAt || draft.createdAt)} ·{" "}
-                    {draft.tone}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="secondary cover-draft-delete"
-                  onClick={() => deleteDraft(draft._id)}
-                  disabled={deletingId === draft._id}
-                  aria-label={`Delete cover letter for ${draft.role} at ${draft.company}`}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
+                  <td>
+                    <strong>{draft.role}</strong>
+                  </td>
+                  <td>{draft.company}</td>
+                  <td>{draft.tone}</td>
+                  <td>{formatDate(draft.updatedAt || draft.createdAt)}</td>
+                  <td className="app-actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => openDraft(draft)}
+                      aria-current={draftId === draft._id ? "true" : undefined}
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => deleteDraft(draft._id)}
+                      disabled={deletingId === draft._id}
+                      aria-label={`Delete cover letter for ${draft.role} at ${draft.company}`}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </section>
     </section>
