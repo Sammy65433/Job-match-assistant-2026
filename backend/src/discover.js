@@ -22,6 +22,7 @@ import { getFreeHireJobs } from "./freehire.js";
 import { getBeBeeJobs } from "./bebee.js";
 import {
   CACHE_TTL_MS,
+  JSEARCH_ENABLED,
   JOOBLE_CACHE_MS,
   JOOBLE_STALE_MS
 } from "./config.js";
@@ -264,7 +265,10 @@ export async function discoverRemoteJobs(track) {
     }
   ]; // end loaders
 
-  if (process.env.OPENWEBNINJA_API_KEY || process.env.RAPIDAPI_KEY) {
+  if (
+    JSEARCH_ENABLED &&
+    (process.env.OPENWEBNINJA_API_KEY || process.env.RAPIDAPI_KEY)
+  ) {
     loaders.push({
       name: "JSearch",
       run: () =>

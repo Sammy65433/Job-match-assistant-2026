@@ -63,3 +63,18 @@ export const CACHE_TTL_MS = CACHE_TTL_HOURS * HOUR_MS;
  */
 export const JOOBLE_CACHE_MS = 48 * HOUR_MS;
 export const JOOBLE_STALE_MS = 72 * HOUR_MS;
+
+/* JSearch runs on a small monthly request quota (one request per track per
+ * cache window). Keep results cached longer than other sources and keep
+ * serving the last good response if the quota is exhausted. Set
+ * JSEARCH_ENABLED=0 to drop the source entirely.
+ */
+export const JSEARCH_ENABLED = process.env.JSEARCH_ENABLED !== "0";
+
+function configuredJsearchHours(name, fallback) {
+  const hours = Number(process.env[name]);
+  return Number.isFinite(hours) && hours >= 1 && hours <= 720 ? hours : fallback;
+} // end configuredJsearchHours
+
+export const JSEARCH_CACHE_MS = configuredJsearchHours("JSEARCH_CACHE_HOURS", 72) * HOUR_MS;
+export const JSEARCH_STALE_MS = configuredJsearchHours("JSEARCH_STALE_HOURS", 168) * HOUR_MS;

@@ -1,17 +1,17 @@
-import { cached } from "./cache.js";
-import { CACHE_TTL_MS } from "./config.js";
+import { cachedWithFallback } from "./cache.js";
+import { JSEARCH_CACHE_MS, JSEARCH_STALE_MS } from "./config.js";
 import { repairText, stripHtml } from "./text.js";
 
 /* JSearch aggregates Google for Jobs (Indeed, LinkedIn, Glassdoor,
  * ZipRecruiter, etc.). Two ways to call it:
  *   1. Direct OpenWeb Ninja API — OPENWEBNINJA_API_KEY (ak_... key)
  *   2. RapidAPI proxy — RAPIDAPI_KEY (x-rapidapi-key header)
- * Results are cached for 24 hours to stretch the free quota.
+ * Results are cached for 72 hours (JSEARCH_CACHE_HOURS) with a 7-day stale
+ * fallback (JSEARCH_STALE_HOURS) to stretch the monthly quota.
  */
 const DIRECT_URL = "https://api.openwebninja.com/jsearch/search-v2";
 const RAPIDAPI_URL = "https://jsearch.p.rapidapi.com/search-v2";
 const RAPIDAPI_HOST = "jsearch.p.rapidapi.com";
-const JSEARCH_CACHE_MS = 24 * 60 * 60 * 1000;
 
 const TRACK_QUERY = {
   software: "software engineer entry level",
@@ -27,7 +27,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function isRetriable(err) {
   return err.name === "TimeoutError" || err.name === "AbortError" ||
-    /returned (429|5\d\d)/.test(err.message || "");
+    /returned 5\d\d/.test(err.message || "");
 } // end isRetriable
 
 async function fetchJson(url, headers) {
@@ -157,15 +157,20 @@ export async function getJSearchJobs(track) {
     throw new Error("Choose a valid discovery track.");
   } // end if invalid track
 
-  return cached(`jsearch-${track}`, JSEARCH_CACHE_MS, async () => {
-    if (process.env.OPENWEBNINJA_API_KEY) {
-      return fetchDirect(query, process.env.OPENWEBNINJA_API_KEY);
-    } // end if direct key
+  return cachedWithFallback(
+    `jsearch-${track}`,
+    JSEARCH_CACHE_MS,
+    JSEARCH_STALE_MS,
+    async () => {
+      if (process.env.OPENWEBNINJA_API_KEY) {
+        return fetchDirect(query, process.env.OPENWEBNINJA_API_KEY);
+      } // end if direct key
 
-    if (process.env.RAPIDAPI_KEY) {
-      return fetchRapidApi(query, process.env.RAPIDAPI_KEY);
-    } // end if rapidapi key
+      if (process.env.RAPIDAPI_KEY) {
+        return fetchRapidApi(query, process.env.RAPIDAPI_KEY);
+      } // end if rapidapi key
 
-    throw new Error("No JSearch API key configured.");
-  });
+      throw new Error("No JSearch API key configured.");
+    }
+  );
 } // end getJSearchJobs
