@@ -19,7 +19,8 @@ const TRACK_QUERY = {
   ai: "AI engineer entry level",
   "ai-engineer": "machine learning engineer entry level",
   "gen-ai-engineer": "generative ai engineer entry level",
-  operations: "operations analyst entry level"
+  operations: "operations analyst entry level",
+  "ai-audio": "audio machine learning engineer"
 };
 
 const COUNTRY = "us";

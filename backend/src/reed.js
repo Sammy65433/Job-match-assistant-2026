@@ -8,7 +8,8 @@ const KEYWORDS = {
   ai: "artificial intelligence",
   "ai-engineer": "artificial intelligence engineer",
   "gen-ai-engineer": "generative ai engineer",
-  operations: "operations analyst"
+  operations: "operations analyst",
+  "ai-audio": "audio machine learning"
 };
 
 export async function getReedJobs({ track, remote = true }) {

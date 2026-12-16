@@ -1,6 +1,6 @@
-export const TRACKS = ["software", "data", "audio", "operations", "ai", "ai-engineer", "gen-ai-engineer"];
+export const TRACKS = ["software", "data", "audio", "operations", "ai-audio", "ai", "ai-engineer", "gen-ai-engineer"];
 
-export const DISCOVERY_TRACKS = ["software", "data", "operations", "ai", "ai-engineer", "gen-ai-engineer"];
+export const DISCOVERY_TRACKS = ["software", "data", "operations", "ai-audio", "ai", "ai-engineer", "gen-ai-engineer"];
 
 export const AREAS = ["los_angeles", "newark"];
 

@@ -78,3 +78,22 @@ export function isGenAiEngineerTitle(title) {
 
   return GEN_AI_TOPIC.test(text) && AI_ENGINEER_ROLE.test(text);
 } // end isGenAiEngineerTitle
+
+/* AI audio sits between the audio and AI tracks: the title has to touch
+ * both domains (e.g. "Audio ML Engineer", "Generative Music AI",
+ * "Speech AI Developer"). No role-word requirement — these titles are
+ * too varied to filter on "engineer" alone.
+ */
+const AUDIO_TOPIC =
+  /\b(audio|sound|music|speech|voice|voices|podcast|acoustic|sonic|dsp|foley|media|audiovisual|audio-?visual|audio post)\b/i;
+
+const AI_AUDIO_TOPIC =
+  /\b(ai|artificial intelligence|machine learning|ml|deep learning|neural networks?|generative|gen ?ai|genai|llms?|large language models?|model training|model inference|mlops|speech recognition|text-to-speech|tts|voice synthesis)\b/i;
+
+export function isAiAudioTitle(title) {
+  const text = typeof title === "string" ? title : "";
+
+  if (!text || AI_EXCLUDE.test(text)) return false;
+
+  return AUDIO_TOPIC.test(text) && AI_AUDIO_TOPIC.test(text);
+} // end isAiAudioTitle

@@ -8,7 +8,8 @@ const KEYWORDS = {
   ai: "artificial intelligence",
   "ai-engineer": "artificial intelligence engineer",
   "gen-ai-engineer": "generative artificial intelligence engineer",
-  operations: "operations analyst"
+  operations: "operations analyst",
+  "ai-audio": "audio engineering artificial intelligence"
 };
 
 function locationText(locations) {

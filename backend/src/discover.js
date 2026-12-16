@@ -32,6 +32,7 @@ import {
   SENIOR_TITLE,
   isAiTitle,
   isAiEngineerTitle,
+  isAiAudioTitle,
   isGenAiEngineerTitle,
   jobLevel
 } from "./titles.js";
@@ -46,12 +47,13 @@ const DATA_TITLE =
   /\b(data (engineer|engineering|scientist|analyst)|machine learning (engineer|scientist)|data scientist|data analyst|business intelligence|bi analyst|etl|analytics|insights|reporting)\b/i;
 
 const OPS_TITLE =
-  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements? (analyst|specialist|clerk)|reconciliation)\b/i;
+  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|production coordinator|post-?production|studio (manager|coordinator|operations?|assistant)|music (supervisor|coordinator)|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements? (analyst|specialist|clerk)|reconciliation)\b/i;
 
 export function titleMatchesTrack(title, track) {
   if (track === "software") return SOFTWARE_TITLE.test(title);
   if (track === "data") return DATA_TITLE.test(title);
   if (track === "operations") return OPS_TITLE.test(title);
+  if (track === "ai-audio") return isAiAudioTitle(title);
   if (track === "ai") return isAiTitle(title);
   if (track === "ai-engineer") return isAiEngineerTitle(title);
   if (track === "gen-ai-engineer") return isGenAiEngineerTitle(title);
@@ -169,6 +171,7 @@ export async function discoverRemoteJobs(track) {
     track !== "software" &&
     track !== "data" &&
     track !== "operations" &&
+    track !== "ai-audio" &&
     track !== "ai" &&
     track !== "ai-engineer" &&
     track !== "gen-ai-engineer"

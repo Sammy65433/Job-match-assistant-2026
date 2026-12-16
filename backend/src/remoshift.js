@@ -8,7 +8,8 @@ const QUERIES = {
   ai: "machine learning engineer",
   "ai-engineer": "ai engineer",
   "gen-ai-engineer": "generative ai engineer",
-  operations: "operations analyst"
+  operations: "operations analyst",
+  "ai-audio": "audio machine learning"
 };
 
 export async function getRemoShiftJobs(track) {

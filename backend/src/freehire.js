@@ -9,7 +9,8 @@ const TRACK_QUERY = {
   ai: "AI engineer entry level",
   "ai-engineer": "machine learning engineer entry level",
   "gen-ai-engineer": "generative ai engineer entry level",
-  operations: "operations analyst"
+  operations: "operations analyst",
+  "ai-audio": "audio machine learning"
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

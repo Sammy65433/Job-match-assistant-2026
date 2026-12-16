@@ -40,6 +40,7 @@ const ADZUNA_QUERY = {
   software: "software developer",
   data: "data analyst entry level",
   operations: "operations analyst",
+  "ai-audio": "audio machine learning",
   ai: "machine learning engineer",
   "ai-engineer": "ai engineer",
   "gen-ai-engineer": "generative ai engineer entry level"
@@ -81,6 +82,7 @@ export async function discoverHybridJobs(track, area) {
     (track !== "software" &&
       track !== "data" &&
       track !== "operations" &&
+      track !== "ai-audio" &&
       track !== "ai" &&
       track !== "ai-engineer") ||
     !AREAS[area]

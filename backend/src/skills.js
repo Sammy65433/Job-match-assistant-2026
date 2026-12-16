@@ -344,6 +344,15 @@ const SKILL_GROUPS = {
   ]
 }; // end SKILL_GROUPS
 
+/* AI audio blends the audio-engineering and AI vocabularies so a listing
+ * asking for "pro tools + python" or "TTS + machine learning" scores
+ * against both halves of the profile.
+ */
+SKILL_GROUPS["ai-audio"] = [
+  ...SKILL_GROUPS.audio,
+  ...SKILL_GROUPS.ai
+];
+
 export function cleanSkill(value) {
   return typeof value === "string"
     ? value.trim().toLowerCase().replace(/\s+/g, " ")

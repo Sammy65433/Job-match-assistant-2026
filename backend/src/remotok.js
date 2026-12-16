@@ -1,6 +1,6 @@
 import { CACHE_TTL_MS } from "./config.js";
 import { asHttpsUrl, repairText, stripHtml } from "./text.js";
-import { isAiTitle, isAiEngineerTitle, isGenAiEngineerTitle } from "./titles.js";
+import { isAiTitle, isAiEngineerTitle, isAiAudioTitle, isGenAiEngineerTitle } from "./titles.js";
 
 const REMOTEOK_URL = "https://remoteok.com/api";
 const CACHE_MS = CACHE_TTL_MS;
@@ -80,7 +80,7 @@ const DATA_TITLE =
   /\b(data|analyst|analytics|etl|scientist|machine learning|insights|reporting)\b/i;
 
 const OPS_TITLE =
-  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements?|reconciliation)\b/i;
+  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|production coordinator|post-?production|studio (manager|coordinator|operations?|assistant)|music (supervisor|coordinator)|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements?|reconciliation)\b/i;
 
 export function selectRemoteOkJobs(jobs, track, limit = 100) {
   const isAi = track === "ai" || track === "ai-engineer" || track === "gen-ai-engineer";
@@ -90,6 +90,7 @@ export function selectRemoteOkJobs(jobs, track, limit = 100) {
   return jobs
     .filter((job) => !SENIOR_TITLE.test(job.title))
     .filter((job) => {
+      if (track === "ai-audio") return isAiAudioTitle(job.title);
       if (track === "ai") return isAiTitle(job.title);
       if (track === "ai-engineer") return isAiEngineerTitle(job.title);
       if (track === "gen-ai-engineer") return isGenAiEngineerTitle(job.title);

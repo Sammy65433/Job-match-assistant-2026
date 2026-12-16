@@ -95,6 +95,11 @@ operations: {
   modes: ["remote", "hybrid", "in-person"],
   defaultSkills: "Client services, client servicing, account management, account onboarding, customer service, customer success, operations, business operations, process documentation, standard operating procedures, quality assurance, quality control, data quality, issue escalation, stakeholder management, project coordination, implementation specialist, Excel, SQL, Python, CRM, Salesforce, reporting, dashboards, Jira, attention to detail, problem solving, communication, time management",
 },
+"ai-audio": {
+  label: "AI audio engineer",
+  modes: ["remote", "hybrid"],
+  defaultSkills: "Python, JavaScript, machine learning, deep learning, generative AI, audio engineering, audio recording, mixing, mastering, sound design, Pro Tools, Logic Pro, Ableton Live, signal flow, microphone placement, EQ, compression, speech recognition, text-to-speech, voice synthesis, audio annotation, data annotation, audio quality assurance, REST APIs, JSON, pandas, NumPy, Git, GitHub, pytest, debugging",
+},
 ai: {
   label: "AI solutions developer",
   modes: ["remote", "hybrid"],

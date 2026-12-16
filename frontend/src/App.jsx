@@ -27,6 +27,7 @@ function defaultSkillsByTrack() {
     data: TRACKS.data.defaultSkills,
     audio: TRACKS.audio.defaultSkills,
     operations: TRACKS.operations.defaultSkills,
+    "ai-audio": TRACKS["ai-audio"].defaultSkills,
     ai: TRACKS.ai.defaultSkills,
     "ai-engineer": TRACKS["ai-engineer"].defaultSkills,
     "gen-ai-engineer": TRACKS["gen-ai-engineer"].defaultSkills
@@ -39,6 +40,7 @@ function emptyResumeTextByTrack() {
     data: "",
     audio: "",
     operations: "",
+    "ai-audio": "",
     ai: "",
     "ai-engineer": "",
     "gen-ai-engineer": ""

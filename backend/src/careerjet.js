@@ -13,7 +13,8 @@ const TRACK_KEYWORDS = {
   ai: "artificial intelligence engineer",
   "ai-engineer": "machine learning engineer",
   "gen-ai-engineer": "generative ai engineer",
-  operations: "operations analyst"
+  operations: "operations analyst",
+  "ai-audio": "audio machine learning"
 };
 
 const AREA_LOCATION = {

@@ -1,6 +1,6 @@
 import { CACHE_TTL_MS } from "./config.js";
 import { asHttpsUrl, repairText, stripHtml } from "./text.js";
-import { isAiTitle, isAiEngineerTitle, isGenAiEngineerTitle } from "./titles.js";
+import { isAiTitle, isAiEngineerTitle, isAiAudioTitle, isGenAiEngineerTitle } from "./titles.js";
 
 const REMOTIVE_URL = "https://remotive.com/api/remote-jobs";
 const CACHE_MS = CACHE_TTL_MS;
@@ -98,7 +98,7 @@ const AUDIO_TITLE =
   /\b(audio|sound|music|produc(?:er|tion)|mix(?:ing)?|record(?:ing)?|composer|dsp|voic(?:e|es)?|sound design)\b/i;
 
 const OPS_TITLE =
-  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements?|reconciliation)\b/i;
+  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|production coordinator|post-?production|studio (manager|coordinator|operations?|assistant)|music (supervisor|coordinator)|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements?|reconciliation)\b/i;
 
 export function selectRemotiveJobs(jobs, track, limit = 100) {
   if (
@@ -106,6 +106,7 @@ export function selectRemotiveJobs(jobs, track, limit = 100) {
     track !== "data" &&
     track !== "audio" &&
     track !== "operations" &&
+    track !== "ai-audio" &&
     track !== "ai" &&
     track !== "ai-engineer" &&
     track !== "gen-ai-engineer"
@@ -127,6 +128,10 @@ export function selectRemotiveJobs(jobs, track, limit = 100) {
       if (track === "operations") {
         return OPS_TITLE.test(job.title);
       } // end if operations
+
+      if (track === "ai-audio") {
+        return isAiAudioTitle(job.title);
+      } // end if ai-audio
 
       if (track === "ai") {
         return isAiTitle(job.title);
