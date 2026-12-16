@@ -102,6 +102,7 @@ router.get("/remote", async (req, res) => {
 
 router.get("/hybrid", async (req, res) => {
   const { track, area } = req.query;
+  const mode = typeof req.query.mode === "string" ? req.query.mode : "hybrid";
 
   if (!DISCOVERY_TRACKS.includes(track)) {
     return res
@@ -113,6 +114,10 @@ router.get("/hybrid", async (req, res) => {
     return res.status(400).json({ error: "Choose los_angeles or newark." });
   }
 
+  if (mode !== "hybrid" && mode !== "in-person") {
+    return res.status(400).json({ error: "Choose hybrid or in-person." });
+  }
+
   const filters = filterParams(req.query);
 
   if (!filtersValid(filters)) {
@@ -120,12 +125,17 @@ router.get("/hybrid", async (req, res) => {
   }
 
   try {
-    const { jobs: found, errors, stats } = await discoverHybridJobs(track, area);
+    const { jobs: found, errors, stats } = await discoverHybridJobs(
+      track,
+      area,
+      mode
+    );
     const jobs = applyJobFilters(found, filters);
 
     return res.json({
       track,
       area,
+      mode,
       jobs: withScores(jobs, track, parseSkillsQuery(req.query.skills)),
       errors,
       stats,

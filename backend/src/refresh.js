@@ -27,10 +27,12 @@ function refreshTargets() {
     });
 
     for (const area of AREAS) {
-      targets.push({
-        name: `hybrid:${track}:${area}`,
-        run: () => discoverHybridJobs(track, area)
-      });
+      for (const mode of ["hybrid", "in-person"]) {
+        targets.push({
+          name: `${mode}:${track}:${area}`,
+          run: () => discoverHybridJobs(track, area, mode)
+        });
+      } // end for modes
     } // end for areas
   } // end for tracks
 

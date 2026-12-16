@@ -77,7 +77,7 @@ function classifyJob(job, track) {
   };
 } // end classifyJob
 
-export async function discoverHybridJobs(track, area) {
+export async function discoverHybridJobs(track, area, mode = "hybrid") {
   if (
     (track !== "software" &&
       track !== "data" &&
@@ -85,15 +85,20 @@ export async function discoverHybridJobs(track, area) {
       track !== "ai-audio" &&
       track !== "ai" &&
       track !== "ai-engineer") ||
-    !AREAS[area]
+    !AREAS[area] ||
+    (mode !== "hybrid" && mode !== "in-person")
   ) {
-    throw new Error("Choose a valid track and area.");
+    throw new Error("Choose a valid track, area, and mode.");
   } // end if invalid
 
   const loaders = [
     {
       name: "Adzuna",
-      run: () => searchAdzunaJobs(`${ADZUNA_QUERY[track]} hybrid`, area)
+      run: () =>
+        searchAdzunaJobs(
+          `${ADZUNA_QUERY[track]}${mode === "hybrid" ? " hybrid" : ""}`,
+          area
+        )
     },
     {
       name: "The Muse",
@@ -106,14 +111,14 @@ export async function discoverHybridJobs(track, area) {
       name: "Jooble",
       run: () =>
         cachedWithFallback(
-          `jooble-${track}-${area}-hybrid`,
+          `jooble-${track}-${area}-${mode}`,
           JOOBLE_CACHE_MS,
           JOOBLE_STALE_MS,
           () =>
             getJoobleJobs({
               track,
               location: AREAS[area].joobleLocation,
-              hybrid: true
+              hybrid: mode === "hybrid"
             })
         )
     },
@@ -149,7 +154,7 @@ export async function discoverHybridJobs(track, area) {
     ) // end filter url
     .map((job) => classifyJob(job, track))
     .filter(Boolean)
-    .filter((job) => job.workMode === "hybrid")
+    .filter((job) => job.workMode === mode)
     .filter((job) => {
       const key = `${job.title}|${job.company || ""}`.trim().toLowerCase();
 

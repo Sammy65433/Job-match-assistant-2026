@@ -681,9 +681,9 @@ export default function App() {
       return `/api/discover/audio?${where}&mode=${encodeURIComponent(mode)}&skills=${skills}&${filters}`;
     } // end if audio
 
-    if (mode === "hybrid") {
-      return `/api/discover/hybrid?${which}&${where}&skills=${skills}&${filters}`;
-    } // end if hybrid
+    if (mode === "hybrid" || mode === "in-person") {
+      return `/api/discover/hybrid?${which}&${where}&mode=${encodeURIComponent(mode)}&skills=${skills}&${filters}`;
+    } // end if local
 
     return `/api/discover/remote?${which}&skills=${skills}&${filters}`;
   } // end jobsUrl
