@@ -120,9 +120,22 @@ ai: {
 };
 
 export function parseSkills(text) {
-  return text
-    .split(",")
-    .map((skill) => skill.trim())
-    .filter(Boolean);
+  const seen = new Set();
+
+  return String(text || "")
+    .split(/[,;\n]+/)
+    .map((skill) =>
+      skill
+        .replace(/^[\s•·\-*]+/, "")
+        .replace(/[\s•·\-*]+$/, "")
+        .trim()
+        .slice(0, 100)
+    )
+    .filter((skill) => {
+      if (!skill || seen.has(skill.toLowerCase())) return false;
+      seen.add(skill.toLowerCase());
+      return true;
+    })
+    .slice(0, 100);
 }
 
