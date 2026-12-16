@@ -1273,6 +1273,11 @@
 .page .cover-contact[open] { display: grid; gap: 12px; }
 .page .cover-notice { display: block; padding: 12px 14px; border: 1px solid #cde3d5; border-left: 4px solid #4f9a6b; border-radius: 8px; background: #f5fbf7; color: #2f6a48; }
 .page .cover-letter-text { min-height: 380px; font-family: Georgia, "Times New Roman", serif; font-size: 1rem; line-height: 1.65; }
+.page .cover-emphasis { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: #faf8fd; }
+.page .cover-emphasis legend { padding: 0 6px; font-weight: 700; color: #2d1f45; }
+.page .cover-emphasis p { margin: 0 0 10px; color: var(--muted); font-size: 0.88rem; }
+.page .cover-emphasis-options { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.page .cover-emphasis-option { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; }
 .page .cover-drafts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .page .cover-drafts li { display: flex; align-items: stretch; gap: 8px; }
 .page button.cover-draft-open { flex: 1 1 auto; display: grid; justify-items: start; gap: 3px; width: auto; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: #333; text-align: left; box-shadow: none; }

@@ -2,7 +2,10 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import rateLimit from "express-rate-limit";
 
-import { generateTailoredResume } from "../resumeBuilder.js";
+import {
+  generateTailoredResume,
+  RESUME_EMPHASIS_AREAS
+} from "../resumeBuilder.js";
 import { requireJobUser } from "../middleware/requireJobUser.js";
 import ResumeDraft from "../models/ResumeDraft.js";
 import { validTrack } from "../validation.js";
@@ -50,6 +53,7 @@ function publicDraft(draft) {
     role: draft.role,
     jobDescription: draft.jobDescription,
     resume: draft.resume,
+    emphasis: Array.isArray(draft.emphasis) ? draft.emphasis : [],
     createdAt: draft.createdAt,
     updatedAt: draft.updatedAt
   };
@@ -87,13 +91,17 @@ router.post("/", generateLimiter, async (req, res) => {
     role,
     jobDescription,
     resumeText,
-    profile
+    profile,
+    emphasis
   } = req.body ?? {};
 
   const cleanedCompany = clean(company, MAX_COMPANY_LENGTH);
   const cleanedRole = clean(role, MAX_ROLE_LENGTH);
   const cleanedJob = clean(jobDescription, MAX_JOB_LENGTH);
   const cleanedResume = clean(resumeText, MAX_RESUME_LENGTH);
+  const cleanedEmphasis = Array.isArray(emphasis)
+    ? emphasis.filter((area) => RESUME_EMPHASIS_AREAS.includes(area))
+    : [];
 
   if (
     !validTrack(track) ||
@@ -114,7 +122,8 @@ router.post("/", generateLimiter, async (req, res) => {
       role: cleanedRole,
       jobDescription: cleanedJob,
       resumeText: cleanedResume,
-      profile: sanitizeProfile(profile)
+      profile: sanitizeProfile(profile),
+      emphasis: cleanedEmphasis
     });
 
     const draft = await ResumeDraft.create({
@@ -125,7 +134,8 @@ router.post("/", generateLimiter, async (req, res) => {
       jobDescription: cleanedJob,
       resumeText: cleanedResume,
       resume,
-      model
+      model,
+      emphasis: cleanedEmphasis
     });
 
     return res.status(201).json({ draft: publicDraft(draft) });

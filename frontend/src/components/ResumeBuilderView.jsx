@@ -10,6 +10,14 @@ const MAX_JOB_LENGTH = 15000;
 const MAX_RESUME_LENGTH = 20000;
 const MAX_DRAFT_LENGTH = 12000;
 
+const EMPHASIS_OPTIONS = [
+  ["audio", "Audio engineering"],
+  ["software", "Software engineering"],
+  ["data", "Data & analytics"],
+  ["ai", "AI / machine learning"],
+  ["operations", "Operations"]
+];
+
 function safeName(value) {
   return String(value || "tailored-resume")
     .replace(/[^a-z0-9]+/gi, "-")
@@ -61,6 +69,7 @@ export default function ResumeBuilderView({
   });
   const [draftId, setDraftId] = useState("");
   const [resume, setResume] = useState("");
+  const [emphasis, setEmphasis] = useState([]);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState("");
@@ -118,12 +127,21 @@ export default function ResumeBuilderView({
     setProfile((current) => ({ ...current, [field]: value }));
   } // end updateProfile
 
+  function toggleEmphasis(area) {
+    setEmphasis((current) =>
+      current.includes(area)
+        ? current.filter((item) => item !== area)
+        : [...current, area]
+    );
+  } // end toggleEmphasis
+
   function openDraft(draft) {
     setDraftId(draft._id);
     setCompany(draft.company);
     setRole(draft.role);
     setJobDescription(draft.jobDescription);
     setResume(draft.resume);
+    setEmphasis(Array.isArray(draft.emphasis) ? draft.emphasis : []);
     setError("");
     setNotice("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -135,6 +153,7 @@ export default function ResumeBuilderView({
     setJobDescription("");
     setResume("");
     setDraftId("");
+    setEmphasis([]);
     setError("");
     setNotice("");
   } // end resetForm
@@ -169,7 +188,8 @@ export default function ResumeBuilderView({
           role,
           jobDescription,
           resumeText,
-          profile
+          profile,
+          emphasis
         })
       });
 
@@ -392,6 +412,27 @@ export default function ResumeBuilderView({
             Use {trackLabel} starter background
           </button>
         </div>
+
+        <fieldset className="cover-emphasis">
+          <legend>Also emphasize (optional)</legend>
+          <p>
+            Blend real skills from other fields into the resume — e.g. keep
+            audio or AI tooling visible for a hybrid role. Leave empty for a
+            single-focus resume.
+          </p>
+          <div className="cover-emphasis-options">
+            {EMPHASIS_OPTIONS.map(([value, label]) => (
+              <label key={value} className="cover-emphasis-option">
+                <input
+                  type="checkbox"
+                  checked={emphasis.includes(value)}
+                  onChange={() => toggleEmphasis(value)}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <details className="cover-contact">
           <summary>Contact details added when you copy or download</summary>

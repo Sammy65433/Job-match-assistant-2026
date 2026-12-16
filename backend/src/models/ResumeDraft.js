@@ -32,6 +32,7 @@ const resumeDraftSchema = new mongoose.Schema(
       select: false
     },
     resume: { type: String, required: true, trim: true, maxlength: 12000 },
+    emphasis: { type: [String], default: [] },
     model: { type: String, default: "", trim: true, maxlength: 80 }
   },
   { timestamps: true }
