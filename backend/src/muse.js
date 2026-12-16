@@ -8,7 +8,8 @@ const CATEGORIES = {
   data: ["Data and Analytics", "Data Science"],
   ai: ["Data Science", "Software Engineering"],
   "ai-engineer": ["Data Science", "Software Engineering"],
-  "gen-ai-engineer": ["Data Science", "Software Engineering"]
+  "gen-ai-engineer": ["Data Science", "Software Engineering"],
+  operations: ["Operations"]
 }; // end CATEGORIES
 
 const LEVELS = ["Entry Level"];

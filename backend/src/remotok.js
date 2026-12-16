@@ -79,10 +79,13 @@ const SOFTWARE_TITLE =
 const DATA_TITLE =
   /\b(data|analyst|analytics|etl|scientist|machine learning|insights|reporting)\b/i;
 
+const OPS_TITLE =
+  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements?|reconciliation)\b/i;
+
 export function selectRemoteOkJobs(jobs, track, limit = 100) {
   const isAi = track === "ai" || track === "ai-engineer" || track === "gen-ai-engineer";
   const titlePattern =
-    track === "data" ? DATA_TITLE : isAi ? null : SOFTWARE_TITLE;
+    track === "data" ? DATA_TITLE : track === "operations" ? OPS_TITLE : isAi ? null : SOFTWARE_TITLE;
 
   return jobs
     .filter((job) => !SENIOR_TITLE.test(job.title))

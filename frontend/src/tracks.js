@@ -90,6 +90,11 @@ audio: {
   modes: ["remote", "hybrid", "in-person"],
   defaultSkills: "Pro Tools, Logic Pro, Ableton Live, audio engineering, audio recording, audio editing, vocal tracking, vocal production, vocal tuning, mixing, mastering, sound design, live sound, signal flow, microphone placement, EQ, compression, reverb, delay, music production, composition, studio sessions, session file organization",
 },
+operations: {
+  label: "Client operations analyst",
+  modes: ["remote", "hybrid", "in-person"],
+  defaultSkills: "Client services, client servicing, account management, account onboarding, customer service, customer success, operations, business operations, process documentation, standard operating procedures, quality assurance, quality control, data quality, issue escalation, stakeholder management, project coordination, implementation specialist, Excel, SQL, Python, CRM, Salesforce, reporting, dashboards, Jira, attention to detail, problem solving, communication, time management",
+},
 ai: {
   label: "AI solutions developer",
   modes: ["remote", "hybrid"],

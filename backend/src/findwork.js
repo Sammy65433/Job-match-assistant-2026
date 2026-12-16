@@ -7,7 +7,8 @@ const KEYWORDS = {
   data: "data analyst entry level",
   ai: "machine learning engineer",
   "ai-engineer": "ai engineer",
-  "gen-ai-engineer": "generative ai engineer entry level"
+  "gen-ai-engineer": "generative ai engineer entry level",
+  operations: "operations analyst"
 };
 
 export async function getFindworkJobs({ track, remote = true }) {

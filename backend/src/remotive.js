@@ -97,10 +97,15 @@ const DATA_TITLE =
 const AUDIO_TITLE =
   /\b(audio|sound|music|produc(?:er|tion)|mix(?:ing)?|record(?:ing)?|composer|dsp|voic(?:e|es)?|sound design)\b/i;
 
+const OPS_TITLE =
+  /\b(operations? (analyst|associate|coordinator|specialist|manager|lead)|client (operations?|services?|success|support)|account (operations?|manager|coordinator|executive|specialist)|business operations?|office operations?|project coordinator|program coordinator|implementation (analyst|specialist|coordinator)|customer (service|success|support|operations?)|client servicing|trade operations?|settlements?|reconciliation)\b/i;
+
 export function selectRemotiveJobs(jobs, track, limit = 100) {
   if (
     track !== "software" &&
     track !== "data" &&
+    track !== "audio" &&
+    track !== "operations" &&
     track !== "ai" &&
     track !== "ai-engineer" &&
     track !== "gen-ai-engineer"
@@ -118,6 +123,10 @@ export function selectRemotiveJobs(jobs, track, limit = 100) {
           SOFTWARE_TITLE.test(job.title)
         );
       } // end if software
+
+      if (track === "operations") {
+        return OPS_TITLE.test(job.title);
+      } // end if operations
 
       if (track === "ai") {
         return isAiTitle(job.title);

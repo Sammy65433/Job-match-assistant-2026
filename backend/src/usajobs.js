@@ -7,7 +7,8 @@ const KEYWORDS = {
   data: "data analyst entry level",
   ai: "artificial intelligence",
   "ai-engineer": "artificial intelligence engineer",
-  "gen-ai-engineer": "generative artificial intelligence engineer"
+  "gen-ai-engineer": "generative artificial intelligence engineer",
+  operations: "operations analyst"
 };
 
 function locationText(locations) {

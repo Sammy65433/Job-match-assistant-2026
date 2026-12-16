@@ -7,7 +7,8 @@ const KEYWORDS = {
   data: "data analyst entry level",
   ai: "artificial intelligence",
   "ai-engineer": "artificial intelligence engineer",
-  "gen-ai-engineer": "generative ai engineer"
+  "gen-ai-engineer": "generative ai engineer",
+  operations: "operations analyst"
 };
 
 export async function getReedJobs({ track, remote = true }) {

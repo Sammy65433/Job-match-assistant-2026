@@ -6,7 +6,8 @@ const KEYWORDS = {
   audio: "audio engineer",
   ai: "machine learning engineer",
   "ai-engineer": "ai engineer",
-  "gen-ai-engineer": "generative ai engineer entry level"
+  "gen-ai-engineer": "generative ai engineer entry level",
+  operations: "operations analyst"
 }; // end KEYWORDS
 
 function stripHtml(value) {

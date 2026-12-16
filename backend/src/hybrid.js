@@ -39,6 +39,7 @@ const AREAS = {
 const ADZUNA_QUERY = {
   software: "software developer",
   data: "data analyst entry level",
+  operations: "operations analyst",
   ai: "machine learning engineer",
   "ai-engineer": "ai engineer",
   "gen-ai-engineer": "generative ai engineer entry level"
@@ -79,11 +80,12 @@ export async function discoverHybridJobs(track, area) {
   if (
     (track !== "software" &&
       track !== "data" &&
+      track !== "operations" &&
       track !== "ai" &&
       track !== "ai-engineer") ||
     !AREAS[area]
   ) {
-    throw new Error("Choose software, data, or an AI track, and a valid area.");
+    throw new Error("Choose a valid track and area.");
   } // end if invalid
 
   const loaders = [
