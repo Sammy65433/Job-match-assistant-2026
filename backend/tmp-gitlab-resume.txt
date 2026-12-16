@@ -1,0 +1,37 @@
+SAMUEL JACQUET
+Roselle, NJ — open to remote | 213-817-4982 | SamuelRJacquet@gmail.com
+linkedin.com/in/samuel-jacquet-29180549 | github.com/Sammy65433
+
+SUMMARY
+Operations professional with 15+ years managing client deliverables, high-volume requests, and process support end-to-end in fast-paced environments. Experienced in triage, issue escalation, quality control, process documentation, and data validation using spreadsheets and custom platforms. Brings technical skills from Per Scholas training in software engineering, data analytics, and AI solutions development. Detail-oriented communicator committed to accurate record-keeping, workflow support, and responsive stakeholder service.
+
+SKILLS
+Operations & Support: Triage and request routing, workflow and process support, process documentation, issue escalation, quality control, deliverable tracking, stakeholder communication, deadline management
+Data & Tools: Excel/Google Sheets, SQL, Python, REST APIs, CRM platforms, MongoDB, data validation and error handling, reporting dashboards
+
+EXPERIENCE
+Client Services & Operations Specialist | Roselle, NJ | 2009–Present
+- Manage end-to-end request intake, onboarding, tracking, and deliverables against tight deadlines in a high-volume environment.
+- Triage a high volume of daily client requests by email, phone, and messaging, prioritizing urgent items and providing clear, professional written and verbal communication.
+- Execute rigorous quality-control checks on every deliverable before handoff, spot inconsistencies, and escalate issues with complete context before they become breaks.
+- Maintain complete session documentation, audit trails, and process records to ensure smooth operations and long-term client trust.
+
+PROJECTS
+Job Match Assistant — Data Aggregation & Tracking Platform | 2026
+React, Node.js, Express, MongoDB, REST APIs, JWT, Google OAuth
+- Built and deployed a data aggregation platform incorporating source-level error handling, data normalization, validation, and deduplication to ensure clean, accurate records.
+- Implemented status tracking, saved items, and activity history patterns equivalent to operational audit trails.
+
+DPS Textellent CRM — Client & Campaign Platform | 2026
+React, Express, MongoDB, REST APIs, JWT, Twilio, Resend, Recharts
+- Developed a staff-facing CRM platform for managing contacts, campaigns, analytics, and scheduling workflows.
+- Implemented authenticated REST endpoints with input validation, rate limiting, and error handling to maintain data accuracy and security.
+
+EDUCATION
+Per Scholas — AI Solutions Development | 2026
+Training in Python, generative AI, LLM APIs, prompt engineering, API integration, testing, and debugging.
+Per Scholas — Software Engineering | 2026
+Full-stack training in JavaScript, React, Node.js, Express, MongoDB, and REST APIs.
+Per Scholas — Data Engineering & Analytics | 2025
+Training in Python, SQL, ETL, data modeling, and data visualization.
+Long Island University — Associate of Arts, General Studies

@@ -39,22 +39,37 @@ function remoteLocation(location, isRemote) {
   return location ? `Remote - ${location}` : "Remote";
 } // end remoteLocation
 
-function greenhouseJobs(board) {
-  return getJson(
-    `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board.token)}/jobs`
-  ).then((data) => {
-    const list = Array.isArray(data.jobs) ? data.jobs : [];
+async function greenhouseJobDescription(boardToken, jobId) {
+  try {
+    const data = await getJson(
+      `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(boardToken)}/jobs/${encodeURIComponent(jobId)}`
+    );
 
-    return list.map((job) => ({
+    // Greenhouse returns entity-encoded HTML, so a second pass strips the
+    // tags that appear only after entities are decoded.
+    return stripHtml(stripHtml(data?.content, 8000), 8000);
+  } catch {
+    return "";
+  } // end try/catch
+} // end greenhouseJobDescription
+
+async function greenhouseJobs(board) {
+  const data = await getJson(
+    `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board.token)}/jobs`
+  );
+  const list = Array.isArray(data.jobs) ? data.jobs : [];
+
+  return Promise.all(
+    list.map(async (job) => ({
       id: `greenhouse-${board.token}-${job.id}`,
       title: job.title || "",
       company: board.name,
       location: job.location?.name || "",
       url: job.absolute_url,
-      description: "",
+      description: await greenhouseJobDescription(board.token, job.id),
       source: "Greenhouse"
-    }));
-  });
+    }))
+  );
 } // end greenhouseJobs
 
 function leverJobs(board) {

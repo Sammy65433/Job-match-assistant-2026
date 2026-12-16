@@ -11,7 +11,9 @@ Hard rules:
 6. Rewrite bullets as action + outcome where the profile supports it. Prefer concrete claims over adjectives.
 7. Keep the applicant's real credentials, education, and contact details accurate. Do not inflate seniority.
 8. Output a plain-text resume only: sections with ALL-CAPS headers (SUMMARY, SKILLS, EXPERIENCE, PROJECTS, EDUCATION), bullet lines starting with "- ". No markdown bold, no tables, no commentary.
-9. Keep it to roughly one page: summary 3-4 sentences, skills grouped by domain, 4-6 experience bullets, 2-4 project bullets, education lines.`;
+9. Keep it to roughly one page: summary 3-4 sentences, skills grouped by domain, 4-6 experience bullets, 2-4 project bullets, education lines.
+10. Experience titles must describe the actual work in the bullets, not an unrelated industry. If the applicant's real title emphasizes a different field than this job (e.g., "Audio Engineer" on an operations resume), retitle the role with a functional title that matches the duties shown (e.g., "Client Services & Operations", "Operations & Client Delivery"). Keep the real employer/self-employment status accurate — functional titles are allowed, invented employers or employers' names are not.
+11. Remove bullets, credits, and skills that belong to unrelated industries and do not support this application. A music/audio credit on an operations resume hurts; a client-services bullet helps. When in doubt, cut it.`;
 
 function clean(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
