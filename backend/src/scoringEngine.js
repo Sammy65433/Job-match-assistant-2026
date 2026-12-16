@@ -164,6 +164,27 @@ function attachExperience(jobs, years) {
   });
 } // end attachExperience
 
+/* Keyword coverage flatters: a listing whose every detected requirement
+ * appears somewhere in the profile scores a raw 10.0, but keyword presence
+ * cannot prove depth or seniority. Calibrate the final score down ~10% so
+ * perfect keyword coverage lands at 9.0 and 10.0 stays reserved for
+ * exceptional verified fits. Applied after weighting so every caller
+ * (preview, enrich, rescore, discovery) sees the same tightened scale.
+ */
+const SCORE_CALIBRATION = 0.9;
+
+function calibrateScores(jobs) {
+  return jobs.map((job) =>
+    typeof job.matchScore === "number"
+      ? {
+          ...job,
+          matchScore:
+            Math.round(job.matchScore * SCORE_CALIBRATION * 10) / 10
+        }
+      : job
+  );
+} // end calibrateScores
+
 export function withScores(jobs, track, skills) {
   const skillList = (skills || []).filter(
     (skill) => !isExperienceSentinel(skill)
@@ -190,7 +211,7 @@ export function withScores(jobs, track, skills) {
 
   const weighted = applyRequirementWeights(scored, track, skillList);
 
-  return attachExperience(weighted, applicantYears);
+  return calibrateScores(attachExperience(weighted, applicantYears));
 }
 
 function rustAllowed() {

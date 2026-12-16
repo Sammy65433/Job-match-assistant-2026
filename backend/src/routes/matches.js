@@ -46,9 +46,11 @@ router.post("/matches", (req, res) => {
 });
 
 router.post("/matches/custom", requireJobUser, (req, res) => {
-  const { skills, title, company, description, requiredSkills } = req.body ?? {};
+  const { track, skills, title, company, description, requiredSkills } =
+    req.body ?? {};
 
   if (
+    !validTrack(track) ||
     !validSkills(skills) ||
     !validSkills(requiredSkills) ||
     !validTitle(title) ||
@@ -58,20 +60,30 @@ router.post("/matches/custom", requireJobUser, (req, res) => {
     return res.status(400).json({ error: "Invalid job preview." });
   }
 
-  return res.json({
-    match: matchJob(
+  /* Same engine as /matches/enrich and /matches/rescore: score the listing
+   * description against the career track, not the required-skills text —
+   * keeps "Preview match" and "Summarize, salary & grade" consistent. */
+  const [scored] = withScores(
+    [
       {
         id: "custom-preview",
         title: title.trim(),
-        company: company.trim(),
-        description: description.trim(),
-        requiredSkills: requiredSkills.map((skill) => skill.trim()),
-        location: "Not specified",
-        remote: false,
-        salaryMin: null
-      },
-      { skills }
-    )
+        description: description.trim().slice(0, 10000)
+      }
+    ],
+    track,
+    skills
+  );
+
+  return res.json({
+    match: {
+      title: title.trim(),
+      company: company.trim(),
+      score:
+        typeof scored?.matchScore === "number" ? scored.matchScore : null,
+      matchedSkills: scored?.matchedSkills || [],
+      missingSkills: scored?.missingSkills || []
+    }
   });
 });
 
