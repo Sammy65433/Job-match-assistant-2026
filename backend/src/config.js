@@ -61,8 +61,8 @@ export const CACHE_TTL_MS = CACHE_TTL_HOURS * HOUR_MS;
  * results longer and reuse the last successful response if a refresh is
  * rejected with a rate-limit error.
  */
-export const JOOBLE_CACHE_MS = 48 * HOUR_MS;
-export const JOOBLE_STALE_MS = 72 * HOUR_MS;
+export const JOOBLE_CACHE_MS = 120 * HOUR_MS;
+export const JOOBLE_STALE_MS = 168 * HOUR_MS;
 
 /* JSearch runs on a small monthly request quota (one request per track per
  * cache window). Keep results cached longer than other sources and keep

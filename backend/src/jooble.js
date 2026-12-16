@@ -11,6 +11,28 @@ const KEYWORDS = {
   "ai-audio": "ai audio engineer"
 }; // end KEYWORDS
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Jooble rate-limits bursts: a full discovery refresh fires ~25 calls in a
+// few seconds. Serialize them with a minimum gap so refreshes don't 429.
+const JOOBLE_MIN_GAP_MS = 1100;
+let joobleQueue = Promise.resolve();
+let lastJoobleCallAt = 0;
+
+function throttleJooble(fn) {
+  const run = joobleQueue.then(async () => {
+    const wait = JOOBLE_MIN_GAP_MS - (Date.now() - lastJoobleCallAt);
+
+    if (wait > 0) await sleep(wait);
+
+    lastJoobleCallAt = Date.now();
+    return fn();
+  });
+
+  joobleQueue = run.catch(() => {});
+  return run;
+} // end throttleJooble
+
 function stripHtml(value) {
   return typeof value === "string"
     ? value
@@ -24,6 +46,10 @@ function stripHtml(value) {
 } // end stripHtml
 
 export async function getJoobleJobs({ track, location, remote = false, hybrid = false }) {
+  return throttleJooble(() => fetchJoobleJobs({ track, location, remote, hybrid }));
+} // end getJoobleJobs
+
+async function fetchJoobleJobs({ track, location, remote = false, hybrid = false }) {
   const apiKey = process.env.JOOBLE_API_KEY;
 
   if (!apiKey) {
