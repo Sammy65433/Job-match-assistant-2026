@@ -79,9 +79,10 @@ router.post("/matches/custom", requireJobUser, (req, res) => {
  * required skills, then the standard matcher scores it against the user's
  * career-track skills — one call fills and grades the whole form. */
 router.post("/matches/enrich", requireJobUser, enrichLimiter, async (req, res) => {
-  const { skills, title, company, description } = req.body ?? {};
+  const { track, skills, title, company, description } = req.body ?? {};
 
   if (
+    !validTrack(track) ||
     !validSkills(skills) ||
     !validTitle(title) ||
     !validCompany(company) ||
@@ -97,25 +98,33 @@ router.post("/matches/enrich", requireJobUser, enrichLimiter, async (req, res) =
       description: description.trim().slice(0, 15000)
     });
 
-    const match = matchJob(
-      {
-        id: "enrich-preview",
-        title: title.trim(),
-        company: company.trim(),
-        description: description.trim().slice(0, 10000),
-        requiredSkills: enriched.requiredSkills,
-        location: "Not specified",
-        remote: false,
-        salaryMin: null
-      },
-      { skills }
+    /* Score with the same engine as discovery listings and "Get match score"
+     * (synonym/alias-aware, requirement-weighted) — not the naive exact-match
+     * preview scorer, which flatters nothing and misses everything. */
+    const [scored] = withScores(
+      [
+        {
+          id: "enrich-preview",
+          title: title.trim(),
+          description: description.trim().slice(0, 10000)
+        }
+      ],
+      track,
+      skills
     );
 
     return res.json({
       summary: enriched.summary,
       salary: enriched.salary,
       requiredSkills: enriched.requiredSkills,
-      match
+      match: {
+        title: title.trim(),
+        company: company.trim(),
+        score:
+          typeof scored?.matchScore === "number" ? scored.matchScore : null,
+        matchedSkills: scored?.matchedSkills || [],
+        missingSkills: scored?.missingSkills || []
+      }
     });
   } catch (error) {
     console.error("Could not enrich job listing:", error.message);
