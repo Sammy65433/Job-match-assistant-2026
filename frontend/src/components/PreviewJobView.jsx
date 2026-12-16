@@ -20,6 +20,8 @@ export default function PreviewJobView({
   salaryText,
   appliedNow,
   sourceHint,
+  jobSummary,
+  enriching,
   request,
   onTitleChange,
   onCompanyChange,
@@ -29,7 +31,8 @@ export default function PreviewJobView({
   onSalaryChange,
   onAppliedChange,
   onSubmit,
-  onSave
+  onSave,
+  onEnrich
 }) {
   const fit = customMatch ? fitForScore(customMatch.score) : null;
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -63,9 +66,17 @@ export default function PreviewJobView({
 
     setPasteNote(
       filled.length
-        ? `Filled in ${filled.join(", ")} — review the fields below before scoring.`
+        ? `Filled in ${filled.join(", ")} — summarizing, finding salary, and grading...`
         : "Could not find a job title in that text. Try pasting the listing page contents."
     );
+
+    if (parsed.title && parsed.description && onEnrich) {
+      void onEnrich({
+        title: parsed.title,
+        company: parsed.company || "",
+        description: parsed.description
+      });
+    }
   } // end fillFromPaste
 
   return (
@@ -196,14 +207,30 @@ export default function PreviewJobView({
           I already applied to this job
         </label>
 
-        <button type="submit" disabled={previewLoading}>
+        <button type="submit" disabled={previewLoading || enriching}>
           {previewLoading ? "Checking..." : "Preview match"}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onEnrich?.()}
+          disabled={enriching || !title.trim() || !description.trim()}
+        >
+          {enriching
+            ? "Summarizing & grading..."
+            : "✨ Summarize, salary & grade"}
         </button>
       </form>
 
       {formError && (
         <p role="alert" className="error">
           {formError}
+        </p>
+      )}
+
+      {jobSummary && (
+        <p className="fit-note">
+          <strong>Summary:</strong> {jobSummary}
         </p>
       )}
 

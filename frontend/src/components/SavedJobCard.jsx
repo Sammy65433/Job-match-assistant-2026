@@ -116,6 +116,12 @@ export default function SavedJobCard({
           : "Requirements not reviewed"}
       </p>
 
+      {job.summary && (
+        <p className="fit-note">
+          <strong>Summary:</strong> {job.summary}
+        </p>
+      )}
+
       {job.salary && <p className="job-salary">{job.salary}</p>}
 
       {storedFit && (

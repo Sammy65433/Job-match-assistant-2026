@@ -81,6 +81,7 @@ router.post("/from-listing", async (req, res) => {
     url,
     salary,
     deadline,
+    summary,
     applied
   } = req.body ?? {};
 
@@ -119,6 +120,7 @@ router.post("/from-listing", async (req, res) => {
           url: typeof url === "string" ? url.trim().slice(0, 2000) : "",
           salary: cleanedText(salary, 300),
           deadline: cleanedText(deadline, 100),
+          summary: cleanedText(summary, 1000),
           status: appliedNow ? "applied" : "saved",
           appliedAt: appliedNow ? new Date() : null
         }
@@ -158,6 +160,7 @@ router.post("/", async (req, res) => {
     url,
     salary,
     deadline,
+    summary,
     applied
   } = req.body ?? {};
   const sourceText = cleanedText(source, 50).replace(/[^\w\s.-]/g, "").trim();
@@ -190,6 +193,7 @@ router.post("/", async (req, res) => {
       url: urlText,
       salary: salaryText,
       deadline: cleanedText(deadline, 100),
+      summary: cleanedText(summary, 1000),
       status: appliedNow ? "applied" : "saved",
       appliedAt: appliedNow ? new Date() : null
     });

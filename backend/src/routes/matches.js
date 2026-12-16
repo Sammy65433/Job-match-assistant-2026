@@ -1,6 +1,8 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 
 import { jobs } from "../../data/jobs.js";
+import { enrichJobListing } from "../jobEnrich.js";
 import { matchJob } from "../match.js";
 import { requireJobUser } from "../middleware/requireJobUser.js";
 import { withScores } from "../scoringEngine.js";
@@ -13,6 +15,16 @@ import {
 } from "../validation.js";
 
 const router = Router();
+
+const enrichLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "Too many enrichments. Wait a few minutes and try again."
+  }
+});
 
 router.get("/jobs", (_req, res) => {
   res.json(jobs);
@@ -61,6 +73,56 @@ router.post("/matches/custom", requireJobUser, (req, res) => {
       { skills }
     )
   });
+});
+
+/* Enriches a pasted listing: Gemini extracts a summary, salary, and clean
+ * required skills, then the standard matcher scores it against the user's
+ * career-track skills — one call fills and grades the whole form. */
+router.post("/matches/enrich", requireJobUser, enrichLimiter, async (req, res) => {
+  const { skills, title, company, description } = req.body ?? {};
+
+  if (
+    !validSkills(skills) ||
+    !validTitle(title) ||
+    !validCompany(company) ||
+    !validDescription(description, { required: true })
+  ) {
+    return res.status(400).json({ error: "Invalid job preview." });
+  }
+
+  try {
+    const enriched = await enrichJobListing({
+      title: title.trim(),
+      company: company.trim(),
+      description: description.trim().slice(0, 15000)
+    });
+
+    const match = matchJob(
+      {
+        id: "enrich-preview",
+        title: title.trim(),
+        company: company.trim(),
+        description: description.trim().slice(0, 10000),
+        requiredSkills: enriched.requiredSkills,
+        location: "Not specified",
+        remote: false,
+        salaryMin: null
+      },
+      { skills }
+    );
+
+    return res.json({
+      summary: enriched.summary,
+      salary: enriched.salary,
+      requiredSkills: enriched.requiredSkills,
+      match
+    });
+  } catch (error) {
+    console.error("Could not enrich job listing:", error.message);
+    return res
+      .status(error.status || 502)
+      .json({ error: error.message || "Could not enrich this listing." });
+  }
 });
 
 /* Re-scores one discovery listing when the user pastes the full description

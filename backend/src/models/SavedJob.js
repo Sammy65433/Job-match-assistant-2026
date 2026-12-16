@@ -33,6 +33,7 @@ const savedJobSchema = new mongoose.Schema(
       trim: true,
       maxlength: 10000
     },
+    summary: { type: String, default: "", trim: true, maxlength: 1000 },
     requiredSkills: { type: [String], default: [] },
     matchScore: { type: Number, default: null, min: 0, max: 10 },
     matchedSkills: { type: [String], default: [] },

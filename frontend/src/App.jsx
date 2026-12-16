@@ -97,6 +97,8 @@ export default function App() {
   const [requiredSkillText, setRequiredSkillText] = useState("");
   const [listingUrl, setListingUrl] = useState("");
   const [salaryText, setSalaryText] = useState("");
+  const [jobSummary, setJobSummary] = useState("");
+  const [enriching, setEnriching] = useState(false);
   const [appliedNow, setAppliedNow] = useState(false);
   const [sourceHint, setSourceHint] = useState("");
 
@@ -753,7 +755,7 @@ export default function App() {
         skills,
         title,
         company,
-        description,
+        description: description.slice(0, 10000),
         requiredSkills
       });
       setCustomMatch(data.match);
@@ -763,6 +765,45 @@ export default function App() {
       setPreviewLoading(false);
     }
   } // end previewCustomJob
+
+  /* AI enrich: Gemini summarizes the listing, extracts salary + clean required
+   * skills, and the matcher grades it — fills the form and the score at once. */
+  async function enrichJob(fields = null) {
+    const useTitle = fields?.title ?? title;
+    const useCompany = fields?.company ?? company;
+    const useDescription = fields?.description ?? description;
+
+    const skills = parseSkills(skillsWithYears());
+
+    if (!skills.length || !useTitle.trim() || !useDescription.trim()) {
+      setFormError("Fill in the job title and description before enriching.");
+      return;
+    }
+
+    setEnriching(true);
+    setFormError("");
+
+    try {
+      const data = await post("/api/matches/enrich", {
+        track,
+        skills,
+        title: useTitle.trim().slice(0, 150),
+        company: String(useCompany || "").trim().slice(0, 150) || "Not specified",
+        description: useDescription.trim().slice(0, 15000)
+      });
+
+      if (data.summary) setJobSummary(data.summary);
+      if (data.salary) setSalaryText(data.salary);
+      if (data.requiredSkills?.length) {
+        setRequiredSkillText(data.requiredSkills.join(", "));
+      }
+      if (data.match) setCustomMatch(data.match);
+    } catch (error) {
+      setFormError(error.message);
+    } finally {
+      setEnriching(false);
+    }
+  } // end enrichJob
 
   async function saveJob() {
     const requiredSkills = parseSkills(requiredSkillText);
@@ -785,11 +826,12 @@ export default function App() {
         track,
         title,
         company,
-        description,
+        description: description.slice(0, 10000),
         requiredSkills,
         matchScore: typeof customMatch?.score === "number" ? customMatch.score : null,
         matchedSkills: customMatch?.matchedSkills || [],
         missingSkills: customMatch?.missingSkills || [],
+        summary: jobSummary,
         source: sourceHint || "Manual",
         url: listingUrl,
         salary: salaryText,
@@ -804,6 +846,7 @@ export default function App() {
       setRequiredSkillText("");
       setListingUrl("");
       setSalaryText("");
+      setJobSummary("");
       setAppliedNow(false);
     } catch (error) {
       setFormError(error.message);
@@ -1078,6 +1121,8 @@ export default function App() {
           salaryText={salaryText}
           appliedNow={appliedNow}
           sourceHint={sourceHint}
+          jobSummary={jobSummary}
+          enriching={enriching}
           request={request}
           onTitleChange={setTitle}
           onCompanyChange={setCompany}
@@ -1088,6 +1133,7 @@ export default function App() {
           onAppliedChange={setAppliedNow}
           onSubmit={previewCustomJob}
           onSave={saveJob}
+          onEnrich={enrichJob}
         />
       )}
 
