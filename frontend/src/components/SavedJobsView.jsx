@@ -19,6 +19,7 @@ export default function SavedJobsView({
   onStatusChange,
   onInterviewsChange,
   onWriteCoverLetter,
+  onWriteResume,
   onError
 }) {
   const interviewItems = savedJobs
@@ -111,6 +112,7 @@ export default function SavedJobsView({
             onStatusChange={onStatusChange}
             onInterviewsChange={onInterviewsChange}
             onWriteCoverLetter={onWriteCoverLetter}
+            onWriteResume={onWriteResume}
             onError={onError}
           />
         ))}

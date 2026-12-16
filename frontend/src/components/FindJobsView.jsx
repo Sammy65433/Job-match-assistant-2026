@@ -38,6 +38,7 @@ export default function FindJobsView({
   onApply,
   onAddFoundJob,
   onWriteCoverLetter,
+  onWriteResume,
   highlightJobKey = "",
   yearsText = "",
   onYearsChange,
@@ -116,6 +117,7 @@ export default function FindJobsView({
           onShowSimilar={onShowSimilar}
           onJobScored={onJobScored}
           onWriteCoverLetter={onWriteCoverLetter}
+          onWriteResume={onWriteResume}
           highlightJobKey={highlightJobKey}
           yearsText={yearsText}
           resumeText={resumeText}

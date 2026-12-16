@@ -55,6 +55,7 @@ export default function ApplicationsView({
   onStatusChange,
   onInterviewsChange,
   onWriteCoverLetter,
+  onWriteResume,
   onError,
   doneKeys
 }) {
@@ -167,6 +168,7 @@ export default function ApplicationsView({
                       onStatusChange={onStatusChange}
                       onInterviewsChange={onInterviewsChange}
                       onWriteCoverLetter={onWriteCoverLetter}
+                      onWriteResume={onWriteResume}
                       onError={onError}
                       onToggle={() => toggleExpanded(job._id)}
                       doneMarked={isDoneMarked(job, doneKeys)}
@@ -198,6 +200,7 @@ function ApplicationRows({
   onStatusChange,
   onInterviewsChange,
   onWriteCoverLetter,
+  onWriteResume,
   onError,
   onToggle,
   doneMarked
@@ -276,6 +279,7 @@ function ApplicationRows({
               onStatusChange={onStatusChange}
               onInterviewsChange={onInterviewsChange}
               onWriteCoverLetter={onWriteCoverLetter}
+              onWriteResume={onWriteResume}
               onError={onError}
             />
           </td>

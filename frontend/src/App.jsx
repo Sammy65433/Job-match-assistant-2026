@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import "./App.css";
 import { TRACKS, parseSkills } from "./tracks.js";
+import ResumeBuilderView from "./components/ResumeBuilderView.jsx";
 import ResumeComparison from "./ResumeComparison.jsx";
 import LoginPage from "./LoginPage.jsx";
 import { apiRequest } from "./api.js";
@@ -87,6 +88,7 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [coverPrefill, setCoverPrefill] = useState(null);
+  const [builderPrefill, setBuilderPrefill] = useState(null);
   const [companyPrefill, setCompanyPrefill] = useState(null);
 
   const [title, setTitle] = useState("");
@@ -608,6 +610,7 @@ export default function App() {
       path.startsWith("/api/apply") ||
       path.startsWith("/api/resume/") ||
       path.startsWith("/api/cover-letters") ||
+      path.startsWith("/api/resume-drafts") ||
       path.startsWith("/api/fit-explainer") ||
       path.startsWith("/api/job-insights") ||
       path.startsWith("/api/companies") ||
@@ -898,6 +901,16 @@ export default function App() {
     setPage("cover");
   } // end writeCoverLetter
 
+  function writeResumeBuilder(job) {
+    setHighlightJobKey(jobHighlightKey(job));
+    setBuilderPrefill({
+      company: String(job.company || "").trim().slice(0, 150),
+      role: String(job.title || "").trim().slice(0, 150),
+      jobDescription: descriptionText(job.description || "").slice(0, 15000)
+    });
+    setPage("builder");
+  } // end writeResumeBuilder
+
   function openCompanyFromCover(draft) {
     setCoverPrefill(draft);
     setCompanyPrefill({
@@ -1023,6 +1036,7 @@ export default function App() {
           onApply={applyListing}
           onAddFoundJob={openPreviewFromBoard}
           onWriteCoverLetter={writeCoverLetter}
+          onWriteResume={writeResumeBuilder}
           highlightJobKey={highlightJobKey}
           yearsText={yearsText}
           onYearsChange={(text) =>
@@ -1100,6 +1114,23 @@ export default function App() {
         />
       )}
 
+      {page === "builder" && (
+        <ResumeBuilderView
+          track={track}
+          trackLabel={TRACKS[track].label}
+          request={request}
+          resumeText={resumeTextByTrack[track]}
+          onResumeTextChange={(text) =>
+            setResumeTextByTrack((current) => ({
+              ...current,
+              [track]: text
+            }))
+          }
+          prefill={builderPrefill}
+          onPrefillApplied={() => setBuilderPrefill(null)}
+        />
+      )}
+
       {page === "company" && (
         <CompanyView
           track={track}
@@ -1127,6 +1158,7 @@ export default function App() {
           onStatusChange={updateStatus}
           onInterviewsChange={updateInterviews}
           onWriteCoverLetter={writeCoverLetter}
+          onWriteResume={writeResumeBuilder}
           onError={setSavedJobsError}
           doneKeys={manualDoneIds}
         />

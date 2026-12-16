@@ -1,4 +1,4 @@
-import { PenLine } from "lucide-react";
+import { FileText, PenLine } from "lucide-react";
 
 import FitExplainer from "./FitExplainer.jsx";
 import InterviewRounds from "./InterviewRounds.jsx";
@@ -35,6 +35,7 @@ export default function SavedJobCard({
   onStatusChange,
   onInterviewsChange,
   onWriteCoverLetter,
+  onWriteResume,
   onError
 }) {
   const text = descriptionText(job.description);
@@ -193,6 +194,14 @@ export default function SavedJobCard({
         >
           <PenLine size={17} aria-hidden="true" />
           Write cover letter
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onWriteResume?.(job)}
+        >
+          <FileText size={17} aria-hidden="true" />
+          Tailor resume
         </button>
       </div>
 

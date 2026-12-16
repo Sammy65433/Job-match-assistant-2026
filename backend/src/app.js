@@ -9,6 +9,7 @@ import resumeRoutes from "./routes/resume.js";
 import savedJobRoutes from "./routes/savedJobs.js";
 import applyRoutes from "./routes/apply.js";
 import coverLetterRoutes from "./routes/coverLetters.js";
+import resumeDraftRoutes from "./routes/resumeDrafts.js";
 import fitExplainerRoutes from "./routes/fitExplainer.js";
 import jobInsightsRoutes from "./routes/jobInsights.js";
 import companyRoutes from "./routes/companies.js";
@@ -67,6 +68,7 @@ export function createApp() {
   app.use("/api/discover", discoverRoutes);
   app.use("/api/resume", resumeRoutes);
   app.use("/api/cover-letters", coverLetterRoutes);
+  app.use("/api/resume-drafts", resumeDraftRoutes);
   app.use("/api/fit-explainer", fitExplainerRoutes);
   app.use("/api/job-insights", jobInsightsRoutes);
   app.use("/api/companies", companyRoutes);

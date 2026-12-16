@@ -5,6 +5,7 @@ import {
   Building2,
   DollarSign,
   ExternalLink,
+  FileText,
   MapPin,
   PenLine,
   SearchCheck
@@ -242,6 +243,7 @@ function JobCard({
   onShowSimilar,
   onJobScored,
   onWriteCoverLetter,
+  onWriteResume,
   yearsText = "",
   resumeText,
   skillText,
@@ -527,6 +529,14 @@ function JobCard({
           <PenLine size={15} aria-hidden="true" />
           Cover letter
         </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onWriteResume?.(job)}
+        >
+          <FileText size={15} aria-hidden="true" />
+          Tailor resume
+        </button>
       </div>
     </article>
   );
@@ -679,6 +689,7 @@ export default function JobResults({
   onShowSimilar,
   onJobScored,
   onWriteCoverLetter,
+  onWriteResume,
   highlightJobKey = "",
   yearsText = "",
   onSave,
@@ -874,6 +885,7 @@ export default function JobResults({
                         onShowSimilar={onShowSimilar}
                         onJobScored={onJobScored}
                         onWriteCoverLetter={onWriteCoverLetter}
+                        onWriteResume={onWriteResume}
                         yearsText={yearsText}
                         onSave={onSave}
                         onApply={onApply}

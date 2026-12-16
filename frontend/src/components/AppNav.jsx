@@ -3,6 +3,7 @@ import {
   ClipboardList,
   ClipboardPaste,
   FileCheck2,
+  FileText,
   LogOut,
   PenLine,
   Sparkles
@@ -13,6 +14,7 @@ const TABS = [
   ["preview", "Preview a pasted job", ClipboardPaste],
   ["resume", "Resume evidence", FileCheck2],
   ["cover", "Cover letter", PenLine],
+  ["builder", "Resume builder", FileText],
   ["company", "Company & interviews", Building2],
   ["applications", "Applications", ClipboardList]
 ];
