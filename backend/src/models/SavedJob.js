@@ -34,6 +34,9 @@ const savedJobSchema = new mongoose.Schema(
       maxlength: 10000
     },
     requiredSkills: { type: [String], default: [] },
+    matchScore: { type: Number, default: null, min: 0, max: 10 },
+    matchedSkills: { type: [String], default: [] },
+    missingSkills: { type: [String], default: [] },
     source: { type: String, default: "", trim: true, maxlength: 50 },
     salary: { type: String, default: "", trim: true, maxlength: 300 },
     url: { type: String, default: "", trim: true, maxlength: 2000 },
@@ -49,6 +52,7 @@ const savedJobSchema = new mongoose.Schema(
       default: "saved"
     },
     appliedAt: { type: Date, default: null },
+    deadline: { type: String, default: "", trim: true, maxlength: 100 },
     interviewAt: { type: Date, default: null },
     interviews: { type: [interviewSchema], default: [] }
   },

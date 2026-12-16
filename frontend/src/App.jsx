@@ -473,6 +473,10 @@ export default function App() {
               sourceJobId: String(job.id).slice(0, 200),
               url: job.url,
               salary: String(job.salary || "").slice(0, 300),
+              matchScore: typeof job.matchScore === "number" ? job.matchScore : null,
+              matchedSkills: job.matchedSkills || [],
+              missingSkills: job.missingSkills || [],
+              deadline: String(job.deadline || "").slice(0, 100),
               applied: true
             })
           });
@@ -783,6 +787,9 @@ export default function App() {
         company,
         description,
         requiredSkills,
+        matchScore: typeof customMatch?.score === "number" ? customMatch.score : null,
+        matchedSkills: customMatch?.matchedSkills || [],
+        missingSkills: customMatch?.missingSkills || [],
         source: sourceHint || "Manual",
         url: listingUrl,
         salary: salaryText,
@@ -818,7 +825,11 @@ export default function App() {
       source: job.source,
       sourceJobId: String(job.id).slice(0, 200),
       url: job.url,
-      salary: String(job.salary || "").slice(0, 300)
+      salary: String(job.salary || "").slice(0, 300),
+      matchScore: typeof job.matchScore === "number" ? job.matchScore : null,
+      matchedSkills: job.matchedSkills || [],
+      missingSkills: job.missingSkills || [],
+      deadline: String(job.deadline || "").slice(0, 100)
     });
 
     if (listingTrack === track) {

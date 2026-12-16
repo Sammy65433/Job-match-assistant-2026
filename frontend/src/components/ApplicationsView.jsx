@@ -149,6 +149,7 @@ export default function ApplicationsView({
                   <th>Stage</th>
                   <th>Done</th>
                   <th>Date applied</th>
+                  <th>Closes</th>
                   <th>Link</th>
                 </tr>
               </thead>
@@ -245,13 +246,14 @@ function ApplicationRows({
           </select>
         </td>
         <td>
-          {doneMarked ? (
+          {doneMarked || !["saved", "ready"].includes(stageOf(job)) ? (
             <span className="status-pill status-done">Done</span>
           ) : (
             "—"
           )}
         </td>
         <td>{formatDate(job.appliedAt)}</td>
+        <td>{job.deadline || "—"}</td>
         <td>
           {job.url ? (
             <a
@@ -269,7 +271,7 @@ function ApplicationRows({
       </tr>
       {expanded && (
         <tr className="app-detail-row">
-          <td colSpan={9}>
+          <td colSpan={10}>
             <SavedJobCard
               job={job}
               track={track}
