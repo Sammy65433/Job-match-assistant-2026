@@ -791,7 +791,7 @@ export default function App() {
         skills,
         title: useTitle.trim().slice(0, 150),
         company: String(useCompany || "").trim().slice(0, 150) || "Not specified",
-        description: useDescription.trim().slice(0, 15000)
+        description: useDescription.trim().slice(0, 10000)
       });
 
       if (data.summary) setJobSummary(data.summary);

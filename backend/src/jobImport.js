@@ -6,6 +6,15 @@ const MAX_REDIRECTS = 5;
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_TEXT_CHARS = 20000;
 
+/* Bot-management interstitials (Cloudflare, PerimeterX, etc.) return HTTP 200
+ * with a challenge page instead of the job. Feeding that text to the parser
+ * produces garbage fields, so detect it and fail with a clear message. */
+const CHALLENGE_RE =
+  /checking your browser|verify you are human|security check|security verification|just a moment|attention required|cf-chl|challenge-platform|challenge-form|prepare for a secure|javascript is required to complete|complete the security check|are you a robot|access denied|request blocked|enable javascript and cookies|pardon our interruption/i;
+/* The matches API rejects descriptions over 10000 chars, so keep imports
+ * comfortably below that. */
+const MAX_IMPORT_DESCRIPTION = 9000;
+
 const PRIVATE_HOST_RE =
   /^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.lan|.*\.home|.*\.corp)$/i;
 
@@ -138,6 +147,12 @@ function decodeEntities(text) {
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&mdash;/gi, "—")
+    .replace(/&ndash;/gi, "–")
+    .replace(/&hellip;/gi, "…")
+    .replace(/&lsquo;|&rsquo;/gi, "'")
+    .replace(/&ldquo;|&rdquo;/gi, '"')
     .replace(/&#(\d+);/g, (_, code) => {
       const n = Number(code);
       return Number.isFinite(n) && n > 0 && n < 0x110000
@@ -146,16 +161,25 @@ function decodeEntities(text) {
     });
 } // end decodeEntities
 
+const TAG_RE = /<\/?[a-zA-Z][^>]*>/g;
+
 function htmlToText(html) {
+  // Some ATS pages entity-encode the whole description (&lt;p&gt;...). Decode
+  // first so those tags are stripped too, then decode again for entities that
+  // were double-encoded inside the text itself.
+  const decoded = decodeEntities(String(html || ""));
+
   return decodeEntities(
-    String(html || "")
+    decoded
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
-      .replace(/<\/(p|div|li|ul|ol|br|h[1-6]|tr|section|article)>/gi, "\n")
+      .replace(/<li[^>]*>/gi, "\n- ")
+      .replace(/<\/(p|div|li|ul|ol|h[1-6]|tr|section|article)>/gi, "\n")
       .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/[ \t]+/g, " ")
+      .replace(TAG_RE, " ")
+      .replace(/[ \t\u00a0\u202f]+/g, " ")
       .replace(/\n\s*\n+/g, "\n")
+      .replace(/\n[ \t]*-[ \t]*/g, "\n- ")
   ).trim();
 } // end htmlToText
 
@@ -252,6 +276,14 @@ function locationFromJsonLd(jobLocation) {
   return asString(address, 300) || asString(loc.name, 300);
 } // end locationFromJsonLd
 
+const SALARY_RE =
+  /(?:salary|pay|compensation|range)?[^\n$]{0,40}\$\s?[\d,]+(?:\.\d+)?\s*[kK]?(?:\s*(?:-|–|—|to)\s*\$?\s?[\d,]+(?:\.\d+)?\s*[kK]?)?[^\n]{0,40}(?:per year|annual|yearly|\/yr|\/year|hour|hr|\/hr)?/i;
+
+function extractSalaryFromText(text) {
+  const match = SALARY_RE.exec(String(text || ""));
+  return match ? match[0].replace(/\s+/g, " ").trim().slice(0, 300) : "";
+} // end extractSalaryFromText
+
 function jobFromJsonLd(node, finalUrl) {
   const description = htmlToText(asString(node.description, 60000));
   const title = asString(node.title, 300);
@@ -261,17 +293,23 @@ function jobFromJsonLd(node, finalUrl) {
   const hiringOrg = node.hiringOrganization;
   const company =
     asString(hiringOrg?.name ?? hiringOrg, 200) ||
-    asString(node.occupationalCategory, 0) ||
     "";
+
+  const salary =
+    salaryFromJsonLd(node.baseSalary) || extractSalaryFromText(description);
+
+  const employmentType = Array.isArray(node.employmentType)
+    ? [...new Set(node.employmentType.map((t) => asString(t, 50)).filter((t) => t && t !== "OTHER"))].join(", ")
+    : asString(node.employmentType, 100);
 
   return {
     title,
     company,
-    description: description.slice(0, MAX_TEXT_CHARS),
+    description: description.slice(0, MAX_IMPORT_DESCRIPTION),
     url: asString(node.url, 2000) || finalUrl,
     location: locationFromJsonLd(node.jobLocation),
-    employmentType: asString(node.employmentType, 100),
-    salary: salaryFromJsonLd(node.baseSalary),
+    employmentType,
+    salary,
     postedAt: asString(node.datePosted, 60),
     requiredSkills: []
   };
@@ -331,7 +369,7 @@ ${trimmed}
     if (!parsed || parsed.error) return null;
 
     const title = asString(parsed.title, 300);
-    const description = asString(parsed.description, MAX_TEXT_CHARS);
+    const description = asString(parsed.description, MAX_IMPORT_DESCRIPTION);
 
     if (!title || !description) return null;
 
@@ -349,7 +387,7 @@ ${trimmed}
       url: finalUrl,
       location: asString(parsed.location, 300),
       employmentType: "",
-      salary: asString(parsed.salary, 300),
+      salary: asString(parsed.salary, 300) || extractSalaryFromText(description),
       postedAt: "",
       requiredSkills: skills
     };
@@ -371,6 +409,13 @@ export async function importJobFromUrl(rawUrl) {
 
   const trimmed = rawUrl.trim().slice(0, 2000);
   const { html, finalUrl } = await fetchPage(trimmed);
+
+  if (CHALLENGE_RE.test(html.slice(0, 200000))) {
+    throw new JobImportError(
+      "That site is showing a security check instead of the job page. Open the link in your browser, copy the listing text, and use \"Paste the whole listing\" instead.",
+      422
+    );
+  }
 
   const jsonLdJobs = extractJsonLdJobs(html);
 
