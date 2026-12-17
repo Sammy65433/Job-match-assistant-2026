@@ -38,9 +38,11 @@ export default function PreviewJobView({
   const [pasteOpen, setPasteOpen] = useState(false);
   const [rawPaste, setRawPaste] = useState("");
   const [pasteNote, setPasteNote] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [linkNote, setLinkNote] = useState("");
 
-  function fillFromPaste() {
-    const parsed = parsePastedListing(rawPaste);
+  function applyParsedFields(parsed) {
     const filled = [];
 
     if (parsed.title) {
@@ -63,6 +65,17 @@ export default function PreviewJobView({
       onListingUrlChange(parsed.url);
       filled.push("listing URL");
     } // end if url
+    if (parsed.salary) {
+      onSalaryChange(parsed.salary);
+      filled.push("pay");
+    } // end if salary
+
+    return filled;
+  } // end applyParsedFields
+
+  function fillFromPaste() {
+    const parsed = parsePastedListing(rawPaste);
+    const filled = applyParsedFields(parsed);
 
     setPasteNote(
       filled.length
@@ -78,6 +91,79 @@ export default function PreviewJobView({
       });
     }
   } // end fillFromPaste
+
+  async function fillFromLink() {
+    const url = linkUrl.trim();
+
+    if (!url) return;
+
+    setImporting(true);
+    setLinkNote("");
+
+    try {
+      const data = await request("/api/job-import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+
+      if (data.job) {
+        const job = data.job;
+        const parsed = {
+          title: job.title,
+          company: job.company,
+          description: job.description,
+          requiredSkills: Array.isArray(job.requiredSkills)
+            ? job.requiredSkills.join(", ")
+            : "",
+          url: job.url || url,
+          salary: job.salary || ""
+        };
+        const filled = applyParsedFields(parsed);
+
+        setLinkNote(
+          filled.length
+            ? `Imported from the link — filled in ${filled.join(", ")}. Review the fields, then grade.`
+            : "The page loaded but no job fields were found. Try pasting the listing text instead."
+        );
+
+        if (parsed.title && parsed.description && onEnrich) {
+          void onEnrich({
+            title: parsed.title,
+            company: parsed.company || "",
+            description: parsed.description
+          });
+        }
+        return;
+      } // end if job
+
+      if (data.rawText) {
+        const parsed = parsePastedListing(data.rawText);
+        const filled = applyParsedFields(parsed);
+
+        setLinkNote(
+          filled.length
+            ? `Read the page text — filled in ${filled.join(", ")}. Review the fields, then grade.`
+            : "The page loaded but no job fields were found. Try pasting the listing text instead."
+        );
+
+        if (parsed.title && parsed.description && onEnrich) {
+          void onEnrich({
+            title: parsed.title,
+            company: parsed.company || "",
+            description: parsed.description
+          });
+        }
+        return;
+      } // end if rawText
+
+      setLinkNote("No job details found on that page.");
+    } catch (error) {
+      setLinkNote(error.message || "Could not import that link.");
+    } finally {
+      setImporting(false);
+    }
+  } // end fillFromLink
 
   return (
     <section aria-label="Custom job preview">
@@ -104,6 +190,30 @@ export default function PreviewJobView({
         Enter required skills from the listing. This preview uses your editable
         skills, not verified resume evidence.
       </p>
+
+      <div className="smart-paste">
+        <label htmlFor="job-link-url">
+          Paste a job link — the page is read and the fields below are filled
+          in for you to review.
+        </label>
+        <div className="paste-score-actions">
+          <input
+            id="job-link-url"
+            type="url"
+            value={linkUrl}
+            placeholder="https://jobright.ai/jobs/info/... or any job posting link"
+            onChange={(event) => setLinkUrl(event.target.value)}
+          />
+          <button
+            type="button"
+            onClick={fillFromLink}
+            disabled={importing || !linkUrl.trim()}
+          >
+            {importing ? "Importing..." : "Fill from link"}
+          </button>
+        </div>
+        {linkNote && <p className="fit-note">{linkNote}</p>}
+      </div>
 
       <div className="smart-paste">
         <button

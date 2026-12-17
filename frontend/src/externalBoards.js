@@ -117,6 +117,14 @@ export function buildExternalBoards({ keywords, location, mode }) {
       note: "Aggregated results from across the web."
     },
     {
+      id: "jobright",
+      name: "Jobright",
+      url: boardUrl("https://jobright.ai/jobs", {
+        query
+      }),
+      note: "AI job-match board. Set the location on their site."
+    },
+    {
       id: "remoterocketship",
       name: "Remote Rocketship",
       url: "https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded",

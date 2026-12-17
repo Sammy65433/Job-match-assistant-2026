@@ -918,6 +918,18 @@
   margin: 12px 0;
 }
 
+.smart-paste > label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.smart-paste .paste-score-actions input[type="url"] {
+  flex: 1;
+  min-width: 220px;
+}
+
 .smart-paste-box {
   display: grid;
   gap: 10px;

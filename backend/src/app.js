@@ -13,6 +13,7 @@ import resumeDraftRoutes from "./routes/resumeDrafts.js";
 import fitExplainerRoutes from "./routes/fitExplainer.js";
 import jobInsightsRoutes from "./routes/jobInsights.js";
 import companyRoutes from "./routes/companies.js";
+import jobImportRoutes from "./routes/jobImport.js";
 
 export function createApp() {
   const app = express();
@@ -32,7 +33,9 @@ export function createApp() {
   const allowedOrigins = [
     process.env.FRONTEND_ORIGIN,
     process.env.NODE_ENV !== "production" && "http://localhost:5173",
-    process.env.NODE_ENV !== "production" && "http://127.0.0.1:5173"
+    process.env.NODE_ENV !== "production" && "http://127.0.0.1:5173",
+    process.env.NODE_ENV !== "production" && "http://localhost:5174",
+    process.env.NODE_ENV !== "production" && "http://127.0.0.1:5174"
   ].filter(Boolean);
 
   app.use(
@@ -72,6 +75,7 @@ export function createApp() {
   app.use("/api/fit-explainer", fitExplainerRoutes);
   app.use("/api/job-insights", jobInsightsRoutes);
   app.use("/api/companies", companyRoutes);
+  app.use("/api/job-import", jobImportRoutes);
 
   app.use((error, _req, res, _next) => {
     if (error.message === "Origin not allowed.") {
