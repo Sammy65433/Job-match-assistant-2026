@@ -3,6 +3,27 @@
  * matches someone whose profile says "large language models".
  */
 
+/* Scientific-computing vocabulary shared by the engineering-flavored tracks.
+ * Listings for ML-for-science, simulation, and engineering roles use terms
+ * like CFD or surrogate modeling that never appear in generic SWE posts —
+ * without these groups they score as "not enough recognized skills".
+ */
+const SCIENTIFIC_COMPUTING = [
+  ["matlab"],
+  ["simulation", "simulations", "computational simulation"],
+  ["cfd", "computational fluid dynamics"],
+  ["finite element", "finite element analysis"],
+  ["molecular dynamics"],
+  [
+    "surrogate modeling", "surrogate models", "surrogate model",
+    "reduced-order modeling", "digital twin", "digital twins"
+  ],
+  ["numerical modeling", "numerical methods", "numerical simulation"],
+  ["multiphysics", "multi-physics", "multi physics"],
+  ["fluid mechanics", "heat transfer", "thermal management"],
+  ["materials science", "corrosion"]
+];
+
 const SKILL_GROUPS = {
   software: [
     "javascript", "typescript", "react", "node.js", "express", "mongodb",
@@ -32,7 +53,8 @@ const SKILL_GROUPS = {
     "web sockets", "responsive design", "jira", "confluence",
     "gitlab", "bitbucket", "npm", "yarn", "webpack", "vite",
     "eslint", "jest", "cypress", "selenium", "postman", "swagger",
-    "openapi", "oauth", "jwt", "authentication", "authorization"
+    "openapi", "oauth", "jwt", "authentication", "authorization",
+    ...SCIENTIFIC_COMPUTING
   ],
   data: [
     "sql", "python", "excel", "tableau", "power bi", "etl",
@@ -206,7 +228,8 @@ const SKILL_GROUPS = {
     ["tableau"],
     ["power bi"],
     ["etl"],
-    ["data pipelines", "data pipeline"]
+    ["data pipelines", "data pipeline"],
+    ...SCIENTIFIC_COMPUTING
   ],
   "ai-engineer": [
     ["python"],
@@ -281,7 +304,8 @@ const SKILL_GROUPS = {
     ["tableau"],
     ["power bi"],
     ["etl"],
-    ["data pipelines", "data pipeline"]
+    ["data pipelines", "data pipeline"],
+    ...SCIENTIFIC_COMPUTING
   ],
   "gen-ai-engineer": [
     ["python"],
@@ -345,7 +369,8 @@ const SKILL_GROUPS = {
     ["tableau"],
     ["power bi"],
     ["etl"],
-    ["data pipelines", "data pipeline"]
+    ["data pipelines", "data pipeline"],
+    ...SCIENTIFIC_COMPUTING
   ]
 }; // end SKILL_GROUPS
 
