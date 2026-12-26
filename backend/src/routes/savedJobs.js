@@ -51,16 +51,19 @@ function scoreFields(body) {
 router.use(requireJobUser);
 
 router.get("/", async (req, res) => {
-  if (!validTrack(req.query.track)) {
+  const trackParam = req.query.track;
+
+  if (trackParam !== "all" && !validTrack(trackParam)) {
     return res.status(400).json({ error: "Invalid career track." });
   }
 
   try {
     const savedJobs = await SavedJob.find({
       ownerId: req.jobUser.id,
-      track: req.query.track
+      ...(trackParam === "all" ? {} : { track: trackParam })
     })
       .sort({ createdAt: -1 })
+      .limit(500)
       .lean();
 
     return res.json({ savedJobs });

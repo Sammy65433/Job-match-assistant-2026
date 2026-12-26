@@ -5,6 +5,7 @@ import rateLimit from "express-rate-limit";
 import CompanyProfile from "../models/CompanyProfile.js";
 import {
   generateApplicationAnswer,
+  generateCompanyRatings,
   generateInterviewAnswers,
   generateInterviewQuestions
 } from "../companyAssistant.js";
@@ -74,6 +75,19 @@ function publicProfile(profile) {
       model: value.interview?.model || "",
       generatedAt: value.interview?.generatedAt || null
     },
+    ratings: value.ratings
+      ? {
+          overall: value.ratings.overall ?? null,
+          recommendPercent: value.ratings.recommendPercent ?? null,
+          ceoApproval: value.ratings.ceoApproval ?? null,
+          categories: value.ratings.categories || {},
+          pros: Array.isArray(value.ratings.pros) ? value.ratings.pros : [],
+          cons: Array.isArray(value.ratings.cons) ? value.ratings.cons : [],
+          summary: value.ratings.summary || "",
+          model: value.ratings.model || "",
+          generatedAt: value.ratings.generatedAt || null
+        }
+      : null,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt
   };
@@ -353,6 +367,31 @@ router.post("/:id/interview-answers", aiLimiter, async (req, res) => {
     });
   } catch (error) {
     return serverError(res, "Interview answer generation failed", error);
+  } // end try/catch
+});
+
+router.post("/:id/ratings", aiLimiter, async (req, res) => {
+  try {
+    const profile = await findOwned(req.params.id, req.jobUser.id);
+
+    if (!profile) return notFound(res);
+
+    const { ratings, model } = await generateCompanyRatings(
+      profileFields(profile)
+    );
+
+    profile.ratings = {
+      ...ratings,
+      model,
+      generatedAt: new Date()
+    };
+    await profile.save();
+
+    return res.status(201).json({
+      ratings: publicProfile(profile).ratings
+    });
+  } catch (error) {
+    return serverError(res, "Ratings estimate failed", error);
   } // end try/catch
 });
 

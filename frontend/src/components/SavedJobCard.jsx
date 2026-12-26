@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { FileText, PenLine } from "lucide-react";
+import { Building2, FileText, PenLine } from "lucide-react";
 
 import { fitForScore, formatScore, parseSkills } from "../tracks.js";
 import FitExplainer from "./FitExplainer.jsx";
 import InterviewRounds from "./InterviewRounds.jsx";
 import JobInsights from "./JobInsights.jsx";
+import JobPayDetails from "./JobPayDetails.jsx";
+import JobQualifications from "./JobQualifications.jsx";
 import ResumeJobCheck from "../ResumeJobCheck.jsx";
 import { descriptionText } from "../descriptionText.js";
 import { roundsForJob } from "../interviews.js";
@@ -50,6 +52,8 @@ export default function SavedJobCard({
   onInterviewsChange,
   onWriteCoverLetter,
   onWriteResume,
+  onEditSkills,
+  onResearchCompany,
   onError
 }) {
   const text = descriptionText(job.description);
@@ -124,6 +128,8 @@ export default function SavedJobCard({
 
       {job.salary && <p className="job-salary">{job.salary}</p>}
 
+      <JobPayDetails job={job} />
+
       {storedFit && (
         <p className="fit-note">
           Score when saved: <strong>{formatScore(job.matchScore)}/10</strong>
@@ -132,6 +138,12 @@ export default function SavedJobCard({
           {job.missingSkills?.join(", ") || "none"}.
         </p>
       )}
+
+      <JobQualifications
+        matchedSkills={job.matchedSkills}
+        missingSkills={job.missingSkills}
+        onEditSkills={onEditSkills}
+      />
 
       <fieldset>
         <legend>Application status</legend>
@@ -335,6 +347,14 @@ export default function SavedJobCard({
         >
           <FileText size={17} aria-hidden="true" />
           Tailor resume
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onResearchCompany?.(job)}
+        >
+          <Building2 size={17} aria-hidden="true" />
+          Company info
         </button>
       </div>
 

@@ -947,6 +947,31 @@ export default function App() {
     }
   } // end updateInterviews
 
+  function editSkills() {
+    setPage("jobs");
+
+    // The skills textarea lives in the search form on the jobs page; wait for
+    // the view to render before scrolling to it.
+    window.setTimeout(() => {
+      const field = document.getElementById("skills");
+
+      if (!field) return;
+
+      field.scrollIntoView({ behavior: "smooth", block: "center" });
+      field.focus();
+    }, 80);
+  } // end editSkills
+
+  function researchCompany(job) {
+    setCompanyPrefill({
+      company: String(job?.company || "").trim().slice(0, 150),
+      jobTitle: String(job?.title || "").trim().slice(0, 150),
+      jobDescription: descriptionText(job?.description || "").slice(0, 15000),
+      notice: "Company info carried over from a job listing."
+    });
+    setPage("company");
+  } // end researchCompany
+
   function writeCoverLetter(job) {
     setHighlightJobKey(jobHighlightKey(job));
     setCoverPrefill({
@@ -1093,6 +1118,8 @@ export default function App() {
           onAddFoundJob={openPreviewFromBoard}
           onWriteCoverLetter={writeCoverLetter}
           onWriteResume={writeResumeBuilder}
+          onEditSkills={editSkills}
+          onResearchCompany={researchCompany}
           highlightJobKey={highlightJobKey}
           yearsText={yearsText}
           onYearsChange={(text) =>
@@ -1136,6 +1163,7 @@ export default function App() {
           onSubmit={previewCustomJob}
           onSave={saveJob}
           onEnrich={enrichJob}
+          onEditSkills={editSkills}
         />
       )}
 
@@ -1218,6 +1246,8 @@ export default function App() {
           onInterviewsChange={updateInterviews}
           onWriteCoverLetter={writeCoverLetter}
           onWriteResume={writeResumeBuilder}
+          onEditSkills={editSkills}
+          onResearchCompany={researchCompany}
           onError={setSavedJobsError}
           doneKeys={manualDoneIds}
         />

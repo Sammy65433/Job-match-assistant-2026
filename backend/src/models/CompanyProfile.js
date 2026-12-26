@@ -30,6 +30,27 @@ const interviewSchema = new Schema(
   { timestamps: true }
 );
 
+const ratingsSchema = new Schema(
+  {
+    overall: { type: Number, default: null, min: 0, max: 5 },
+    recommendPercent: { type: Number, default: null, min: 0, max: 100 },
+    ceoApproval: { type: Number, default: null, min: 0, max: 100 },
+    categories: {
+      careerOpportunities: { type: Number, default: null, min: 0, max: 5 },
+      compensation: { type: Number, default: null, min: 0, max: 5 },
+      culture: { type: Number, default: null, min: 0, max: 5 },
+      seniorManagement: { type: Number, default: null, min: 0, max: 5 },
+      workLifeBalance: { type: Number, default: null, min: 0, max: 5 }
+    },
+    pros: { type: [String], default: [] },
+    cons: { type: [String], default: [] },
+    summary: { type: String, default: "", trim: true, maxlength: 600 },
+    model: { type: String, default: "", trim: true, maxlength: 80 },
+    generatedAt: { type: Date, default: null }
+  },
+  { _id: false }
+);
+
 const companyProfileSchema = new mongoose.Schema(
   {
     ownerId: {
@@ -45,7 +66,8 @@ const companyProfileSchema = new mongoose.Schema(
     jobTitle: { type: String, default: "", trim: true, maxlength: 150 },
     jobDescription: { type: String, default: "", trim: true, maxlength: 15000 },
     answers: { type: [answerSchema], default: [] },
-    interview: { type: interviewSchema, default: () => ({}) }
+    interview: { type: interviewSchema, default: () => ({}) },
+    ratings: { type: ratingsSchema, default: () => ({}) }
   },
   { timestamps: true }
 );

@@ -39,6 +39,8 @@ export default function FindJobsView({
   onAddFoundJob,
   onWriteCoverLetter,
   onWriteResume,
+  onEditSkills,
+  onResearchCompany,
   highlightJobKey = "",
   yearsText = "",
   onYearsChange,
@@ -118,6 +120,8 @@ export default function FindJobsView({
           onJobScored={onJobScored}
           onWriteCoverLetter={onWriteCoverLetter}
           onWriteResume={onWriteResume}
+          onEditSkills={onEditSkills}
+          onResearchCompany={onResearchCompany}
           highlightJobKey={highlightJobKey}
           yearsText={yearsText}
           resumeText={resumeText}

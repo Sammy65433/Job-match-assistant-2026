@@ -75,21 +75,57 @@ function postedAt(job) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 } // end postedAt
 
-function salaryLabel(job) {
+const SALARY_PERIODS = {
+  HOUR: "hourly",
+  DAY: "daily",
+  WEEK: "weekly",
+  MONTH: "monthly",
+  YEAR: "yearly"
+};
+
+const SALARY_PERIOD_SUFFIX = {
+  hourly: "/hr",
+  daily: "/day",
+  weekly: "/wk",
+  monthly: "/mo",
+  yearly: "/yr"
+};
+
+function salaryPeriod(job) {
+  const raw = String(job?.job_salary_period || "").toUpperCase();
+  return SALARY_PERIODS[raw] || "";
+} // end salaryPeriod
+
+function salaryCurrency(job) {
+  const raw = String(job?.job_salary_currency || "").toUpperCase();
+  return /^[A-Z]{3}$/.test(raw) ? raw : "";
+} // end salaryCurrency
+
+function salaryAmounts(job) {
   const min = Number(job?.job_min_salary);
   const max = Number(job?.job_max_salary);
 
-  if (Number.isFinite(min) && Number.isFinite(max) && min > 0 && max > 0) {
-    return `$${min.toLocaleString()}–$${max.toLocaleString()}`;
+  return {
+    min: Number.isFinite(min) && min > 0 ? min : null,
+    max: Number.isFinite(max) && max > 0 ? max : null
+  };
+} // end salaryAmounts
+
+function salaryLabel(job) {
+  const { min, max } = salaryAmounts(job);
+  const suffix = SALARY_PERIOD_SUFFIX[salaryPeriod(job)] || "";
+
+  if (min !== null && max !== null) {
+    return `$${min.toLocaleString()}–$${max.toLocaleString()}${suffix}`;
   } // end if range
 
-  const single = Number.isFinite(min) && min > 0 ? min : max;
-  return Number.isFinite(single) && single > 0
-    ? `From $${single.toLocaleString()}`
-    : "";
+  const single = min ?? max;
+  return single !== null ? `From $${single.toLocaleString()}${suffix}` : "";
 } // end salaryLabel
 
 function normalize(job) {
+  const amounts = salaryAmounts(job);
+
   return {
     id: `jsearch-${job.job_id || job.job_apply_link || job.job_title}`,
     title: repairText(job.job_title || ""),
@@ -104,6 +140,10 @@ function normalize(job) {
     description: stripHtml(repairText(job.job_description || "")),
     postedAt: postedAt(job),
     salary: salaryLabel(job),
+    salaryMin: amounts.min,
+    salaryMax: amounts.max,
+    salaryPeriod: salaryPeriod(job),
+    salaryCurrency: salaryCurrency(job),
     url:
       typeof job.job_apply_link === "string" &&
       /^https:\/\//i.test(job.job_apply_link)

@@ -16,6 +16,8 @@ import JobLoading from "./components/JobLoading.jsx";
 import FitExplainer from "./components/FitExplainer.jsx";
 import PasteScoreBox from "./components/PasteScoreBox.jsx";
 import JobInsights from "./components/JobInsights.jsx";
+import JobPayDetails from "./components/JobPayDetails.jsx";
+import JobQualifications from "./components/JobQualifications.jsx";
 import CompanyJobs from "./components/CompanyJobs.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
@@ -244,6 +246,8 @@ function JobCard({
   onJobScored,
   onWriteCoverLetter,
   onWriteResume,
+  onEditSkills,
+  onResearchCompany,
   yearsText = "",
   resumeText,
   skillText,
@@ -386,6 +390,8 @@ function JobCard({
 
           {job.salary && <p className="job-salary">{job.salary}</p>}
 
+          <JobPayDetails job={job} />
+
           {job.level === "entry-level" && <p className="job-level">New grad / junior / intern</p>}
 
           {Array.isArray(job.industries) && job.industries.length > 0 && (
@@ -417,6 +423,12 @@ function JobCard({
       {job.relevance && job.description && <p className="fit-note">{job.description}</p>}
 
       <MatchLine job={job} />
+
+      <JobQualifications
+        matchedSkills={job.matchedSkills}
+        missingSkills={job.missingSkills}
+        onEditSkills={onEditSkills}
+      />
 
       {typeof job.experienceRequired === "number" && (
         <p className="fit-note">
@@ -520,6 +532,14 @@ function JobCard({
           onClick={() => onShowSimilar?.(job)}
         >
           Similar jobs
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onResearchCompany?.(job)}
+        >
+          <Building2 size={15} aria-hidden="true" />
+          Company info
         </button>
         <button
           type="button"
@@ -690,6 +710,8 @@ export default function JobResults({
   onJobScored,
   onWriteCoverLetter,
   onWriteResume,
+  onEditSkills,
+  onResearchCompany,
   highlightJobKey = "",
   yearsText = "",
   onSave,
@@ -886,6 +908,8 @@ export default function JobResults({
                         onJobScored={onJobScored}
                         onWriteCoverLetter={onWriteCoverLetter}
                         onWriteResume={onWriteResume}
+                        onEditSkills={onEditSkills}
+                        onResearchCompany={onResearchCompany}
                         yearsText={yearsText}
                         onSave={onSave}
                         onApply={onApply}

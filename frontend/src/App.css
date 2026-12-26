@@ -1750,3 +1750,316 @@
   text-decoration-color: #d64545;
   text-decoration-thickness: 2px;
 }
+
+/* ---------- Qualifications / pay details / company ratings panels ---------- */
+
+.page .qualifications-box,
+.page .pay-details,
+.page .ratings-panel {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fbfaff;
+}
+
+.page .qualifications-box h4,
+.page .pay-details h4,
+.page .ratings-head h4 {
+  margin: 0;
+  color: #2d1f45;
+  font-size: 0.95rem;
+}
+
+.page .qual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.page .qual-head .secondary {
+  padding: 4px 12px;
+  font-size: 0.78rem;
+}
+
+.page .qual-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page .qual-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.page .qual-check {
+  color: #1e6f50;
+  font-weight: 800;
+}
+
+.page .qual-mark {
+  color: #a34b32;
+  font-weight: 800;
+}
+
+.page .qual-sub {
+  margin: 12px 0 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #a34b32;
+}
+
+.page .pay-details .pay-line {
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+  color: #333;
+}
+
+.page .pay-details .pay-range {
+  margin: 8px 0;
+  font-size: 1.05rem;
+  color: #2d1f45;
+}
+
+.page .pay-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 10px 0 0;
+}
+
+.page .pay-facts > div {
+  display: grid;
+  gap: 2px;
+}
+
+.page .pay-facts dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.page .pay-facts dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2d1f45;
+}
+
+.page .pay-estimate {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Company ratings ---------- */
+
+.page .ratings-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.page .ratings-head h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page .ratings-estimate {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3edfb;
+  border: 1px solid #d9c8f0;
+  color: var(--brand);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.page .ratings-head .ratings-refresh {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
+.page .ratings-summary-grid {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.page .ratings-score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.page .ratings-score strong {
+  color: #2d1f45;
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.page .ratings-score span {
+  color: #66706f;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.page .ratings-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+}
+
+.page .ratings-facts > div {
+  display: grid;
+  gap: 2px;
+}
+
+.page .ratings-facts dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.page .ratings-facts dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #2d1f45;
+}
+
+.page .ratings-cats {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.page .ratings-cat {
+  display: grid;
+  grid-template-columns: 160px 44px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.page .ratings-cat-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.page .ratings-cat-score {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #2d1f45;
+  text-align: right;
+}
+
+.page .ratings-cat-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #ece7f4;
+  overflow: hidden;
+}
+
+.page .ratings-cat-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--brand), #b9a3d8);
+}
+
+.page .ratings-pros-cons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 10px;
+}
+
+.page .ratings-pros-cons h5 {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1e6f50;
+}
+
+.page .ratings-pros-cons > div:last-child h5 {
+  color: #a34b32;
+}
+
+.page .ratings-pros-cons ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.page .ratings-pros-cons li {
+  font-size: 0.88rem;
+  color: #444;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .page .ratings-cat {
+    grid-template-columns: 1fr 44px;
+  }
+
+  .page .ratings-cat-bar {
+    grid-column: 1 / -1;
+  }
+}
+
+.page .app-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 34rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border, #d0d5dd);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+}
+
+.page .app-search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.6rem 0;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+
+.page .app-search-results {
+  margin-top: 1rem;
+}
+
+.page .app-search-results h3 {
+  margin: 0 0 0.25rem;
+}

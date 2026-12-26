@@ -4,6 +4,7 @@ import { Building2, Copy, Download, PenLine, Printer, Trash2 } from "lucide-reac
 import { DEFAULT_PROFILE } from "../profileDefaults.js";
 import { faviconUrl } from "../favicon.js";
 import { starterTextFor } from "../resumeStarters.js";
+import CompanyRatings from "./CompanyRatings.jsx";
 
 function escapeHtml(value) {
   return String(value)
@@ -94,6 +95,8 @@ export default function CompanyView({
   const [answer, setAnswer] = useState("");
   const [answers, setAnswers] = useState([]);
   const [interview, setInterview] = useState(null);
+  const [ratings, setRatings] = useState(null);
+  const [generatingRatings, setGeneratingRatings] = useState(false);
   const [interviewQuestionsInput, setInterviewQuestionsInput] = useState("");
   const [interviewQuestionsInputKey, setInterviewQuestionsInputKey] =
     useState("");
@@ -241,6 +244,7 @@ export default function CompanyView({
     setJobDescription(item.jobDescription || "");
     setAnswers(Array.isArray(item.answers) ? item.answers : []);
     setInterview(item.interview || null);
+    setRatings(item.ratings || null);
     setAnswer("");
     setQuestion("");
     clearMessages();
@@ -255,6 +259,7 @@ export default function CompanyView({
     setJobDescription("");
     setAnswers([]);
     setInterview(null);
+    setRatings(null);
     setAnswer("");
     setQuestion("");
     clearMessages();
@@ -497,6 +502,40 @@ export default function CompanyView({
       setGeneratingAnswer(false);
     } // end try/catch
   } // end generateAnswer
+
+  async function generateRatings() {
+    if (!company.trim()) {
+      setError("Enter a company name first.");
+      return;
+    } // end if missing company
+
+    clearMessages();
+    setGeneratingRatings(true);
+
+    try {
+      const saved = await persist();
+      const data = await requestRef.current(
+        `/api/companies/${encodeURIComponent(saved._id)}/ratings`,
+        { method: "POST" }
+      );
+
+      setRatings(data.ratings || null);
+      setProfiles((current) =>
+        current.map((item) =>
+          item._id === saved._id
+            ? { ...item, ratings: data.ratings || null }
+            : item
+        )
+      );
+      setNotice(
+        "Ratings estimate generated — it is an AI estimate, not live review data."
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setGeneratingRatings(false);
+    } // end try/catch
+  } // end generateRatings
 
   async function generateInterview() {
     clearMessages();
@@ -1052,6 +1091,22 @@ export default function CompanyView({
           </div>
         )}
       </form>
+
+      <section className="company-section">
+        <h3>Ratings &amp; reviews</h3>
+        <p>
+          An AI-estimated reputation summary for this company — overall score,
+          category ratings, and common pros and cons. It is not live
+          review-site data, so verify on Glassdoor or Indeed before relying on
+          it.
+        </p>
+
+        <CompanyRatings
+          ratings={ratings}
+          loading={generatingRatings}
+          onGenerate={generateRatings}
+        />
+      </section>
 
       <form onSubmit={generateAnswer} className="company-section">
         <h3>Application questions</h3>

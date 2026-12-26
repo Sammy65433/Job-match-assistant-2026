@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ClipboardPaste } from "lucide-react";
 import FitExplainer from "./FitExplainer.jsx";
+import JobQualifications from "./JobQualifications.jsx";
 import { fitForScore, formatScore } from "../tracks.js";
 import { parsePastedListing } from "../listingPaste.js";
 
@@ -32,7 +33,8 @@ export default function PreviewJobView({
   onAppliedChange,
   onSubmit,
   onSave,
-  onEnrich
+  onEnrich,
+  onEditSkills
 }) {
   const fit = customMatch ? fitForScore(customMatch.score) : null;
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -368,10 +370,11 @@ export default function PreviewJobView({
           ) : (
             <p>Add at least one required skill to get a fit score.</p>
           )}
-          <p>
-            <strong>Missing:</strong>{" "}
-            {customMatch.missingSkills.join(", ") || "None"}
-          </p>
+          <JobQualifications
+            matchedSkills={customMatch.matchedSkills}
+            missingSkills={customMatch.missingSkills}
+            onEditSkills={onEditSkills}
+          />
 
           <FitExplainer
             track={track}

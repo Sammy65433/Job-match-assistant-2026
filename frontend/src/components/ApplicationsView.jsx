@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, ClipboardList, ExternalLink } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, ClipboardList, ExternalLink, Search } from "lucide-react";
 
 import SavedJobCard from "./SavedJobCard.jsx";
 import { TRACKS } from "../tracks.js";
@@ -44,6 +44,28 @@ function formatDate(value) {
     : "—";
 } // end formatDate
 
+function jobSearchText(job) {
+  return [
+    job.title,
+    job.company,
+    job.description,
+    Array.isArray(job.requiredSkills) ? job.requiredSkills.join(" ") : "",
+    Array.isArray(job.matchedSkills) ? job.matchedSkills.join(" ") : "",
+    job.source,
+    job.salary,
+    job.summary,
+    TRACKS[job.track]?.label || job.track || ""
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+} // end jobSearchText
+
+function matchesQuery(job, tokens) {
+  const text = jobSearchText(job);
+  return tokens.every((token) => text.includes(token));
+} // end matchesQuery
+
 export default function ApplicationsView({
   track,
   savedJobs,
@@ -56,11 +78,61 @@ export default function ApplicationsView({
   onInterviewsChange,
   onWriteCoverLetter,
   onWriteResume,
+  onEditSkills,
+  onResearchCompany,
   onError,
   doneKeys
 }) {
   const [stageFilter, setStageFilter] = useState("all");
   const [expandedId, setExpandedId] = useState(null);
+  const [query, setQuery] = useState("");
+  const [allJobs, setAllJobs] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+
+  const searching = query.trim().length >= 2;
+  const requestRef = useRef(request);
+  requestRef.current = request;
+
+  useEffect(() => {
+    if (!searching) return;
+
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      setSearchLoading(true);
+      setSearchError("");
+
+      try {
+        const data = await requestRef.current("/api/saved-jobs?track=all");
+
+        if (active) {
+          setAllJobs(Array.isArray(data.savedJobs) ? data.savedJobs : []);
+        }
+      } catch (err) {
+        if (active) setSearchError(err.message);
+      } finally {
+        if (active) setSearchLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [searching]);
+
+  const searchResults = useMemo(() => {
+    if (!searching || !allJobs) return [];
+
+    const tokens = query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 8);
+
+    return allJobs.filter((job) => matchesQuery(job, tokens));
+  }, [searching, allJobs, query]);
 
   const counts = useMemo(() => {
     const totals = {};
@@ -104,16 +176,97 @@ export default function ApplicationsView({
         </p>
       )}
 
-      {loading && <p>Loading applications...</p>}
+      <div className="app-search">
+        <Search size={16} aria-hidden="true" />
+        <input
+          id="applications-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search every job you've saved — any career track, title, company, skill, or pay"
+          aria-label="Search all saved jobs"
+        />
+      </div>
 
-      {!loading && !error && savedJobs.length === 0 && (
+      {searching && (
+        <section aria-label="Search results" className="app-search-results">
+          <h3>
+            Search results
+            {allJobs ? ` (${searchResults.length} of ${allJobs.length})` : ""}
+          </h3>
+          <p className="fit-note">
+            Searching all career tracks — title, company, description, skills,
+            source, and pay.
+          </p>
+
+          {searchLoading && <p>Searching your saved jobs...</p>}
+          {searchError && (
+            <p role="alert" className="error">
+              {searchError}
+            </p>
+          )}
+
+          {!searchLoading && !searchError && allJobs && searchResults.length === 0 && (
+            <p>No saved jobs match “{query.trim()}”.</p>
+          )}
+
+          {!searchLoading && searchResults.length > 0 && (
+            <table className="applications-table">
+              <thead>
+                <tr>
+                  <th aria-label="Expand" />
+                  <th>Job</th>
+                  <th>Company</th>
+                  <th>Track</th>
+                  <th>Source</th>
+                  <th>Pay</th>
+                  <th>Stage</th>
+                  <th>Date applied</th>
+                  <th>Link</th>
+                </tr>
+              </thead>
+              <tbody>
+                {searchResults.map((job) => (
+                  <ApplicationRows
+                    key={job._id}
+                    job={job}
+                    expanded={expandedId === job._id}
+                    track={job.track || track}
+                    resumeText={resumeText}
+                    skillText={skillText}
+                    request={request}
+                    onStatusChange={onStatusChange}
+                    onInterviewsChange={onInterviewsChange}
+                    onWriteCoverLetter={onWriteCoverLetter}
+                    onWriteResume={onWriteResume}
+                    onEditSkills={onEditSkills}
+                    onResearchCompany={onResearchCompany}
+                    onError={onError}
+                    onToggle={() =>
+                      setExpandedId((current) =>
+                        current === job._id ? null : job._id
+                      )
+                    }
+                    doneMarked={isDoneMarked(job, doneKeys)}
+                    showTrack
+                  />
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+
+      {!searching && loading && <p>Loading applications...</p>}
+
+      {!searching && !loading && !error && savedJobs.length === 0 && (
         <p>
           No applications yet. Save a listing or mark one done and it will show
           up here.
         </p>
       )}
 
-      {savedJobs.length > 0 && (
+      {!searching && savedJobs.length > 0 && (
         <>
           <div className="filter-actions" role="group" aria-label="Filter by stage">
             <button
@@ -170,6 +323,8 @@ export default function ApplicationsView({
                       onInterviewsChange={onInterviewsChange}
                       onWriteCoverLetter={onWriteCoverLetter}
                       onWriteResume={onWriteResume}
+                      onEditSkills={onEditSkills}
+                      onResearchCompany={onResearchCompany}
                       onError={onError}
                       onToggle={() => toggleExpanded(job._id)}
                       doneMarked={isDoneMarked(job, doneKeys)}
@@ -202,9 +357,12 @@ function ApplicationRows({
   onInterviewsChange,
   onWriteCoverLetter,
   onWriteResume,
+  onEditSkills,
+  onResearchCompany,
   onError,
   onToggle,
-  doneMarked
+  doneMarked,
+  showTrack = false
 }) {
   return (
     <>
@@ -228,6 +386,7 @@ function ApplicationRows({
           <strong>{job.title}</strong>
         </td>
         <td>{job.company || "—"}</td>
+        {showTrack && <td>{TRACKS[job.track]?.label || job.track || "—"}</td>}
         <td>{job.source || "—"}</td>
         <td className="app-pay">{job.salary || "—"}</td>
         <td>
@@ -271,7 +430,7 @@ function ApplicationRows({
       </tr>
       {expanded && (
         <tr className="app-detail-row">
-          <td colSpan={10}>
+          <td colSpan={showTrack ? 9 : 10}>
             <SavedJobCard
               job={job}
               track={track}
@@ -282,6 +441,8 @@ function ApplicationRows({
               onInterviewsChange={onInterviewsChange}
               onWriteCoverLetter={onWriteCoverLetter}
               onWriteResume={onWriteResume}
+              onEditSkills={onEditSkills}
+              onResearchCompany={onResearchCompany}
               onError={onError}
             />
           </td>
