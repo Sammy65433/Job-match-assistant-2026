@@ -14,6 +14,7 @@ import fitExplainerRoutes from "./routes/fitExplainer.js";
 import jobInsightsRoutes from "./routes/jobInsights.js";
 import companyRoutes from "./routes/companies.js";
 import jobImportRoutes from "./routes/jobImport.js";
+import libraryAnswerRoutes from "./routes/libraryAnswers.js";
 
 export function createApp() {
   const app = express();
@@ -76,6 +77,7 @@ export function createApp() {
   app.use("/api/job-insights", jobInsightsRoutes);
   app.use("/api/companies", companyRoutes);
   app.use("/api/job-import", jobImportRoutes);
+  app.use("/api/library-answers", libraryAnswerRoutes);
 
   app.use((error, _req, res, _next) => {
     if (error.message === "Origin not allowed.") {

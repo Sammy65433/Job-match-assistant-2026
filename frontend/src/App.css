@@ -2382,3 +2382,166 @@
     align-items: flex-start;
   }
 }
+
+/* ---------- Answer library ---------- */
+.page .answer-library .library-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.75rem 0 1rem;
+  flex-wrap: wrap;
+}
+
+.page .answer-library .library-search {
+  margin: 0;
+}
+
+.page .answer-library .library-count {
+  font-size: 0.82rem;
+  color: #8a8394;
+}
+
+.page .answer-library .library-group {
+  margin-bottom: 1.25rem;
+}
+
+.page .answer-library .library-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.page .answer-library .library-group-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #ece7f3;
+  color: #6b6478;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.page .answer-library .library-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.page .answer-library .library-list > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e6e1ec;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.page .answer-library .library-item-main {
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.page .answer-library .library-item-main strong {
+  font-size: 0.92rem;
+}
+
+.page .answer-library .library-item-main p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #3f3a46;
+  white-space: pre-wrap;
+}
+
+.page .answer-library .library-item-main small {
+  color: #8a8394;
+}
+
+.page .answer-library .library-item-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex: none;
+}
+
+.page .answer-library .library-item-actions button {
+  padding: 0.35rem 0.5rem;
+}
+
+.page .answer-library .library-editing {
+  display: block;
+  border-color: var(--brand, #6e46ae);
+}
+
+.page .answer-library .library-editing form {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.page .answer-library .library-form,
+.page .answer-library .library-editing form {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid #e6e1ec;
+  border-radius: 12px;
+  background: #faf8fc;
+}
+
+.page .answer-library .library-form-row {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 0.75rem;
+}
+
+.page .answer-library label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #3f3a46;
+}
+
+.page .answer-library input,
+.page .answer-library select,
+.page .answer-library textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #d8dfde;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+}
+
+.page .answer-library textarea {
+  resize: vertical;
+}
+
+.page .answer-library .library-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.page .answer-library .library-form-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .page .answer-library .library-form-row {
+    grid-template-columns: 1fr;
+  }
+}

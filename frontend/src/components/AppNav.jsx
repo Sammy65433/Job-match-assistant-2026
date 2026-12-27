@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Building2,
   ClipboardList,
   ClipboardPaste,
@@ -31,7 +32,8 @@ const GROUPS = [
     items: [
       ["resume", "Resume evidence", FileCheck2],
       ["cover", "Cover letter", PenLine],
-      ["builder", "Resume builder", FileText]
+      ["builder", "Resume builder", FileText],
+      ["library", "Answer library", BookOpen]
     ]
   },
   {

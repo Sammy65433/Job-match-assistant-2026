@@ -7,6 +7,7 @@ import ResumeComparison from "./ResumeComparison.jsx";
 import LoginPage from "./LoginPage.jsx";
 import { apiRequest } from "./api.js";
 import { descriptionText } from "./descriptionText.js";
+import AnswerLibraryView from "./components/AnswerLibraryView.jsx";
 import ApplicationsView from "./components/ApplicationsView.jsx";
 import AppSidebar from "./components/AppSidebar.jsx";
 import CompanyView from "./components/CompanyView.jsx";
@@ -621,6 +622,7 @@ export default function App() {
       path.startsWith("/api/fit-explainer") ||
       path.startsWith("/api/job-insights") ||
       path.startsWith("/api/job-import") ||
+      path.startsWith("/api/library-answers") ||
       path.startsWith("/api/companies") ||
       path.startsWith("/api/matches/");
 
@@ -1287,6 +1289,10 @@ export default function App() {
           onPrefillApplied={() => setCompanyPrefill(null)}
           onBackToCover={backToCoverFromCompany}
         />
+      )}
+
+      {page === "library" && (
+        <AnswerLibraryView request={request} />
       )}
 
       {page === "applications" && (
