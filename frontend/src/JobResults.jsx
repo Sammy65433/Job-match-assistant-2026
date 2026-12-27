@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BellRing,
   BriefcaseBusiness,
@@ -20,6 +20,11 @@ import JobPayDetails from "./components/JobPayDetails.jsx";
 import JobQualifications from "./components/JobQualifications.jsx";
 import JobFacts from "./components/JobFacts.jsx";
 import JobComparison from "./components/JobComparison.jsx";
+import {
+  employmentTypeLabel,
+  seniorityLabel,
+  workModeLabel
+} from "./jobFields.js";
 import CompanyJobs from "./components/CompanyJobs.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
@@ -638,12 +643,58 @@ const SAVED_STAGE_LABELS = {
   rejected: "Not selected"
 };
 
-function JobRow(props) {
-  const { job, doneReasonsByListing, savedStatusByKey, manualDoneIds, offlineIds, skipRecords, highlighted = false } = props;
+
+function feedSkillChips(skills, tone, limit, onToggleSkill) {
+  const list = skillPreview(skills, limit);
+
+  return (
+    <>
+      {list.shown.map((skill) => (
+        <MatchChip
+          key={skill}
+          skill={skill}
+          tone={tone}
+          onToggleSkill={onToggleSkill}
+        />
+      ))}
+      {list.extra > 0 && (
+        <span className="skill-chip more">+{list.extra} more</span>
+      )}
+    </>
+  );
+} // end feedSkillChips
+
+function FeedJobCard(props) {
+  const {
+    job,
+    track,
+    mode,
+    doneReasonsByListing,
+    savedStatusByKey,
+    manualDoneIds,
+    offlineIds,
+    skipRecords,
+    canMarkDone,
+    onToggleDone,
+    onToggleOffline,
+    onSkipJob,
+    onSave,
+    onApply,
+    onShowSimilar,
+    onJobScored,
+    onWriteCoverLetter,
+    onWriteResume,
+    onEditSkills,
+    onResearchCompany,
+    onToggleSkill,
+    highlighted = false
+  } = props;
+
   const info = jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords);
   const savedStage = savedStatusByKey?.get(info.key) || "";
   const postInfo = postedDateInfo(job);
   const age = ageLabel(job);
+  const logo = jobLogo(job);
   const [expanded, setExpanded] = useState(highlighted);
   const rowRef = useRef(null);
 
@@ -653,77 +704,166 @@ function JobRow(props) {
     }
   }, [highlighted]);
 
+  const matchedTotal = Array.isArray(job.matchedSkills) ? job.matchedSkills.length : 0;
+  const missingTotal = Array.isArray(job.missingSkills) ? job.missingSkills.length : 0;
+  const modeLabel = workModeLabel(job, mode);
+  const typeLabel = employmentTypeLabel(job);
+  const levelLabel = seniorityLabel(job);
+  const fit = fitForScore(job.matchScore);
+
   return (
-    <>
-      <tr ref={rowRef} className={`status-row-${info.status}${expanded ? " app-row-open" : ""}${highlighted ? " app-row-highlight" : ""}`}>
-        <td>
-          <button
-            type="button"
-            className="secondary app-expand"
-            onClick={() => setExpanded((current) => !current)}
-            aria-expanded={expanded}
-            aria-label={expanded ? `Hide details for ${job.title}` : `Show details for ${job.title}`}
-          >
-            {expanded ? "Hide" : "Details"}
-          </button>
-        </td>
-        <td>
-          <strong>{job.title}</strong>
-          <span className="app-sub">
-            {job.company || "Company not listed"}
-            {job.location ? ` · ${job.location}` : ""}
+    <article
+      ref={rowRef}
+      className={`feed-card${info.marked ? " feed-marked" : ""}${highlighted ? " feed-highlight" : ""}`}
+    >
+      <div className="feed-badges">
+        {postInfo.isNew && !info.lookedAt && !info.isDone && (
+          <span className="new-badge">New!</span>
+        )}
+        {info.isDone && <span className="job-pill done-pill">✓ Applied / done</span>}
+        {info.isOffline && <span className="job-pill">Offline</span>}
+        {info.skipReason && <span className="job-pill skip-pill">Not applying</span>}
+        {info.lookedAt && !info.isDone && !info.isOffline && (
+          <span className="job-pill looked-at">Looked at</span>
+        )}
+        {savedStage && (
+          <span className={`status-pill status-${savedStage}`}>
+            {SAVED_STAGE_LABELS[savedStage] || savedStage}
           </span>
-        </td>
-        <td>{job.source || "—"}</td>
-        <td>{age || postInfo.label || "—"}</td>
-        <td className="app-pay">{job.salary || "—"}</td>
-        <td>
-          {hasScore(job) ? (
-            <span className={`match-pill match-${fitForScore(job.matchScore)?.tone || "neutral"}`}>
-              {formatScore(job.matchScore)}/10
-            </span>
+        )}
+        {hasScore(job) && fit && (
+          <span className={`match-pill match-${fit.tone}`}>
+            {formatScore(job.matchScore)}/10
+          </span>
+        )}
+      </div>
+
+      <div className="feed-head">
+        <div className="job-brand" aria-hidden="true">
+          {logo ? (
+            <img src={logo} alt="" className="company-logo" loading="lazy" />
           ) : (
-            <span className="match-pill match-neutral">NR</span>
-          )}
-        </td>
-        <td>
-          <span className={`status-pill status-${info.status}`}>{info.statusLabel}</span>
-          {savedStage && (
-            <span className={`status-pill status-${savedStage}`}>
-              {SAVED_STAGE_LABELS[savedStage] || savedStage}
+            <span className="company-initial">
+              {companyInitial(job.company)}
             </span>
           )}
-          {info.isDone && info.doneReasons.length > 0 && (
-            <span className="app-sub">{info.doneReasons.join(" · ")}</span>
-          )}
-          {info.skipReason && <span className="app-sub">{info.skipReason}</span>}
-        </td>
-        <td>
-          {job.url ? (
-            <a
-              className="apply-link"
-              href={job.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Apply for ${job.title}`}
-            >
-              Apply <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          ) : (
-            "—"
-          )}
-        </td>
-      </tr>
-      {expanded && (
-        <tr className="app-detail-row">
-          <td colSpan={8}>
-            <JobCard {...props} forceExpanded />
-          </td>
-        </tr>
+        </div>
+        <div className="feed-company">
+          <strong>{job.company || "Company not listed"}</strong>
+          <span>
+            {[job.source, job.industries?.length
+              ? job.industries.map((item) => INDUSTRIES[item] || item).join(", ")
+              : ""].filter(Boolean).join(" · ")}
+          </span>
+        </div>
+      </div>
+
+      <h3 className="feed-title">{job.title}</h3>
+
+      <div className="feed-pills">
+        {job.salary && <span className="feed-pill pay">{job.salary}</span>}
+        <span className="feed-pill">
+          {job.location || "Location not specified"}
+        </span>
+        {modeLabel && <span className="feed-pill">{modeLabel}</span>}
+        <span className="feed-pill">{levelLabel}</span>
+        {typeLabel && <span className="feed-pill">{typeLabel}</span>}
+        {(age || postInfo.label) && (
+          <span className="feed-pill muted">{age || postInfo.label}</span>
+        )}
+      </div>
+
+      {(matchedTotal > 0 || missingTotal > 0) && (
+        <div className="feed-skills">
+          <span className="feed-skills-label">Skills</span>
+          <div className="skill-chips">
+            {feedSkillChips(job.matchedSkills, "meets", 5, onToggleSkill)}
+            {feedSkillChips(job.missingSkills, "missing", 4, onToggleSkill)}
+          </div>
+        </div>
       )}
-    </>
+
+      <JobComparison job={job} mode={mode} />
+
+      <div className="feed-actions">
+        <SkipJobControls
+          job={job}
+          reason={info.skipReason}
+          canMarkDone={canMarkDone}
+          onSkipJob={onSkipJob}
+        />
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onToggleDone?.(job)}
+          disabled={!canMarkDone}
+          title={canMarkDone ? "" : "Sign in to save this marker"}
+        >
+          {info.manuallyDone ? "Undo done" : "Mark done"}
+        </button>
+        <SaveListingButton
+          job={job}
+          track={track}
+          onSave={onSave}
+          onApply={onApply}
+        />
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => setExpanded((current) => !current)}
+          aria-expanded={expanded}
+        >
+          {expanded ? "Hide details" : "Details"}
+        </button>
+      </div>
+
+      {expanded && (
+        <div className="feed-detail">
+          <JobCard {...props} forceExpanded />
+        </div>
+      )}
+    </article>
   );
-} // end JobRow
+} // end FeedJobCard
+
+const FEED_PAGE_SIZE = 20;
+
+function feedSearchText(job) {
+  return [
+    job.title,
+    job.company,
+    job.location,
+    job.salary,
+    job.source,
+    Array.isArray(job.matchedSkills) ? job.matchedSkills.join(" ") : "",
+    Array.isArray(job.missingSkills) ? job.missingSkills.join(" ") : "",
+    String(job.description || "").slice(0, 3000)
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+} // end feedSearchText
+
+function feedMatches(job, tokens) {
+  const text = feedSearchText(job);
+  return tokens.every((token) => text.includes(token));
+} // end feedMatches
+
+function postedTime(job) {
+  const raw =
+    job?.postedAt ||
+    job?.publishedAt ||
+    job?.postedDate ||
+    job?.publicationDate ||
+    job?.date ||
+    job?.createdAt;
+  const time = Date.parse(raw || "");
+  return Number.isFinite(time) ? time : 0;
+} // end postedTime
+
+function byNewest(list) {
+  return [...list].sort((a, b) => postedTime(b) - postedTime(a));
+} // end byNewest
 
 export default function JobResults({
   track,
@@ -762,6 +902,21 @@ export default function JobResults({
   const [newOnly, setNewOnly] = useState(false);
   const [atsOnly, setAtsOnly] = useState(false);
   const [hideMarked, setHideMarked] = useState(false);
+  const [query, setQuery] = useState("");
+  const [sortMode, setSortMode] = useState("match");
+  const [pageCount, setPageCount] = useState(1);
+
+  const tokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 8);
+
+  useEffect(() => {
+    setPageCount(1);
+  }, [jobs, query, newOnly, atsOnly, hideMarked, sortMode]);
+
   const recentJobs = jobs.filter((job) => postedDateInfo(job).isNew);
   const atsJobs = jobs.filter((job) => ATS_SOURCES.has(job.source));
   const visibleJobs = jobs.filter((job) => {
@@ -778,8 +933,14 @@ export default function JobResults({
       if (marked) return false;
     } // end if hideMarked
 
+    if (tokens.length && !feedMatches(job, tokens)) return false;
+
     return true;
   });
+
+  const totalVisible = visibleJobs.length;
+  const shownCount = Math.min(totalVisible, FEED_PAGE_SIZE * pageCount);
+  const hasMore = shownCount < totalVisible;
 
   const strongMatches = byScore(
     visibleJobs.filter(
@@ -814,6 +975,19 @@ export default function JobResults({
           }
         ];
 
+  const sortedSections = sections.map((section) => ({
+    ...section,
+    jobs:
+      sortMode === "newest" ? byNewest(section.jobs) : byScore(section.jobs)
+  }));
+
+  let remaining = shownCount;
+  const pagedSections = sortedSections.map((section) => {
+    const pageJobs = section.jobs.slice(0, Math.max(0, remaining));
+    remaining -= pageJobs.length;
+    return { ...section, jobs: pageJobs };
+  });
+
   return (
     <section aria-label="Job listings">
       <div className="results-header">
@@ -842,30 +1016,55 @@ export default function JobResults({
             {recentJobs.length} new in last 7 days · {atsJobs.length} ATS/company-board listing{atsJobs.length === 1 ? "" : "s"}.
             Undated listings are not labeled new.
           </p>
-          <div className="filter-actions">
-            <button
-              type="button"
-              aria-pressed={newOnly}
-              onClick={() => setNewOnly((current) => !current)}
-            >
-              {newOnly ? "Show all dates" : "Show new only"}
-            </button>
-            <button
-              type="button"
-              aria-pressed={atsOnly}
-              onClick={() => setAtsOnly((current) => !current)}
-              title="Shows listings from known ATS/company-board sources (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Teamtailor, Recruitee)."
-            >
-              {atsOnly ? "Show all sources" : "ATS / company boards only"}
-            </button>
-            <button
-              type="button"
-              aria-pressed={hideMarked}
-              onClick={() => setHideMarked((current) => !current)}
-              title="Hides listings you marked done, offline, or not applying."
-            >
-              {hideMarked ? "Show marked" : "Hide marked"}
-            </button>
+          <div className="feed-toolbar">
+            <div className="app-search feed-search">
+              <input
+                type="search"
+                placeholder="Search title, skill or company"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label="Search jobs"
+              />
+            </div>
+            <div className="filter-actions">
+              <button
+                type="button"
+                aria-pressed={sortMode === "match"}
+                onClick={() => setSortMode("match")}
+              >
+                Best match
+              </button>
+              <button
+                type="button"
+                aria-pressed={sortMode === "newest"}
+                onClick={() => setSortMode("newest")}
+              >
+                Newest
+              </button>
+              <button
+                type="button"
+                aria-pressed={newOnly}
+                onClick={() => setNewOnly((current) => !current)}
+              >
+                {newOnly ? "Show all dates" : "New only"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={atsOnly}
+                onClick={() => setAtsOnly((current) => !current)}
+                title="Shows listings from known ATS/company-board sources (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Teamtailor, Recruitee)."
+              >
+                {atsOnly ? "All sources" : "ATS / company boards"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={hideMarked}
+                onClick={() => setHideMarked((current) => !current)}
+                title="Hides listings you marked done, offline, or not applying."
+              >
+                {hideMarked ? "Show marked" : "Hide marked"}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -889,81 +1088,79 @@ export default function JobResults({
         <p>No listings matched in the current results.</p>
       )}
 
-      {visibleJobs.length === 0 && jobs.length > 0 && (newOnly || atsOnly || hideMarked) && (
+      {visibleJobs.length === 0 && jobs.length > 0 && (newOnly || atsOnly || hideMarked || tokens.length > 0) && (
         <p>
           No listings match the selected filter{newOnly && atsOnly ? "s" : ""}.
+          {tokens.length > 0 ? " Try a different search." : ""}
           {newOnly ? " No dated listings were posted in the last 7 days." : ""}
           {atsOnly ? " No ATS/company-board listings are in the current results." : ""}
           {hideMarked ? " Every listing is marked done, offline, or not applying." : ""}
         </p>
       )}
 
-      {sections.some((section) => section.jobs.length > 0) && (
-        <table className="applications-table jobs-table">
-          <thead>
-            <tr>
-              <th aria-label="Details" />
-              <th>Job</th>
-              <th>Source</th>
-              <th>Posted</th>
-              <th>Pay</th>
-              <th>Match</th>
-              <th>Status</th>
-              <th>Apply</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sections.map(
-              (section) =>
-                section.jobs.length > 0 && (
-                  <Fragment key={section.id}>
-                    <tr className="app-section-row">
-                      <td colSpan={8}>
-                        <strong>{section.title}</strong>
-                        {section.note && (
-                          <span className="app-sub"> — {section.note}</span>
-                        )}
-                      </td>
-                    </tr>
-                    {byScore(section.jobs).map((job) => (
-                      <JobRow
-                        key={job.id}
-                        job={job}
-                        highlighted={
-                          Boolean(highlightJobKey) &&
-                          jobHighlightKey(job) === highlightJobKey
-                        }
-                        track={track}
-                        doneReasonsByListing={doneReasonsByListing}
-                        savedStatusByKey={savedStatusByKey}
-                        manualDoneIds={manualDoneIds}
-                        offlineIds={offlineIds}
-                        skipRecords={skipRecords}
-                        canMarkDone={canMarkDone}
-                        onToggleDone={onToggleDone}
-                        onToggleOffline={onToggleOffline}
-                        onSkipJob={onSkipJob}
-                        onShowSimilar={onShowSimilar}
-                        onJobScored={onJobScored}
-                        onWriteCoverLetter={onWriteCoverLetter}
-                        onWriteResume={onWriteResume}
-                        onEditSkills={onEditSkills}
-                        onResearchCompany={onResearchCompany}
-                        onToggleSkill={onToggleSkill}
-                        mode={mode}
-                        yearsText={yearsText}
-                        onSave={onSave}
-                        onApply={onApply}
-                        resumeText={resumeText}
-                        skillText={skillText}
-                        request={request}
-                      />
-                    ))}
-                  </Fragment>
-                )
-            )}
-          </tbody>
-        </table>
+      {pagedSections.some((section) => section.jobs.length > 0) && (
+        <div className="job-feed">
+          {pagedSections.map(
+            (section) =>
+              section.jobs.length > 0 && (
+                <section className="feed-section" key={section.id}>
+                  <div className="feed-section-head">
+                    <h3>{section.title}</h3>
+                    {section.note && <p>{section.note}</p>}
+                  </div>
+                  {section.jobs.map((job) => (
+                    <FeedJobCard
+                      key={job.id}
+                      job={job}
+                      highlighted={
+                        Boolean(highlightJobKey) &&
+                        jobHighlightKey(job) === highlightJobKey
+                      }
+                      track={track}
+                      mode={mode}
+                      doneReasonsByListing={doneReasonsByListing}
+                      savedStatusByKey={savedStatusByKey}
+                      manualDoneIds={manualDoneIds}
+                      offlineIds={offlineIds}
+                      skipRecords={skipRecords}
+                      canMarkDone={canMarkDone}
+                      onToggleDone={onToggleDone}
+                      onToggleOffline={onToggleOffline}
+                      onSkipJob={onSkipJob}
+                      onShowSimilar={onShowSimilar}
+                      onJobScored={onJobScored}
+                      onWriteCoverLetter={onWriteCoverLetter}
+                      onWriteResume={onWriteResume}
+                      onEditSkills={onEditSkills}
+                      onResearchCompany={onResearchCompany}
+                      onToggleSkill={onToggleSkill}
+                      yearsText={yearsText}
+                      onSave={onSave}
+                      onApply={onApply}
+                      resumeText={resumeText}
+                      skillText={skillText}
+                      request={request}
+                    />
+                  ))}
+                </section>
+              )
+          )}
+        </div>
+      )}
+
+      {hasMore && (
+        <div className="feed-more">
+          <p>
+            Showing {shownCount} of {totalVisible} listings.
+          </p>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setPageCount((current) => current + 1)}
+          >
+            Load more jobs
+          </button>
+        </div>
       )}
 
       {jobs.length > 0 && (
