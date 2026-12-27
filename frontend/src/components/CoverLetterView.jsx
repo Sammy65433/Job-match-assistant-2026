@@ -397,9 +397,10 @@ export default function CoverLetterView({
         can edit and download them later.
       </p>
       <p>
-        The letter only uses what you enter here. Check every claim before you
-        send it. You can carry this company and job info into the Company
-        &amp; interviews tab without retyping it.
+        The letter only uses what you enter here plus answers saved in your
+        Answer Library. Check every claim before you send it. You can carry
+        this company and job info into the Company &amp; interviews tab
+        without retyping it.
       </p>
 
       {error && (

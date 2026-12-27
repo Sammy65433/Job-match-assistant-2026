@@ -8,6 +8,7 @@ import {
 } from "../coverLetter.js";
 import { requireJobUser } from "../middleware/requireJobUser.js";
 import CoverLetter from "../models/CoverLetter.js";
+import LibraryAnswer from "../models/LibraryAnswer.js";
 import { validTrack } from "../validation.js";
 
 const router = Router();
@@ -128,6 +129,17 @@ router.post("/", generateLimiter, async (req, res) => {
       .select("letter")
       .lean();
 
+    // Saved answers from the Answer Library personalize the letter — the
+    // prompt only draws on them when relevant, so all categories are fair
+    // game (reason for leaving, availability, relocation, etc.).
+    const libraryAnswers = await LibraryAnswer.find({
+      ownerId: req.jobUser.id
+    })
+      .sort({ updatedAt: -1 })
+      .limit(30)
+      .select("question answer category")
+      .lean();
+
     const { letter, model } = await generateCoverLetter({
       company: cleanedCompany,
       role: cleanedRole,
@@ -135,7 +147,8 @@ router.post("/", generateLimiter, async (req, res) => {
       resumeText: cleanedResume,
       tone: cleanedTone,
       profile: sanitizeProfile(profile),
-      previousLetters: recent.map((draft) => draft.letter)
+      previousLetters: recent.map((draft) => draft.letter),
+      libraryAnswers
     });
 
     const draft = await CoverLetter.create({

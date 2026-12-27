@@ -24,7 +24,8 @@ Hard rules:
 11. Match the requested tone.
 12. Do not add qualifiers such as real-time, large-scale, enterprise, or production-grade unless the profile uses them.
 13. Do not pad with filler sentences about enthusiasm, culture fit, or "learning opportunities". Every paragraph must carry information.
-14. Output only the letter. No markdown, headings, bullets, notes, or commentary.`;
+14. Output only the letter. No markdown, headings, bullets, notes, or commentary.
+15. A SAVED ANSWERS section may contain the applicant's own standard application answers (reason for leaving, availability, relocation, etc.). Draw on them only when they strengthen this letter. Never quote them verbatim, and never include salary or work-authorization details unless the pasted job info requires it.`;
 
 const VARIATION_RULE = `12. If PREVIOUS LETTERS are provided, write a clearly different letter: use a different opening sentence, paragraph order, and phrasing. Do not reuse sentences or distinctive wording from them.`;
 
@@ -57,7 +58,8 @@ export function buildCoverLetterPrompt({
   resumeText,
   tone,
   profile,
-  previousLetters = []
+  previousLetters = [],
+  libraryAnswers = []
 }) {
   const safeProfile = profile && typeof profile === "object" ? profile : {};
   const name = clean(safeProfile.fullName, 120) || "the applicant";
@@ -71,6 +73,18 @@ Links: ${clean(safeProfile.links, 400) || "Not provided"}
 
 Background / resume:
 ${clean(resumeText, 20000) || "Not provided"}
+${
+  Array.isArray(libraryAnswers) && libraryAnswers.length
+    ? `SAVED ANSWERS (the applicant's own standard application answers — use only when relevant)\n${libraryAnswers
+        .slice(0, 20)
+        .map(
+          (item) =>
+            `Q: ${clean(item?.question, 300) || "(untitled)"}\nA: ${clean(item?.answer, 1500)}`
+        )
+        .filter((line) => !line.endsWith("A: "))
+        .join("\n\n")}`
+    : ""
+}
 
 JOB / COMPANY INFO
 Company: ${clean(company, 150)}
