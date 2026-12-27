@@ -1,7 +1,8 @@
 export default function JobQualifications({
   matchedSkills = [],
   missingSkills = [],
-  onEditSkills
+  onEditSkills,
+  onToggleSkill
 }) {
   const matched = (Array.isArray(matchedSkills) ? matchedSkills : []).filter(
     Boolean
@@ -12,6 +13,8 @@ export default function JobQualifications({
 
   if (!matched.length && !missing.length) return null;
 
+  const interactive = typeof onToggleSkill === "function";
+
   return (
     <section
       className="qualifications-box"
@@ -19,23 +22,43 @@ export default function JobQualifications({
     >
       <div className="qual-head">
         <h4>Your qualifications for this job</h4>
-        {onEditSkills && (
-          <button type="button" className="secondary" onClick={onEditSkills}>
-            Edit
-          </button>
-        )}
+        <div className="qual-actions">
+          {interactive && (
+            <span className="qual-hint">
+              Click a skill to add or remove it on your profile
+            </span>
+          )}
+          {onEditSkills && (
+            <button type="button" className="secondary" onClick={onEditSkills}>
+              Edit
+            </button>
+          )}
+        </div>
       </div>
 
       {matched.length > 0 && (
         <ul className="qual-list qual-meets">
-          {matched.map((skill) => (
-            <li key={skill}>
-              <span className="qual-check" aria-hidden="true">
-                ✓
-              </span>
-              {skill}
-            </li>
-          ))}
+          {matched.map((skill) =>
+            interactive ? (
+              <li key={skill}>
+                <button
+                  type="button"
+                  className="skill-chip meets qual-chip"
+                  onClick={() => onToggleSkill(skill, true)}
+                  title="On your profile — click to remove it"
+                >
+                  ✓ {skill}
+                </button>
+              </li>
+            ) : (
+              <li key={skill}>
+                <span className="qual-check" aria-hidden="true">
+                  ✓
+                </span>
+                {skill}
+              </li>
+            )
+          )}
         </ul>
       )}
 
@@ -43,14 +66,27 @@ export default function JobQualifications({
         <>
           <p className="qual-sub">Do you also have these qualifications?</p>
           <ul className="qual-list qual-missing">
-            {missing.map((skill) => (
-              <li key={skill}>
-                <span className="qual-mark" aria-hidden="true">
-                  ✕
-                </span>
-                {skill}
-              </li>
-            ))}
+            {missing.map((skill) =>
+              interactive ? (
+                <li key={skill}>
+                  <button
+                    type="button"
+                    className="skill-chip missing qual-chip"
+                    onClick={() => onToggleSkill(skill, false)}
+                    title="Not on your profile — click to add it"
+                  >
+                    + {skill}
+                  </button>
+                </li>
+              ) : (
+                <li key={skill}>
+                  <span className="qual-mark" aria-hidden="true">
+                    ✕
+                  </span>
+                  {skill}
+                </li>
+              )
+            )}
           </ul>
         </>
       )}

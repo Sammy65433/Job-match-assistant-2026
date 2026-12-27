@@ -2063,3 +2063,322 @@
 .page .app-search-results h3 {
   margin: 0 0 0.25rem;
 }
+
+/* ---------- Grouped sidebar nav ---------- */
+.page .app-sidebar .nav-group {
+  display: grid;
+  gap: 2px;
+}
+
+.page .app-sidebar .nav-group-label {
+  margin: 10px 0 2px;
+  padding: 0 14px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8394;
+}
+
+.page .app-sidebar .nav-group:first-child .nav-group-label {
+  margin-top: 0;
+}
+
+.page .app-sidebar .nav-signout {
+  margin-top: 10px;
+  border-top: 1px solid #e6e1ec;
+  border-radius: 0;
+  padding-top: 12px;
+}
+
+/* ---------- Haystack-style listing facts ---------- */
+.page .job-facts {
+  margin: 0.75rem 0;
+}
+
+.page .job-facts dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+}
+
+.page .job-fact dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a8394;
+}
+
+.page .job-fact dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: inherit;
+}
+
+/* ---------- How this compares ---------- */
+.page .job-comparison {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e6e1ec;
+  border-radius: 10px;
+  background: #faf8fc;
+}
+
+.page .job-comparison h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.page .job-comparison ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.page .job-comparison li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 0.88rem;
+}
+
+.page .job-comparison li > span {
+  flex: none;
+  width: 1em;
+  text-align: center;
+  font-weight: 700;
+}
+
+.page .job-comparison .compare-meets > span {
+  color: #1c7a3d;
+}
+
+.page .job-comparison .compare-missing > span {
+  color: #b3541e;
+}
+
+.page .job-comparison .compare-info > span {
+  color: #8a8394;
+}
+
+/* ---------- Clickable skill chips ---------- */
+.page .skill-chip.qual-chip {
+  cursor: pointer;
+  font: inherit;
+}
+
+.page .skill-chip.qual-chip:hover {
+  filter: brightness(0.96);
+  box-shadow: 0 0 0 2px rgba(110, 70, 174, 0.25);
+}
+
+.page .qual-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.page .qual-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.page .qual-hint {
+  font-size: 0.75rem;
+  color: #8a8394;
+}
+
+/* ---------- Job description disclosure ---------- */
+.page .job-description {
+  margin: 0.75rem 0;
+  border: 1px solid #e6e1ec;
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  background: #fff;
+}
+
+.page .job-description summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.page .job-description p {
+  margin: 0.6rem 0 0.2rem;
+  white-space: pre-wrap;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #3f3a46;
+}
+
+/* ---------- Actions bar ---------- */
+.page .job .job-actions {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #e6e1ec;
+  border-radius: 10px;
+  background: #faf8fc;
+}
+
+/* ---------- Dashboard ---------- */
+.page .dashboard .dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.page .dashboard .dash-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e6e1ec;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.page .dashboard .dash-stat-icon {
+  display: inline-flex;
+  color: var(--brand, #6e46ae);
+}
+
+.page .dashboard .dash-stat strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.page .dashboard .dash-stat > span:last-child {
+  font-size: 0.78rem;
+  color: #8a8394;
+}
+
+.page .dashboard .dash-week {
+  display: flex;
+  gap: 4px;
+  margin: 0.2rem 0;
+}
+
+.page .dashboard .dash-day {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ece7f3;
+}
+
+.page .dashboard .dash-day.applied {
+  background: var(--brand, #6e46ae);
+}
+
+.page .dashboard .dash-day.today {
+  outline: 2px solid #d8cdea;
+  outline-offset: 1px;
+}
+
+.page .dashboard .dash-goal-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #ece7f3;
+  overflow: hidden;
+  margin-top: 0.2rem;
+}
+
+.page .dashboard .dash-goal-bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand, #6e46ae);
+  border-radius: 3px;
+}
+
+.page .dashboard .dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.25rem;
+}
+
+.page .dashboard .dash-card {
+  border: 1px solid #e6e1ec;
+  border-radius: 12px;
+  background: #fff;
+  padding: 1rem 1.1rem;
+}
+
+.page .dashboard .dash-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.page .dashboard .dash-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.page .dashboard .dash-card-head h3 {
+  margin: 0;
+}
+
+.page .dashboard .dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.page .dashboard .dash-interviews,
+.page .dashboard .dash-recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.page .dashboard .dash-interviews li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.page .dashboard .dash-interviews span,
+.page .dashboard .dash-interviews small,
+.page .dashboard .dash-recent span {
+  font-size: 0.82rem;
+  color: #8a8394;
+}
+
+.page .dashboard .dash-recent li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #f0edf5;
+}
+
+.page .dashboard .dash-recent li:last-child {
+  border-bottom: 0;
+}
+
+.page .dashboard .dash-recent li > div {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .page .dashboard .dash-recent li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

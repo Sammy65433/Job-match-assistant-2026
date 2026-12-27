@@ -4,36 +4,62 @@ import {
   ClipboardPaste,
   FileCheck2,
   FileText,
+  LayoutDashboard,
   LogOut,
   PenLine,
   Sparkles
 } from "lucide-react";
 
-const TABS = [
-  ["jobs", "Recommended Jobs", Sparkles],
-  ["preview", "Preview a pasted job", ClipboardPaste],
-  ["resume", "Resume evidence", FileCheck2],
-  ["cover", "Cover letter", PenLine],
-  ["builder", "Resume builder", FileText],
-  ["company", "Company & interviews", Building2],
-  ["applications", "Applications", ClipboardList]
+const GROUPS = [
+  {
+    label: "Menu",
+    items: [["dashboard", "Dashboard", LayoutDashboard]]
+  },
+  {
+    label: "Find jobs",
+    items: [
+      ["jobs", "Recommended Jobs", Sparkles],
+      ["preview", "Preview a pasted job", ClipboardPaste]
+    ]
+  },
+  {
+    label: "Track",
+    items: [["applications", "Applications", ClipboardList]]
+  },
+  {
+    label: "Create",
+    items: [
+      ["resume", "Resume evidence", FileCheck2],
+      ["cover", "Cover letter", PenLine],
+      ["builder", "Resume builder", FileText]
+    ]
+  },
+  {
+    label: "Research",
+    items: [["company", "Company & interviews", Building2]]
+  }
 ];
 
 export default function AppNav({ page, onChangePage, onSignOut }) {
   return (
     <nav aria-label="App views" className="page-nav">
-      {TABS.map(([id, label, Icon]) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => onChangePage(id)}
-          aria-current={page === id ? "page" : undefined}
-        >
-          <Icon size={18} aria-hidden="true" />
-          {label}
-        </button>
+      {GROUPS.map((group) => (
+        <div className="nav-group" key={group.label}>
+          <p className="nav-group-label">{group.label}</p>
+          {group.items.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onChangePage(id)}
+              aria-current={page === id ? "page" : undefined}
+            >
+              <Icon size={18} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
       ))}
-      <button type="button" onClick={onSignOut}>
+      <button type="button" className="nav-signout" onClick={onSignOut}>
         <LogOut size={18} aria-hidden="true" />
         Sign out
       </button>

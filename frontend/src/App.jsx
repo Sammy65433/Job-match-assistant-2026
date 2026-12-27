@@ -11,6 +11,7 @@ import ApplicationsView from "./components/ApplicationsView.jsx";
 import AppSidebar from "./components/AppSidebar.jsx";
 import CompanyView from "./components/CompanyView.jsx";
 import CoverLetterView from "./components/CoverLetterView.jsx";
+import DashboardView from "./components/DashboardView.jsx";
 import FindJobsView from "./components/FindJobsView.jsx";
 import PreviewJobView from "./components/PreviewJobView.jsx";
 import { useAppliedListings } from "./hooks/useAppliedListings.js";
@@ -53,7 +54,7 @@ function emptyYearsByTrack() {
 } // end emptyYearsByTrack
 
 export default function App() {
-  const [page, setPage] = useState("jobs");
+  const [page, setPage] = useState("dashboard");
   const [track, setTrack] = useState("software");
   const [auth, setAuth] = useState(null);
   const [sessionNotice, setSessionNotice] = useState("");
@@ -122,7 +123,7 @@ export default function App() {
     setCompanyPrefill(null);
     setSelectedJob(null);
     setHighlightJobKey("");
-    setPage("jobs");
+    setPage("dashboard");
 
     const userId = nextAuth?.user?.id;
 
@@ -947,6 +948,47 @@ export default function App() {
     }
   } // end updateInterviews
 
+  /* Haystack-style skill chips: clicking a missing skill adds it to the
+   * profile, clicking a matched one removes the closest matching entry.
+   * Skills covered only through aliases/implied roles have no literal entry
+   * to remove, so those clicks are a no-op.
+   */
+  function toggleProfileSkill(skill, have) {
+    const key = String(skill || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+
+    if (!key) return;
+
+    const norm = (value) =>
+      String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const current = parseSkills(skillText);
+    const index = current.findIndex((item) => {
+      const cleaned = norm(item);
+
+      if (cleaned === key) return true;
+      if (cleaned.length < 3 || key.length < 3) return false;
+
+      return cleaned.includes(key) || key.includes(cleaned);
+    });
+
+    let next;
+
+    if (have) {
+      if (index === -1) return;
+      next = current.filter((_, i) => i !== index);
+    } else {
+      if (index !== -1) return;
+      next = [...current, String(skill).trim().slice(0, 100)];
+    } // end if have
+
+    setSkillsByTrack((currentSkills) => ({
+      ...currentSkills,
+      [track]: next.join(", ")
+    }));
+  } // end toggleProfileSkill
+
   function editSkills() {
     setPage("jobs");
 
@@ -1071,10 +1113,23 @@ export default function App() {
         />
 
         <div className="app-content">
+          {page === "dashboard" && (
+            <DashboardView
+              request={request}
+              track={track}
+              trackLabel={TRACKS[track].label}
+              skillText={skillText}
+              yearsText={yearsText}
+              onChangePage={setPage}
+            />
+          )}
+
+          {page !== "dashboard" && (
           <p>
             Find real listings, review requirements, and track jobs you save.
             Discovery results are not verified resume matches.
           </p>
+          )}
 
           {page === "jobs" && (
         <FindJobsView
@@ -1120,6 +1175,7 @@ export default function App() {
           onWriteResume={writeResumeBuilder}
           onEditSkills={editSkills}
           onResearchCompany={researchCompany}
+          onToggleSkill={toggleProfileSkill}
           highlightJobKey={highlightJobKey}
           yearsText={yearsText}
           onYearsChange={(text) =>

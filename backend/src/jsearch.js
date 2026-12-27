@@ -123,6 +123,26 @@ function salaryLabel(job) {
   return single !== null ? `From $${single.toLocaleString()}${suffix}` : "";
 } // end salaryLabel
 
+const EMPLOYMENT_TYPES = new Set([
+  "FULL_TIME",
+  "PART_TIME",
+  "CONTRACT",
+  "CONTRACTOR",
+  "TEMPORARY",
+  "TEMP",
+  "FREELANCE",
+  "INTERN",
+  "INTERNSHIP",
+  "APPRENTICE",
+  "APPRENTICESHIP",
+  "PER_DIEM"
+]);
+
+function employmentType(job) {
+  const raw = String(job?.job_employment_type || "").trim().toUpperCase();
+  return EMPLOYMENT_TYPES.has(raw) ? raw : "";
+} // end employmentType
+
 function normalize(job) {
   const amounts = salaryAmounts(job);
 
@@ -144,6 +164,8 @@ function normalize(job) {
     salaryMax: amounts.max,
     salaryPeriod: salaryPeriod(job),
     salaryCurrency: salaryCurrency(job),
+    employmentType: employmentType(job),
+    workMode: job?.job_is_remote === true ? "remote" : "",
     url:
       typeof job.job_apply_link === "string" &&
       /^https:\/\//i.test(job.job_apply_link)

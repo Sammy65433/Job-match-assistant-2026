@@ -18,6 +18,8 @@ import PasteScoreBox from "./components/PasteScoreBox.jsx";
 import JobInsights from "./components/JobInsights.jsx";
 import JobPayDetails from "./components/JobPayDetails.jsx";
 import JobQualifications from "./components/JobQualifications.jsx";
+import JobFacts from "./components/JobFacts.jsx";
+import JobComparison from "./components/JobComparison.jsx";
 import CompanyJobs from "./components/CompanyJobs.jsx";
 import { descriptionText } from "./descriptionText.js";
 import { jobLogo } from "./favicon.js";
@@ -118,7 +120,29 @@ function skillPreview(items, max = 6) {
   };
 } // end skillPreview
 
-function MatchLine({ job }) {
+function MatchChip({ skill, tone, onToggleSkill }) {
+  if (typeof onToggleSkill === "function") {
+    return (
+      <button
+        type="button"
+        className={`skill-chip ${tone} qual-chip`}
+        onClick={() => onToggleSkill(skill, tone === "meets")}
+        title={
+          tone === "meets"
+            ? "On your profile — click to remove it"
+            : "Not on your profile — click to add it"
+        }
+      >
+        {tone === "meets" ? "✓ " : "+ "}
+        {skill}
+      </button>
+    );
+  } // end if interactive
+
+  return <span className={`skill-chip ${tone}`}>{skill}</span>;
+} // end MatchChip
+
+function MatchLine({ job, onToggleSkill }) {
   const matched = skillPreview(job.matchedSkills, 6);
   const missing = skillPreview(job.missingSkills, 6);
 
@@ -189,7 +213,7 @@ function MatchLine({ job }) {
             {matched.total > 0 ? (
               <div className="skill-chips">
                 {matched.shown.map((skill) => (
-                  <span key={skill} className="skill-chip meets">{skill}</span>
+                  <MatchChip key={skill} skill={skill} tone="meets" onToggleSkill={onToggleSkill} />
                 ))}
                 {matched.extra > 0 && <span className="skill-chip more">+{matched.extra} more</span>}
               </div>
@@ -206,7 +230,7 @@ function MatchLine({ job }) {
             {missing.total > 0 ? (
               <div className="skill-chips">
                 {missing.shown.map((skill) => (
-                  <span key={skill} className="skill-chip missing">{skill}</span>
+                  <MatchChip key={skill} skill={skill} tone="missing" onToggleSkill={onToggleSkill} />
                 ))}
                 {missing.extra > 0 && <span className="skill-chip more">+{missing.extra} more</span>}
               </div>
@@ -248,6 +272,8 @@ function JobCard({
   onWriteResume,
   onEditSkills,
   onResearchCompany,
+  onToggleSkill,
+  mode = "",
   yearsText = "",
   resumeText,
   skillText,
@@ -422,13 +448,18 @@ function JobCard({
       {job.reason && <p className="fit-note">{job.reason}</p>}
       {job.relevance && job.description && <p className="fit-note">{job.description}</p>}
 
-      <MatchLine job={job} />
+      <JobFacts job={job} mode={mode} />
+
+      <MatchLine job={job} onToggleSkill={onToggleSkill} />
 
       <JobQualifications
         matchedSkills={job.matchedSkills}
         missingSkills={job.missingSkills}
         onEditSkills={onEditSkills}
+        onToggleSkill={onToggleSkill}
       />
+
+      <JobComparison job={job} mode={mode} />
 
       {typeof job.experienceRequired === "number" && (
         <p className="fit-note">
@@ -450,6 +481,13 @@ function JobCard({
           request={request}
           onScored={(result) => onJobScored?.(job, result)}
         />
+      )}
+
+      {job.description && (
+        <details className="job-description">
+          <summary>Job description</summary>
+          <p>{descriptionText(job.description)}</p>
+        </details>
       )}
 
       <FitExplainer
@@ -492,11 +530,11 @@ function JobCard({
       <CompanyJobs job={job} request={request} />
 
       <div className="job-actions">
-        <SaveListingButton
+        <SkipJobControls
           job={job}
-          track={track}
-          onSave={onSave}
-          onApply={onApply}
+          reason={skipReason}
+          canMarkDone={canMarkDone}
+          onSkipJob={onSkipJob}
         />
         <button
           type="button"
@@ -520,11 +558,11 @@ function JobCard({
         >
           {isOffline ? "Undo offline" : "Mark offline"}
         </button>
-        <SkipJobControls
+        <SaveListingButton
           job={job}
-          reason={skipReason}
-          canMarkDone={canMarkDone}
-          onSkipJob={onSkipJob}
+          track={track}
+          onSave={onSave}
+          onApply={onApply}
         />
         <button
           type="button"
@@ -712,6 +750,7 @@ export default function JobResults({
   onWriteResume,
   onEditSkills,
   onResearchCompany,
+  onToggleSkill,
   highlightJobKey = "",
   yearsText = "",
   onSave,
@@ -910,6 +949,8 @@ export default function JobResults({
                         onWriteResume={onWriteResume}
                         onEditSkills={onEditSkills}
                         onResearchCompany={onResearchCompany}
+                        onToggleSkill={onToggleSkill}
+                        mode={mode}
                         yearsText={yearsText}
                         onSave={onSave}
                         onApply={onApply}
