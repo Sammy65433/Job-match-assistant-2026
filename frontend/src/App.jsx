@@ -13,6 +13,7 @@ import AppSidebar from "./components/AppSidebar.jsx";
 import CompanyView from "./components/CompanyView.jsx";
 import CoverLetterView from "./components/CoverLetterView.jsx";
 import DashboardView from "./components/DashboardView.jsx";
+import ExploreView from "./components/ExploreView.jsx";
 import FindJobsView from "./components/FindJobsView.jsx";
 import PreviewJobView from "./components/PreviewJobView.jsx";
 import { useAppliedListings } from "./hooks/useAppliedListings.js";
@@ -1188,6 +1189,18 @@ export default function App() {
           }
           resumeText={resumeTextByTrack[track]}
           request={request}
+        />
+      )}
+
+      {page === "explore" && (
+        <ExploreView
+          request={request}
+          track={track}
+          mode={mode}
+          onSave={saveListing}
+          onApply={applyListing}
+          onResearchCompany={researchCompany}
+          onChangePage={setPage}
         />
       )}
 

@@ -2751,3 +2751,268 @@
     gap: 6px;
   }
 }
+
+/* Explore page */
+.page .explore-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0.75rem 0 1rem;
+}
+
+.page .explore-search-field {
+  flex: 1 1 240px;
+  max-width: 420px;
+  margin: 0;
+}
+
+.page .explore-search-field svg {
+  color: #8a8398;
+  flex-shrink: 0;
+}
+
+.page .explore-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+.page .explore-chip {
+  padding: 6px 14px;
+  border: 1px solid #ddd7e8;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a4458;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page .explore-chip:hover {
+  border-color: #cdb9ea;
+}
+
+.page .explore-chip.active {
+  background: #4c1d95;
+  border-color: #4c1d95;
+  color: #fff;
+}
+
+.page .explore-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0.5rem 0 1.25rem;
+  scroll-margin-top: 16px;
+}
+
+.page .explore-count p {
+  margin: 0;
+  flex: 1 1 240px;
+}
+
+.page .explore-updated {
+  color: #8a8398;
+  font-size: 0.8rem;
+}
+
+.page .explore-status {
+  color: #6b6478;
+}
+
+.page .explore-rail,
+.page .explore-perks,
+.page .explore-companies,
+.page .explore-sectors {
+  margin: 1.5rem 0;
+}
+
+.page .explore-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page .explore-rail-head h3,
+.page .explore-perks h3,
+.page .explore-companies h3,
+.page .explore-sectors h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  color: #2c2740;
+}
+
+.page .explore-rail-note,
+.page .explore-perks > p {
+  margin: 0 0 0.9rem;
+  color: #6b6478;
+  font-size: 0.85rem;
+}
+
+.page .explore-rail-jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.page .explore-results {
+  margin-top: 1rem;
+}
+
+.page .explore-snippet {
+  margin: 0;
+  color: #4a4458;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.page .explore-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.page .explore-description h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.page .explore-description p {
+  margin: 0;
+  color: #3d3849;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.page .explore-perk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 0.75rem;
+}
+
+.page .explore-perk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #ddd7e8;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.page .explore-perk span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #3d3849;
+}
+
+.page .explore-perk strong {
+  font-size: 0.78rem;
+  color: #8a8398;
+}
+
+.page .explore-perk.active {
+  border-color: #7c5cd6;
+  background: #f3effc;
+  box-shadow: 0 0 0 1px #7c5cd6;
+}
+
+.page .explore-perk:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.page .explore-company-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.page .explore-company-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #ddd7e8;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.page .explore-company-card:hover {
+  border-color: #cdb9ea;
+}
+
+.page .explore-company-logo {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ece7f3;
+  border-radius: 10px;
+  background: #faf8fd;
+  overflow: hidden;
+  font-weight: 800;
+  color: var(--brand, #4c1d95);
+}
+
+.page .explore-company-logo img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.page .explore-company-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page .explore-company-info strong {
+  font-size: 0.92rem;
+  color: #2c2740;
+}
+
+.page .explore-company-info > span {
+  color: #6b6478;
+  font-size: 0.76rem;
+}
+
+.page .explore-company-meta {
+  color: #4c1d95 !important;
+  font-weight: 600;
+}
+
+.page .explore-sector-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page .job-pill.pay-pill {
+  background: #e7f6ec;
+  color: #1c7a3d;
+}
+
+@media (max-width: 640px) {
+  .page .explore-search-field {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .page .explore-count {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

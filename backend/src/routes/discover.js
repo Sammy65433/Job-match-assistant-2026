@@ -59,6 +59,63 @@ function refreshTtlHours() {
   return getRefreshStatus().ttlHours;
 } // end refreshTtlHours
 
+function jobPostedTime(job) {
+  const raw =
+    job?.postedAt ||
+    job?.publishedAt ||
+    job?.postedDate ||
+    job?.publicationDate ||
+    job?.date ||
+    job?.createdAt;
+  const time = Date.parse(raw || "");
+  return Number.isFinite(time) ? time : 0;
+} // end jobPostedTime
+
+router.get("/explore", async (_req, res) => {
+  try {
+    const results = await Promise.allSettled(
+      DISCOVERY_TRACKS.map((trackName) => discoverRemoteJobs(trackName))
+    );
+
+    const errors = [];
+    const seen = new Set();
+    const jobs = [];
+
+    for (const result of results) {
+      if (result.status === "rejected") {
+        errors.push(String(result.reason?.message || result.reason));
+        continue;
+      } // end if rejected
+
+      const { jobs: found = [], errors: sourceErrors = [] } = result.value;
+      errors.push(...sourceErrors);
+
+      for (const job of found) {
+        const key = String(
+          job.url || `${job.title}|${job.company}`
+        ).toLowerCase();
+
+        if (seen.has(key)) continue;
+        seen.add(key);
+        jobs.push(job);
+      } // end for jobs
+    } // end for results
+
+    jobs.sort((a, b) => jobPostedTime(b) - jobPostedTime(a));
+
+    return res.json({
+      jobs: jobs.slice(0, 800),
+      total: jobs.length,
+      errors: [...new Set(errors)].slice(0, 10),
+      updatedAt: refreshedAt(),
+      ttlHours: refreshTtlHours()
+    });
+  } catch (error) {
+    console.error("Could not build explore listings:", error);
+    return res.status(502).json({ error: "Could not fetch job listings." });
+  }
+});
+
 router.get("/status", (_req, res) => {
   res.json({ ...getRefreshStatus(), scoring: scoringStatus() });
 });

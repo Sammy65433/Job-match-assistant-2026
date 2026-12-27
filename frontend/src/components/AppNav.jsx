@@ -3,6 +3,7 @@ import {
   Building2,
   ClipboardList,
   ClipboardPaste,
+  Compass,
   FileCheck2,
   FileText,
   LayoutDashboard,
@@ -20,6 +21,7 @@ const GROUPS = [
     label: "Find jobs",
     items: [
       ["jobs", "Recommended Jobs", Sparkles],
+      ["explore", "Explore", Compass],
       ["preview", "Preview a pasted job", ClipboardPaste]
     ]
   },
