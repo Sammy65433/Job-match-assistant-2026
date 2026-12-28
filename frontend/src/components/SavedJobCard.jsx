@@ -5,6 +5,7 @@ import { fitForScore, formatScore, parseSkills } from "../tracks.js";
 import FitExplainer from "./FitExplainer.jsx";
 import InterviewRounds from "./InterviewRounds.jsx";
 import JobInsights from "./JobInsights.jsx";
+import JobComparison from "./JobComparison.jsx";
 import JobPayDetails from "./JobPayDetails.jsx";
 import JobQualifications from "./JobQualifications.jsx";
 import ResumeJobCheck from "../ResumeJobCheck.jsx";
@@ -144,6 +145,8 @@ export default function SavedJobCard({
         missingSkills={job.missingSkills}
         onEditSkills={onEditSkills}
       />
+
+      <JobComparison job={job} mode="" />
 
       <fieldset>
         <legend>Application status</legend>
@@ -324,38 +327,43 @@ export default function SavedJobCard({
       />
 
       <div className="cover-actions">
-        <button
-          type="button"
-          className="secondary"
-          onClick={getMatchScore}
-          disabled={scoring || !text.trim()}
-        >
-          {scoring ? "Scoring..." : "Get match score"}
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onWriteCoverLetter(job)}
-        >
-          <PenLine size={17} aria-hidden="true" />
-          Write cover letter
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onWriteResume?.(job)}
-        >
-          <FileText size={17} aria-hidden="true" />
-          Tailor resume
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onResearchCompany?.(job)}
-        >
-          <Building2 size={17} aria-hidden="true" />
-          Company info
-        </button>
+        <details className="tool-menu">
+          <summary className="secondary">Tools</summary>
+          <div className="tool-menu-items">
+            <button
+              type="button"
+              className="secondary"
+              onClick={getMatchScore}
+              disabled={scoring || !text.trim()}
+            >
+              {scoring ? "Scoring..." : "Get match score"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onWriteCoverLetter(job)}
+            >
+              <PenLine size={17} aria-hidden="true" />
+              Write cover letter
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onWriteResume?.(job)}
+            >
+              <FileText size={17} aria-hidden="true" />
+              Tailor resume
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onResearchCompany?.(job)}
+            >
+              <Building2 size={17} aria-hidden="true" />
+              Company info
+            </button>
+          </div>
+        </details>
       </div>
 
       {job.url && (

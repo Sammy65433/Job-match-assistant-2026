@@ -569,37 +569,42 @@ function JobCard({
           onSave={onSave}
           onApply={onApply}
         />
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onShowSimilar?.(job)}
-        >
-          Similar jobs
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onResearchCompany?.(job)}
-        >
-          <Building2 size={15} aria-hidden="true" />
-          Company info
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onWriteCoverLetter?.(job)}
-        >
-          <PenLine size={15} aria-hidden="true" />
-          Cover letter
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onWriteResume?.(job)}
-        >
-          <FileText size={15} aria-hidden="true" />
-          Tailor resume
-        </button>
+        <details className="tool-menu">
+          <summary className="secondary">Tools</summary>
+          <div className="tool-menu-items">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onShowSimilar?.(job)}
+            >
+              Similar jobs
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onResearchCompany?.(job)}
+            >
+              <Building2 size={15} aria-hidden="true" />
+              Company info
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onWriteCoverLetter?.(job)}
+            >
+              <PenLine size={15} aria-hidden="true" />
+              Cover letter
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onWriteResume?.(job)}
+            >
+              <FileText size={15} aria-hidden="true" />
+              Tailor resume
+            </button>
+          </div>
+        </details>
       </div>
     </article>
   );

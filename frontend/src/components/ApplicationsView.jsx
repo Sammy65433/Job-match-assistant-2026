@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, ClipboardList, ExternalLink, Search } from "lucide-react";
 
 import SavedJobCard from "./SavedJobCard.jsx";
-import { TRACKS } from "../tracks.js";
+import { fitForScore, formatScore, TRACKS } from "../tracks.js";
 
 const STAGE_OPTIONS = [
   ["saved", "Saved"],
@@ -220,6 +220,7 @@ export default function ApplicationsView({
                   <th>Track</th>
                   <th>Source</th>
                   <th>Pay</th>
+                  <th>Match</th>
                   <th>Stage</th>
                   <th>Date applied</th>
                   <th>Link</th>
@@ -299,6 +300,7 @@ export default function ApplicationsView({
                   <th>Company</th>
                   <th>Source</th>
                   <th>Pay</th>
+                  <th>Match</th>
                   <th>Stage</th>
                   <th>Done</th>
                   <th>Date applied</th>
@@ -390,6 +392,17 @@ function ApplicationRows({
         <td>{job.source || "—"}</td>
         <td className="app-pay">{job.salary || "—"}</td>
         <td>
+          {typeof job.matchScore === "number" ? (
+            <span
+              className={`match-pill match-${fitForScore(job.matchScore)?.tone || "neutral"}`}
+            >
+              {formatScore(job.matchScore)}/10
+            </span>
+          ) : (
+            "—"
+          )}
+        </td>
+        <td>
           <select
             aria-label={`Stage for ${job.title}`}
             value={stageOf(job)}
@@ -430,7 +443,7 @@ function ApplicationRows({
       </tr>
       {expanded && (
         <tr className="app-detail-row">
-          <td colSpan={showTrack ? 9 : 10}>
+          <td colSpan={showTrack ? 10 : 11}>
             <SavedJobCard
               job={job}
               track={track}
