@@ -2863,17 +2863,50 @@
   margin-top: 1rem;
 }
 
+.page .explore-card {
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.page .explore-card .feed-brand {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.page .explore-card .feed-title {
+  font-size: 1.05rem;
+}
+
 .page .explore-snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   margin: 0;
   color: #4a4458;
   font-size: 0.85rem;
   line-height: 1.5;
 }
 
-.page .explore-detail {
+.page .explore-card .feed-actions {
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.page .explore-card .feed-actions .secondary,
+.page .explore-card .feed-actions .apply-link,
+.page .explore-card .feed-actions button,
+.page .explore-card .feed-actions summary {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.page .explore-card .explore-detail {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  padding-top: 10px;
 }
 
 .page .explore-description h4 {

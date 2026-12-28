@@ -94,6 +94,37 @@ function normalize(job) {
   };
 } // end normalize
 
+/* Search results only carry a ~300-char snippet; the detail endpoint returns
+ * the full posting, which match scoring needs. Accepts a job URL or slug. */
+export async function getBeBeeJobDescription(jobUrl) {
+  const slug = String(jobUrl || "")
+    .split("/jobs/")[1]
+    ?.split(/[?#]/)[0];
+
+  if (!slug) return "";
+
+  const candidates = [];
+  const sep = slug.lastIndexOf("--");
+
+  if (sep !== -1) candidates.push(slug.slice(sep + 2));
+  candidates.push(slug);
+
+  for (const id of candidates) {
+    try {
+      const data = await fetchJson(
+        `${SEARCH_URL}/${encodeURIComponent(id)}`
+      );
+      const text = repairText(stripHtml(data?.description || ""));
+
+      if (text) return text;
+    } catch {
+      // try the next candidate id
+    }
+  } // end for candidates
+
+  return "";
+} // end getBeBeeJobDescription
+
 export async function getBeBeeJobs(track) {
   const query = TRACK_QUERY[track];
 

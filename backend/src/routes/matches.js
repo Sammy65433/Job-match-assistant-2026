@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 
 import { jobs } from "../../data/jobs.js";
 import { enrichJobListing } from "../jobEnrich.js";
+import { getBeBeeJobDescription } from "../bebee.js";
 import { matchJob } from "../match.js";
 import { requireJobUser } from "../middleware/requireJobUser.js";
 import { withScores } from "../scoringEngine.js";
@@ -150,8 +151,8 @@ router.post("/matches/enrich", requireJobUser, enrichLimiter, async (req, res) =
  * from the source page. Uses the same scoring engine as Find real jobs so the
  * result is consistent with the card's match panel.
  */
-router.post("/matches/rescore", requireJobUser, (req, res) => {
-  const { track, skills, title, description } = req.body ?? {};
+router.post("/matches/rescore", requireJobUser, async (req, res) => {
+  const { track, skills, title, description, url } = req.body ?? {};
 
   if (
     !validTrack(track) ||
@@ -162,24 +163,42 @@ router.post("/matches/rescore", requireJobUser, (req, res) => {
     return res.status(400).json({ error: "Invalid rescore request." });
   } // end if invalid
 
-  const [scored] = withScores(
-    [
-      {
-        id: "rescore",
-        title: title.trim(),
-        description: description.trim()
-      }
-    ],
-    track,
-    skills
-  );
+  let text = description.trim();
 
-  return res.json({
-    matchScore:
-      typeof scored?.matchScore === "number" ? scored.matchScore : null,
-    matchedSkills: scored?.matchedSkills || [],
-    missingSkills: scored?.missingSkills || []
-  });
+  /* BeBee search cards only carry a ~300-char snippet, too thin for the
+   * scorer to detect enough skills. Its detail API has the full posting. */
+  if (typeof url === "string" && /(^|\.)bebee\.com\//i.test(url)) {
+    try {
+      const full = await getBeBeeJobDescription(url);
+      if (full.length > text.length) text = full;
+    } catch {
+      // keep the snippet
+    }
+  }
+
+  try {
+    const [scored] = withScores(
+      [
+        {
+          id: "rescore",
+          title: title.trim(),
+          description: text.slice(0, 12000)
+        }
+      ],
+      track,
+      skills
+    );
+
+    return res.json({
+      matchScore:
+        typeof scored?.matchScore === "number" ? scored.matchScore : null,
+      matchedSkills: scored?.matchedSkills || [],
+      missingSkills: scored?.missingSkills || []
+    });
+  } catch (error) {
+    console.error("Could not rescore job listing:", error.message);
+    return res.status(500).json({ error: "Could not grade this listing." });
+  }
 });
 
 /* Bulk import for rows pasted off a school/career job board. Each row only

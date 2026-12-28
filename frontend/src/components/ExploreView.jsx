@@ -89,7 +89,8 @@ function ExploreGrade({ job, track, skillText, request }) {
           track,
           skills: parseSkills(skillText),
           title: String(job.title || "").slice(0, 150),
-          description: descriptionText(job.description || "").slice(0, 10000)
+          description: descriptionText(job.description || "").slice(0, 10000),
+          url: String(job.url || "").slice(0, 500)
         })
       });
       setResult(data);
@@ -428,36 +429,41 @@ function ExploreJobCard({
         <button
           type="button"
           className="secondary"
-          onClick={() =>
-            onResearchCompany?.({
-              company: job.company,
-              title: job.title,
-              description: job.description
-            })
-          }
-        >
-          <Building2 size={15} aria-hidden="true" />
-          Company info
-        </button>
-        <button
-          type="button"
-          className="secondary"
           onClick={() => setExpanded((current) => !current)}
           aria-expanded={expanded}
         >
           {expanded ? "Hide details" : "Details"}
         </button>
-        {job.url && (
-          <a
-            className="apply-link"
-            href={job.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => onMarkViewed?.(job)}
-          >
-            View listing
-          </a>
-        )}
+        <details className="tool-menu">
+          <summary className="secondary">More</summary>
+          <div className="tool-menu-items">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() =>
+                onResearchCompany?.({
+                  company: job.company,
+                  title: job.title,
+                  description: job.description
+                })
+              }
+            >
+              <Building2 size={15} aria-hidden="true" />
+              Company info
+            </button>
+            {job.url && (
+              <a
+                className="secondary"
+                href={job.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => onMarkViewed?.(job)}
+              >
+                View listing
+              </a>
+            )}
+          </div>
+        </details>
       </div>
 
       {expanded && (
