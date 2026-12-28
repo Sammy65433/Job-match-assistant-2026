@@ -177,6 +177,7 @@ function ExploreJobCard({
   request,
   resumeText,
   skillText,
+  appliedListingIds,
   manualDoneIds,
   offlineIds,
   skipRecords,
@@ -190,7 +191,9 @@ function ExploreJobCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const key = listingDoneKey(job);
-  const isDone = manualDoneIds?.has(key) ?? false;
+  const manuallyDone = manualDoneIds?.has(key) ?? false;
+  const isApplied = appliedListingIds?.has(key) ?? false;
+  const isDone = manuallyDone || isApplied;
   const isOffline = offlineIds?.has(key) ?? false;
   const skipReason = skipRecords?.[key] || "";
   const declined = isOffline || Boolean(skipReason);
@@ -207,10 +210,16 @@ function ExploreJobCard({
       className={`feed-card explore-card${isDone ? " feed-done" : ""}${declined ? " feed-declined" : ""}`}
     >
       <div className="feed-badges">
-        {postInfo.isNew && <span className="new-badge">New!</span>}
+        {postInfo.isNew && !isDone && !declined && (
+          <span className="new-badge">New!</span>
+        )}
         {detected === "Remote" && <span className="job-pill">Remote</span>}
         {job.salary && <span className="job-pill pay-pill">Pay listed</span>}
-        {isDone && <span className="job-pill done-pill">✓ Done</span>}
+        {isDone && (
+          <span className="job-pill done-pill">
+            {isApplied ? "✓ Applied" : "✓ Done"}
+          </span>
+        )}
         {isOffline && <span className="job-pill">Offline</span>}
         {skipReason && <span className="job-pill skip-pill">Not applying</span>}
       </div>
@@ -220,7 +229,13 @@ function ExploreJobCard({
         <p className="skip-badge">Not applying — {skipReason}</p>
       )}
       {isDone && !skipReason && !isOffline && (
-        <p className="done-badge">✓ Marked done</p>
+        <p className="done-badge">
+          {isApplied
+            ? manuallyDone
+              ? "✓ Applied · marked done"
+              : "✓ Applied"
+            : "✓ Marked done"}
+        </p>
       )}
 
       <div className="feed-head">
@@ -273,7 +288,7 @@ function ExploreJobCard({
           disabled={!canMarkDone}
           title={canMarkDone ? "" : "Sign in to save this marker"}
         >
-          {isDone ? "Undo done" : "Mark done"}
+          {manuallyDone ? "Undo done" : "Mark done"}
         </button>
         <button
           type="button"
@@ -372,6 +387,7 @@ export default function ExploreView({
   mode,
   resumeText,
   skillText,
+  appliedListingIds,
   manualDoneIds,
   offlineIds,
   skipRecords,
@@ -722,6 +738,7 @@ export default function ExploreView({
                 request={request}
                 resumeText={resumeText}
                 skillText={skillText}
+                appliedListingIds={appliedListingIds}
                 manualDoneIds={manualDoneIds}
                 offlineIds={offlineIds}
                 skipRecords={skipRecords}
@@ -783,6 +800,7 @@ export default function ExploreView({
               request={request}
               resumeText={resumeText}
               skillText={skillText}
+              appliedListingIds={appliedListingIds}
               manualDoneIds={manualDoneIds}
               offlineIds={offlineIds}
               skipRecords={skipRecords}

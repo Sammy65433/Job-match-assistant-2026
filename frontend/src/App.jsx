@@ -26,6 +26,29 @@ const SESSION_EXPIRED_NOTICE =
   "Your session expired. Please sign in again.";
 
 const AUTH_STORAGE_KEY = "job-match-assistant:auth";
+const PAGE_STORAGE_KEY = "job-match-assistant:page";
+
+const KNOWN_PAGES = new Set([
+  "dashboard",
+  "jobs",
+  "explore",
+  "preview",
+  "applications",
+  "resume",
+  "cover",
+  "builder",
+  "library",
+  "company"
+]);
+
+function readStoredPage() {
+  try {
+    const page = localStorage.getItem(PAGE_STORAGE_KEY);
+    return KNOWN_PAGES.has(page) ? page : "dashboard";
+  } catch {
+    return "dashboard";
+  }
+} // end readStoredPage
 
 function readStoredAuth() {
   try {
@@ -83,7 +106,7 @@ function emptyYearsByTrack() {
 } // end emptyYearsByTrack
 
 export default function App() {
-  const [page, setPage] = useState("dashboard");
+  const [page, setPage] = useState(readStoredPage);
   const [track, setTrack] = useState("software");
   const [auth, setAuth] = useState(readStoredAuth);
   const [sessionNotice, setSessionNotice] = useState("");
@@ -132,31 +155,7 @@ export default function App() {
   const [appliedNow, setAppliedNow] = useState(false);
   const [sourceHint, setSourceHint] = useState("");
 
-  const changeAuth = useCallback((nextAuth, notice = "") => {
-    storeAuth(nextAuth);
-    setAuth(nextAuth);
-    setSessionNotice(notice);
-    setFormError("");
-    setResumeTextByTrack(emptyResumeTextByTrack());
-    setSkillsByTrack(defaultSkillsByTrack());
-    setYearsByTrack(emptyYearsByTrack());
-    setCustomMatch(null);
-    setTitle("");
-    setCompany("");
-    setDescription("");
-    setRequiredSkillText("");
-    setListingUrl("");
-    setSalaryText("");
-    setAppliedNow(false);
-    setSourceHint("");
-    setCoverPrefill(null);
-    setCompanyPrefill(null);
-    setSelectedJob(null);
-    setHighlightJobKey("");
-    setPage("dashboard");
-
-    const userId = nextAuth?.user?.id;
-
+  const loadStoredUserState = useCallback((userId) => {
     if (!userId) {
       setManualDoneIds(new Set());
       setOfflineIds(new Set());
@@ -280,6 +279,43 @@ export default function App() {
     }
   }, []);
 
+  const changeAuth = useCallback((nextAuth, notice = "") => {
+    storeAuth(nextAuth);
+    setAuth(nextAuth);
+    setSessionNotice(notice);
+    setFormError("");
+    setResumeTextByTrack(emptyResumeTextByTrack());
+    setSkillsByTrack(defaultSkillsByTrack());
+    setYearsByTrack(emptyYearsByTrack());
+    setCustomMatch(null);
+    setTitle("");
+    setCompany("");
+    setDescription("");
+    setRequiredSkillText("");
+    setListingUrl("");
+    setSalaryText("");
+    setAppliedNow(false);
+    setSourceHint("");
+    setCoverPrefill(null);
+    setCompanyPrefill(null);
+    setSelectedJob(null);
+    setHighlightJobKey("");
+    setPage("dashboard");
+    loadStoredUserState(nextAuth?.user?.id);
+  }, [loadStoredUserState]);
+
+  useEffect(() => {
+    loadStoredUserState(auth?.user?.id);
+  }, [auth?.user?.id, loadStoredUserState]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PAGE_STORAGE_KEY, page);
+    } catch {
+      // Page preference still applies for this session.
+    }
+  }, [page]);
+
   const handleSessionExpired = useCallback(() => {
     changeAuth(null, SESSION_EXPIRED_NOTICE);
   }, [changeAuth]);
@@ -341,6 +377,13 @@ export default function App() {
   const appliedListingIds = useAppliedListings({
     enabled: page === "jobs",
     track,
+    token,
+    refreshKey: markerRefresh
+  });
+
+  const appliedListingIdsAll = useAppliedListings({
+    enabled: page === "explore",
+    track: "all",
     token,
     refreshKey: markerRefresh
   });
@@ -1266,6 +1309,7 @@ export default function App() {
           mode={mode}
           resumeText={resumeTextByTrack[track]}
           skillText={skillText}
+          appliedListingIds={appliedListingIdsAll}
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
           skipRecords={skipRecords}
