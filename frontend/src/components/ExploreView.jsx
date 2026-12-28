@@ -207,6 +207,116 @@ function ExploreJobCard({
   const typeLabel = employmentTypeLabel(job);
   const levelLabel = seniorityLabel(job);
   const detected = isRemoteJob(job) ? "Remote" : modeLabel;
+  const settled = isDone || declined || viewed;
+
+  if (settled && !expanded) {
+    return (
+      <article
+        className={`feed-card feed-compact-card explore-card${isDone ? " feed-done" : ""}${declined ? " feed-declined" : ""}${viewed && !isDone && !declined ? " feed-viewed" : ""}`}
+      >
+        <div className="feed-compact-row">
+          <div className="feed-brand" aria-hidden="true">
+            {logo ? (
+              <img src={logo} alt="" className="company-logo" loading="lazy" />
+            ) : (
+              <span className="company-initial">
+                {companyInitial(job.company)}
+              </span>
+            )}
+          </div>
+          <div className="feed-compact-main">
+            <div className="feed-badges">
+              {isDone && (
+                <span className="job-pill done-pill">
+                  {isApplied ? "✓ Applied" : "✓ Done"}
+                </span>
+              )}
+              {isOffline && <span className="job-pill">Offline</span>}
+              {skipReason && (
+                <span className="job-pill skip-pill">Not applying</span>
+              )}
+              {viewed && !isDone && !declined && (
+                <span className="job-pill looked-at">Looked at</span>
+              )}
+              {job.salary && (
+                <span className="job-pill pay-pill">Pay listed</span>
+              )}
+            </div>
+            <h3 className="feed-compact-title">{job.title}</h3>
+            <p className="feed-compact-sub">
+              {job.company || "Company not listed"}
+              {job.source ? ` · ${job.source}` : ""}
+              {` · ${job.location || "Location not specified"}`}
+              {` · ${levelLabel}`}
+              {typeLabel ? ` · ${typeLabel}` : ""}
+              {age ? ` · ${age}` : ""}
+            </p>
+            {isOffline && <p className="offline-badge">✕ Offline</p>}
+            {skipReason && (
+              <p className="skip-badge">Not applying — {skipReason}</p>
+            )}
+            {isDone && !skipReason && !isOffline && (
+              <p className="done-badge">
+                {isApplied
+                  ? manuallyDone
+                    ? "✓ Applied · marked done"
+                    : "✓ Applied"
+                  : "✓ Marked done"}
+              </p>
+            )}
+          </div>
+          <div className="feed-compact-actions">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setExpanded(true)}
+            >
+              Details
+            </button>
+            {job.url && (
+              <a
+                className="apply-link"
+                href={job.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => onMarkViewed?.(job)}
+              >
+                View listing
+              </a>
+            )}
+            <SkipJobControls
+              job={job}
+              reason={skipReason}
+              canMarkDone={canMarkDone}
+              onSkipJob={onSkipJob}
+            />
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onToggleDone?.(job)}
+              disabled={!canMarkDone}
+              title={canMarkDone ? "" : "Sign in to save this marker"}
+            >
+              {manuallyDone ? "Undo done" : "Mark done"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onToggleOffline?.(job)}
+              disabled={!canMarkDone}
+              title={
+                canMarkDone
+                  ? "Mark this listing as taken offline"
+                  : "Sign in to save this marker"
+              }
+            >
+              {isOffline ? "Undo offline" : "Mark offline"}
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  } // end compact settled card
 
   return (
     <article

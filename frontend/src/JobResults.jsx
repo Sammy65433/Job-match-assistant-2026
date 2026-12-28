@@ -730,6 +730,119 @@ function FeedJobCard(props) {
   const typeLabel = employmentTypeLabel(job);
   const levelLabel = seniorityLabel(job);
   const fit = fitForScore(job.matchScore);
+  const settled =
+    info.isDone || info.isOffline || Boolean(info.skipReason) || info.viewed;
+
+  if (settled && !expanded) {
+    return (
+      <article
+        ref={rowRef}
+        className={`feed-card feed-compact-card${info.isDone ? " feed-done" : ""}${info.isOffline || info.skipReason ? " feed-declined" : ""}${info.viewed && !info.isDone && !info.isOffline && !info.skipReason ? " feed-viewed" : ""}`}
+      >
+        <div className="feed-compact-row">
+          <div className="job-brand" aria-hidden="true">
+            {logo ? (
+              <img src={logo} alt="" className="company-logo" loading="lazy" />
+            ) : (
+              <span className="company-initial">
+                {companyInitial(job.company)}
+              </span>
+            )}
+          </div>
+          <div className="feed-compact-main">
+            <div className="feed-badges">
+              {info.isDone && (
+                <span className="job-pill done-pill">✓ Applied / done</span>
+              )}
+              {info.isOffline && <span className="job-pill">Offline</span>}
+              {info.skipReason && (
+                <span className="job-pill skip-pill">Not applying</span>
+              )}
+              {info.viewed && !info.isDone && !info.isOffline && !info.skipReason && (
+                <span className="job-pill looked-at">Looked at</span>
+              )}
+              {savedStage && (
+                <span className={`status-pill status-${savedStage}`}>
+                  {SAVED_STAGE_LABELS[savedStage] || savedStage}
+                </span>
+              )}
+              {hasScore(job) && fit && (
+                <span className={`match-pill match-${fit.tone}`}>
+                  {formatScore(job.matchScore)}/10
+                </span>
+              )}
+            </div>
+            <h3 className="feed-compact-title">{job.title}</h3>
+            <p className="feed-compact-sub">
+              {job.company || "Company not listed"}
+              {job.source ? ` · ${job.source}` : ""}
+              {` · ${job.location || "Location not specified"}`}
+              {` · ${levelLabel}`}
+              {typeLabel ? ` · ${typeLabel}` : ""}
+              {age ? ` · ${age}` : ""}
+            </p>
+            {info.isOffline && <p className="offline-badge">✕ Offline</p>}
+            {info.skipReason && (
+              <p className="skip-badge">Not applying — {info.skipReason}</p>
+            )}
+            {info.isDone && info.doneReasons.length > 0 && (
+              <p className="done-badge">
+                ✓ Already worked on — {info.doneReasons.join(" · ")}
+              </p>
+            )}
+          </div>
+          <div className="feed-compact-actions">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setExpanded(true)}
+            >
+              Details
+            </button>
+            {job.url && (
+              <a
+                className="apply-link"
+                href={job.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => onMarkViewed?.(job)}
+              >
+                View listing
+              </a>
+            )}
+            <SkipJobControls
+              job={job}
+              reason={info.skipReason}
+              canMarkDone={canMarkDone}
+              onSkipJob={onSkipJob}
+            />
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onToggleDone?.(job)}
+              disabled={!canMarkDone}
+              title={canMarkDone ? "" : "Sign in to save this marker"}
+            >
+              {info.manuallyDone ? "Undo done" : "Mark done"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onToggleOffline?.(job)}
+              disabled={!canMarkDone}
+              title={
+                canMarkDone
+                  ? "Mark this listing as taken offline"
+                  : "Sign in to save this marker"
+              }
+            >
+              {info.isOffline ? "Undo offline" : "Mark offline"}
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  } // end compact settled card
 
   return (
     <article
