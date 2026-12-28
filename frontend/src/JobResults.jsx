@@ -747,6 +747,11 @@ function FeedJobCard(props) {
         )}
       </div>
 
+      {info.isOffline && <p className="offline-badge">✕ Offline</p>}
+      {info.skipReason && (
+        <p className="skip-badge">Not applying — {info.skipReason}</p>
+      )}
+
       <div className="feed-head">
         <div className="job-brand" aria-hidden="true">
           {logo ? (

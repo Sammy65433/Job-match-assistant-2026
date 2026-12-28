@@ -101,7 +101,18 @@ function ExploreJobCard({
         {postInfo.isNew && <span className="new-badge">New!</span>}
         {detected === "Remote" && <span className="job-pill">Remote</span>}
         {job.salary && <span className="job-pill pay-pill">Pay listed</span>}
+        {isDone && <span className="job-pill done-pill">✓ Done</span>}
+        {isOffline && <span className="job-pill">Offline</span>}
+        {skipReason && <span className="job-pill skip-pill">Not applying</span>}
       </div>
+
+      {isOffline && <p className="offline-badge">✕ Offline</p>}
+      {skipReason && (
+        <p className="skip-badge">Not applying — {skipReason}</p>
+      )}
+      {isDone && !skipReason && !isOffline && (
+        <p className="done-badge">✓ Marked done</p>
+      )}
 
       <div className="feed-head">
         <div className="feed-brand" aria-hidden="true">
