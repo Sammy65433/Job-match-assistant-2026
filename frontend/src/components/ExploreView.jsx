@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Building2, Compass, MapPin, RefreshCw, Search } from "lucide-react";
+import { Building2, Compass, GraduationCap, MapPin, RefreshCw, Search } from "lucide-react";
 
 import JobFacts from "./JobFacts.jsx";
 import JobComparison from "./JobComparison.jsx";
+import JobInsights from "./JobInsights.jsx";
 import SaveListingButton from "../SaveListingButton.jsx";
 import SkipJobControls from "../SkipJobControls.jsx";
 import { descriptionText } from "../descriptionText.js";
@@ -14,7 +15,13 @@ import {
 } from "../jobFields.js";
 import { listingDoneKey, postedDateInfo } from "../listingKeys.js";
 import { PERKS, jobPerks } from "../explorePerks.js";
-import { INDUSTRIES } from "../tracks.js";
+import {
+  INDUSTRIES,
+  TRACKS,
+  fitForScore,
+  formatScore,
+  parseSkills
+} from "../tracks.js";
 
 const PAGE_SIZE = 20;
 const MAX_PERKS = 5;
@@ -64,10 +71,112 @@ function isRemoteJob(job) {
   );
 } // end isRemoteJob
 
+function ExploreGrade({ job, track, skillText, request }) {
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function grade() {
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    try {
+      const data = await request("/api/matches/rescore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          track,
+          skills: parseSkills(skillText),
+          title: String(job.title || "").slice(0, 150),
+          description: descriptionText(job.description || "").slice(0, 10000)
+        })
+      });
+      setResult(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  } // end grade
+
+  const fit =
+    result && typeof result.matchScore === "number"
+      ? fitForScore(result.matchScore)
+      : null;
+  const matched = Array.isArray(result?.matchedSkills) ? result.matchedSkills : [];
+  const missing = Array.isArray(result?.missingSkills) ? result.missingSkills : [];
+
+  return (
+    <div className="explore-grade">
+      {!result ? (
+        <button
+          type="button"
+          className="secondary"
+          onClick={grade}
+          disabled={loading}
+        >
+          <GraduationCap size={16} aria-hidden="true" />
+          {loading ? "Grading..." : "Grade my fit"}
+        </button>
+      ) : (
+        <>
+          <p className="insights-head">
+            <GraduationCap size={15} aria-hidden="true" /> Match grade
+            {typeof result.matchScore === "number" && (
+              <>
+                {" "}
+                <strong>
+                  {formatScore(result.matchScore)}/10
+                </strong>
+                {fit ? ` — ${fit.label}` : ""}
+              </>
+            )}
+            <button
+              type="button"
+              className="secondary insights-refresh"
+              onClick={grade}
+              disabled={loading}
+            >
+              {loading ? "Grading..." : "Re-grade"}
+            </button>
+          </p>
+          {matched.length > 0 && (
+            <p className="explore-grade-line">
+              <span className="meets">✓</span> {matched.join(", ")}
+            </p>
+          )}
+          {missing.length > 0 && (
+            <p className="explore-grade-line muted">
+              <span className="missing">+</span> {missing.join(", ")}
+            </p>
+          )}
+          {typeof result.matchScore !== "number" && (
+            <p className="insights-note">
+              Not enough skill overlap in this listing to grade.
+            </p>
+          )}
+        </>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <p className="insights-note">
+        Graded against your {TRACKS[track]?.label || track} skills.
+      </p>
+    </div>
+  );
+} // end ExploreGrade
+
 function ExploreJobCard({
   job,
   track,
   mode,
+  request,
+  resumeText,
+  skillText,
   manualDoneIds,
   offlineIds,
   skipRecords,
@@ -223,6 +332,18 @@ function ExploreJobCard({
         <div className="feed-detail explore-detail">
           <JobFacts job={job} mode={mode} />
           <JobComparison job={job} mode={mode} />
+          <ExploreGrade
+            job={job}
+            track={track}
+            skillText={skillText}
+            request={request}
+          />
+          <JobInsights
+            job={job}
+            track={track}
+            resumeText={resumeText}
+            request={request}
+          />
           {job.description && (
             <div className="explore-description">
               <h4>Job description</h4>
@@ -249,6 +370,8 @@ export default function ExploreView({
   request,
   track,
   mode,
+  resumeText,
+  skillText,
   manualDoneIds,
   offlineIds,
   skipRecords,
@@ -596,6 +719,9 @@ export default function ExploreView({
                 job={job}
                 track={track}
                 mode={mode}
+                request={request}
+                resumeText={resumeText}
+                skillText={skillText}
                 manualDoneIds={manualDoneIds}
                 offlineIds={offlineIds}
                 skipRecords={skipRecords}
@@ -654,6 +780,9 @@ export default function ExploreView({
               job={job}
               track={track}
               mode={mode}
+              request={request}
+              resumeText={resumeText}
+              skillText={skillText}
               manualDoneIds={manualDoneIds}
               offlineIds={offlineIds}
               skipRecords={skipRecords}

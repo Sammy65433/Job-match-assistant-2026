@@ -25,6 +25,33 @@ import { similarJobs } from "./similarJobs.js";
 const SESSION_EXPIRED_NOTICE =
   "Your session expired. Please sign in again.";
 
+const AUTH_STORAGE_KEY = "job-match-assistant:auth";
+
+function readStoredAuth() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || "null");
+    if (parsed?.token && parsed?.user?.id) return parsed;
+  } catch {
+    // Ignore unreadable stored sessions.
+  }
+  return null;
+} // end readStoredAuth
+
+function storeAuth(nextAuth) {
+  try {
+    if (nextAuth?.token) {
+      localStorage.setItem(
+        AUTH_STORAGE_KEY,
+        JSON.stringify({ token: nextAuth.token, user: nextAuth.user })
+      );
+    } else {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+  } catch {
+    // Session still works for this visit if storage is unavailable.
+  }
+} // end storeAuth
+
 function defaultSkillsByTrack() {
   return {
     software: TRACKS.software.defaultSkills,
@@ -58,7 +85,7 @@ function emptyYearsByTrack() {
 export default function App() {
   const [page, setPage] = useState("dashboard");
   const [track, setTrack] = useState("software");
-  const [auth, setAuth] = useState(null);
+  const [auth, setAuth] = useState(readStoredAuth);
   const [sessionNotice, setSessionNotice] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
   const [highlightJobKey, setHighlightJobKey] = useState("");
@@ -106,6 +133,7 @@ export default function App() {
   const [sourceHint, setSourceHint] = useState("");
 
   const changeAuth = useCallback((nextAuth, notice = "") => {
+    storeAuth(nextAuth);
     setAuth(nextAuth);
     setSessionNotice(notice);
     setFormError("");
@@ -255,6 +283,44 @@ export default function App() {
   const handleSessionExpired = useCallback(() => {
     changeAuth(null, SESSION_EXPIRED_NOTICE);
   }, [changeAuth]);
+
+  useEffect(() => {
+    const stored = readStoredAuth();
+
+    if (!stored?.token) return;
+
+    let cancelled = false;
+
+    apiRequest("/api/auth/me", {}, stored.token)
+      .then((data) => {
+        if (cancelled) return;
+
+        setAuth((current) =>
+          current?.token === stored.token
+            ? {
+                token: stored.token,
+                user: data?.user || stored.user
+              }
+            : current
+        );
+      })
+      .catch((error) => {
+        if (cancelled) return;
+
+        if (error.status === 401 || error.status === 403) {
+          storeAuth(null);
+          setAuth((current) =>
+            current?.token === stored.token ? null : current
+          );
+        }
+        // Network failures keep the stored session; the next request
+        // will surface the real connectivity problem.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const token = auth?.token ?? null;
   const [markerRefresh, setMarkerRefresh] = useState(0);
@@ -1198,6 +1264,8 @@ export default function App() {
           request={request}
           track={track}
           mode={mode}
+          resumeText={resumeTextByTrack[track]}
+          skillText={skillText}
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
           skipRecords={skipRecords}

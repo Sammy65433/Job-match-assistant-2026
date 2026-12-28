@@ -3087,3 +3087,16 @@
 .page .feed-card.feed-declined .feed-skills {
   opacity: 0.65;
 }
+
+.page .explore-grade {
+  margin: 0 0 14px;
+}
+
+.page .explore-grade-line {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.page .explore-grade-line .meets { color: #1e6f50; }
+.page .explore-grade-line .missing { color: #a34b32; }
+.page .explore-grade-line.muted { color: var(--muted, #667); }
