@@ -692,7 +692,8 @@ function FeedJobCard(props) {
     onEditSkills,
     onResearchCompany,
     onToggleSkill,
-    highlighted = false
+    highlighted = false,
+    onHighlightDone
   } = props;
 
   const info = jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords);
@@ -706,7 +707,10 @@ function FeedJobCard(props) {
   useEffect(() => {
     if (highlighted) {
       rowRef.current?.scrollIntoView({ block: "center" });
+      setExpanded(true);
+      onHighlightDone?.();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlighted]);
 
   const matchedTotal = Array.isArray(job.matchedSkills) ? job.matchedSkills.length : 0;
@@ -897,6 +901,7 @@ export default function JobResults({
   onResearchCompany,
   onToggleSkill,
   highlightJobKey = "",
+  onHighlightDone,
   yearsText = "",
   onSave,
   onApply,
@@ -921,6 +926,22 @@ export default function JobResults({
   useEffect(() => {
     setPageCount(1);
   }, [jobs, query, newOnly, atsOnly, hideMarked, sortMode]);
+
+  // If the highlighted listing is not in the current results, drop the
+  // highlight so it cannot hijack a later visit.
+  useEffect(() => {
+    if (
+      highlightJobKey &&
+      searched &&
+      !loading &&
+      !error &&
+      jobs.length > 0 &&
+      !jobs.some((job) => jobHighlightKey(job) === highlightJobKey)
+    ) {
+      onHighlightDone?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightJobKey, jobs, searched, loading, error]);
 
   const recentJobs = jobs.filter((job) => postedDateInfo(job).isNew);
   const atsJobs = jobs.filter((job) => ATS_SOURCES.has(job.source));
@@ -1145,6 +1166,7 @@ export default function JobResults({
                       resumeText={resumeText}
                       skillText={skillText}
                       request={request}
+                      onHighlightDone={onHighlightDone}
                     />
                   ))}
                 </section>

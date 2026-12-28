@@ -1180,6 +1180,7 @@ export default function App() {
           onResearchCompany={researchCompany}
           onToggleSkill={toggleProfileSkill}
           highlightJobKey={highlightJobKey}
+          onHighlightDone={() => setHighlightJobKey("")}
           yearsText={yearsText}
           onYearsChange={(text) =>
             setYearsByTrack((current) => ({

@@ -43,6 +43,7 @@ export default function FindJobsView({
   onResearchCompany,
   onToggleSkill,
   highlightJobKey = "",
+  onHighlightDone,
   yearsText = "",
   onYearsChange,
   resumeText,
@@ -125,6 +126,7 @@ export default function FindJobsView({
           onResearchCompany={onResearchCompany}
           onToggleSkill={onToggleSkill}
           highlightJobKey={highlightJobKey}
+          onHighlightDone={onHighlightDone}
           yearsText={yearsText}
           resumeText={resumeText}
           skillText={skillText}
