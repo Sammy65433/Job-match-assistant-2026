@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { TRACKS } from "./tracks.js";
+
 export default function SaveListingButton({ job, track, onSave, onApply }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -72,6 +74,12 @@ export default function SaveListingButton({ job, track, onSave, onApply }) {
       >
         {saving ? "Saving..." : "Apply"}
       </button>
+      {saved && (
+        <p className="save-track-note">
+          Saved to your {TRACKS[track]?.label || track} track — find it in
+          Applications.
+        </p>
+      )}
       {error && <p role="alert" className="error">{error}</p>}
     </div>
   );

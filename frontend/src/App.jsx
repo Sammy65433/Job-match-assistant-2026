@@ -108,6 +108,7 @@ function emptyYearsByTrack() {
 export default function App() {
   const [page, setPage] = useState(readStoredPage);
   const [track, setTrack] = useState("software");
+  const [coverTrack, setCoverTrack] = useState("software");
   const [auth, setAuth] = useState(readStoredAuth);
   const [sessionNotice, setSessionNotice] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
@@ -320,6 +321,10 @@ export default function App() {
   useEffect(() => {
     loadStoredUserState(auth?.user?.id);
   }, [auth?.user?.id, loadStoredUserState]);
+
+  useEffect(() => {
+    setCoverTrack(track);
+  }, [track]);
 
   useEffect(() => {
     try {
@@ -1420,14 +1425,15 @@ export default function App() {
 
       {page === "cover" && (
         <CoverLetterView
-          track={track}
-          trackLabel={TRACKS[track].label}
+          track={coverTrack}
+          trackLabel={TRACKS[coverTrack].label}
+          onTrackChange={setCoverTrack}
           request={request}
-          resumeText={resumeTextByTrack[track]}
+          resumeText={resumeTextByTrack[coverTrack]}
           onResumeTextChange={(text) =>
             setResumeTextByTrack((current) => ({
               ...current,
-              [track]: text
+              [coverTrack]: text
             }))
           }
           prefill={coverPrefill}

@@ -3,6 +3,7 @@ import { Building2, FileText, PenLine, Trash2 } from "lucide-react";
 
 import { DEFAULT_PROFILE } from "../profileDefaults.js";
 import { starterTextFor } from "../resumeStarters.js";
+import { TRACKS } from "../tracks.js";
 
 const MAX_COMPANY_LENGTH = 150;
 const MAX_ROLE_LENGTH = 150;
@@ -53,6 +54,7 @@ function formatDate(value) {
 export default function CoverLetterView({
   track,
   trackLabel,
+  onTrackChange,
   request,
   resumeText,
   onResumeTextChange,
@@ -416,6 +418,19 @@ export default function CoverLetterView({
       )}
 
       <form className="cover-form" onSubmit={generate}>
+        <label htmlFor="cover-track">Career track for this letter</label>
+        <select
+          id="cover-track"
+          value={track}
+          onChange={(event) => onTrackChange?.(event.target.value)}
+        >
+          {Object.entries(TRACKS).map(([key, item]) => (
+            <option key={key} value={key}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+
         <div className="cover-grid">
           <div>
             <label htmlFor="cover-company">Company</label>
