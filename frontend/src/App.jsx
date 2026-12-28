@@ -1198,6 +1198,13 @@ export default function App() {
           request={request}
           track={track}
           mode={mode}
+          manualDoneIds={manualDoneIds}
+          offlineIds={offlineIds}
+          skipRecords={skipRecords}
+          canMarkDone={Boolean(auth)}
+          onToggleDone={toggleDoneJob}
+          onToggleOffline={toggleOfflineJob}
+          onSkipJob={setSkipJob}
           onSave={saveListing}
           onApply={applyListing}
           onResearchCompany={researchCompany}

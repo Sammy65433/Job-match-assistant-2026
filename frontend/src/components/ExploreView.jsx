@@ -4,6 +4,7 @@ import { Building2, Compass, MapPin, RefreshCw, Search } from "lucide-react";
 import JobFacts from "./JobFacts.jsx";
 import JobComparison from "./JobComparison.jsx";
 import SaveListingButton from "../SaveListingButton.jsx";
+import SkipJobControls from "../SkipJobControls.jsx";
 import { descriptionText } from "../descriptionText.js";
 import { jobLogo } from "../favicon.js";
 import {
@@ -11,7 +12,7 @@ import {
   seniorityLabel,
   workModeLabel
 } from "../jobFields.js";
-import { postedDateInfo } from "../listingKeys.js";
+import { listingDoneKey, postedDateInfo } from "../listingKeys.js";
 import { PERKS, jobPerks } from "../explorePerks.js";
 import { INDUSTRIES } from "../tracks.js";
 
@@ -63,8 +64,27 @@ function isRemoteJob(job) {
   );
 } // end isRemoteJob
 
-function ExploreJobCard({ job, track, mode, onSave, onApply, onResearchCompany }) {
+function ExploreJobCard({
+  job,
+  track,
+  mode,
+  manualDoneIds,
+  offlineIds,
+  skipRecords,
+  canMarkDone,
+  onToggleDone,
+  onToggleOffline,
+  onSkipJob,
+  onSave,
+  onApply,
+  onResearchCompany
+}) {
   const [expanded, setExpanded] = useState(false);
+  const key = listingDoneKey(job);
+  const isDone = manualDoneIds?.has(key) ?? false;
+  const isOffline = offlineIds?.has(key) ?? false;
+  const skipReason = skipRecords?.[key] || "";
+  const declined = isOffline || Boolean(skipReason);
   const logo = jobLogo(job);
   const postInfo = postedDateInfo(job);
   const age = ageLabel(job);
@@ -74,7 +94,9 @@ function ExploreJobCard({ job, track, mode, onSave, onApply, onResearchCompany }
   const detected = isRemoteJob(job) ? "Remote" : modeLabel;
 
   return (
-    <article className="feed-card explore-card">
+    <article
+      className={`feed-card explore-card${isDone ? " feed-done" : ""}${declined ? " feed-declined" : ""}`}
+    >
       <div className="feed-badges">
         {postInfo.isNew && <span className="new-badge">New!</span>}
         {detected === "Remote" && <span className="job-pill">Remote</span>}
@@ -118,6 +140,34 @@ function ExploreJobCard({ job, track, mode, onSave, onApply, onResearchCompany }
       )}
 
       <div className="feed-actions">
+        <SkipJobControls
+          job={job}
+          reason={skipReason}
+          canMarkDone={canMarkDone}
+          onSkipJob={onSkipJob}
+        />
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onToggleDone?.(job)}
+          disabled={!canMarkDone}
+          title={canMarkDone ? "" : "Sign in to save this marker"}
+        >
+          {isDone ? "Undo done" : "Mark done"}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onToggleOffline?.(job)}
+          disabled={!canMarkDone}
+          title={
+            canMarkDone
+              ? "Mark this listing as taken offline"
+              : "Sign in to save this marker"
+          }
+        >
+          {isOffline ? "Undo offline" : "Mark offline"}
+        </button>
         <SaveListingButton
           job={job}
           track={track}
@@ -188,6 +238,13 @@ export default function ExploreView({
   request,
   track,
   mode,
+  manualDoneIds,
+  offlineIds,
+  skipRecords,
+  canMarkDone,
+  onToggleDone,
+  onToggleOffline,
+  onSkipJob,
   onSave,
   onApply,
   onResearchCompany,
@@ -528,6 +585,13 @@ export default function ExploreView({
                 job={job}
                 track={track}
                 mode={mode}
+                manualDoneIds={manualDoneIds}
+                offlineIds={offlineIds}
+                skipRecords={skipRecords}
+                canMarkDone={canMarkDone}
+                onToggleDone={onToggleDone}
+                onToggleOffline={onToggleOffline}
+                onSkipJob={onSkipJob}
                 onSave={onSave}
                 onApply={onApply}
                 onResearchCompany={onResearchCompany}
@@ -579,6 +643,13 @@ export default function ExploreView({
               job={job}
               track={track}
               mode={mode}
+              manualDoneIds={manualDoneIds}
+              offlineIds={offlineIds}
+              skipRecords={skipRecords}
+              canMarkDone={canMarkDone}
+              onToggleDone={onToggleDone}
+              onToggleOffline={onToggleOffline}
+              onSkipJob={onSkipJob}
               onSave={onSave}
               onApply={onApply}
               onResearchCompany={onResearchCompany}
