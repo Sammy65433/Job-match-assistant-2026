@@ -719,7 +719,7 @@ function FeedJobCard(props) {
   return (
     <article
       ref={rowRef}
-      className={`feed-card${info.marked ? " feed-marked" : ""}${highlighted ? " feed-highlight" : ""}`}
+      className={`feed-card${info.marked ? " feed-marked" : ""}${info.isDone ? " feed-done" : ""}${info.isOffline || info.skipReason ? " feed-declined" : ""}${highlighted ? " feed-highlight" : ""}`}
     >
       <div className="feed-badges">
         {postInfo.isNew && !info.lookedAt && !info.isDone && (

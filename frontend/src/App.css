@@ -3061,3 +3061,29 @@
 .page .tool-menu-items .secondary {
   white-space: nowrap;
 }
+
+/* Feed card status colors */
+.page .feed-card.feed-done {
+  border-color: #9fd4b4;
+  background: linear-gradient(180deg, #f2faf5 0%, #fdfefe 100%);
+}
+
+.page .feed-card.feed-done .feed-title {
+  color: #1c7a3d;
+}
+
+.page .feed-card.feed-declined {
+  border-color: #eec4c4;
+  background: linear-gradient(180deg, #fdf5f5 0%, #fefcfc 100%);
+}
+
+.page .feed-card.feed-declined .feed-title {
+  color: #8a5a5a;
+  text-decoration: line-through;
+  text-decoration-color: #c98a8a;
+}
+
+.page .feed-card.feed-declined .feed-pills,
+.page .feed-card.feed-declined .feed-skills {
+  opacity: 0.65;
+}
