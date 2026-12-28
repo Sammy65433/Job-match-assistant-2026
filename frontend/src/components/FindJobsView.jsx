@@ -22,7 +22,9 @@ export default function FindJobsView({
   manualDoneIds,
   offlineIds,
   skipRecords,
+  viewedIds,
   canMarkDone,
+  onMarkViewed,
   onToggleDone,
   onToggleOffline,
   onSkipJob,
@@ -114,7 +116,9 @@ export default function FindJobsView({
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
           skipRecords={skipRecords}
+          viewedIds={viewedIds}
           canMarkDone={canMarkDone}
+          onMarkViewed={onMarkViewed}
           onToggleDone={onToggleDone}
           onToggleOffline={onToggleOffline}
           onSkipJob={onSkipJob}

@@ -115,6 +115,7 @@ export default function App() {
   const [manualDoneIds, setManualDoneIds] = useState(() => new Set());
   const [offlineIds, setOfflineIds] = useState(() => new Set());
   const [skipRecords, setSkipRecords] = useState(() => ({}));
+  const [viewedIds, setViewedIds] = useState(() => new Set());
   const [listingScores, setListingScores] = useState(() => ({}));
 
   const [skillsByTrack, setSkillsByTrack] = useState(defaultSkillsByTrack);
@@ -160,6 +161,7 @@ export default function App() {
       setManualDoneIds(new Set());
       setOfflineIds(new Set());
       setSkipRecords({});
+      setViewedIds(new Set());
       setListingScores({});
       return;
     } // end if signed out
@@ -197,6 +199,17 @@ export default function App() {
       );
     } catch {
       setSkipRecords({});
+    }
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(`job-match-assistant:viewed:${userId}`) || "[]"
+      );
+      setViewedIds(
+        new Set(Array.isArray(stored) ? stored.filter((item) => item) : [])
+      );
+    } catch {
+      setViewedIds(new Set());
     }
 
     try {
@@ -405,6 +418,10 @@ export default function App() {
 
   const skipStorageKey = auth?.user?.id
     ? `job-match-assistant:skip:${auth.user.id}`
+    : "";
+
+  const viewedStorageKey = auth?.user?.id
+    ? `job-match-assistant:viewed:${auth.user.id}`
     : "";
 
   const scoresStorageKey = auth?.user?.id
@@ -1001,7 +1018,30 @@ export default function App() {
     return data.savedJob;
   } // end saveListing
 
+  function markJobViewed(job) {
+    const key = listingDoneKey(job);
+
+    if (!key || !viewedStorageKey) return;
+
+    setViewedIds((current) => {
+      if (current.has(key)) return current;
+
+      const next = new Set(current);
+      next.add(key);
+
+      try {
+        localStorage.setItem(viewedStorageKey, JSON.stringify([...next]));
+      } catch {
+        // The marker still works for this session if storage is unavailable.
+      }
+
+      return next;
+    });
+  } // end markJobViewed
+
   async function applyListing(job, _listingTrack) {
+    markJobViewed(job);
+
     if (!job.url || !job.source || !job.id) {
       throw new Error("This listing is missing a source link.");
     } // end if missing
@@ -1263,7 +1303,9 @@ export default function App() {
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
           skipRecords={skipRecords}
+          viewedIds={viewedIds}
           canMarkDone={Boolean(auth)}
+          onMarkViewed={markJobViewed}
           onToggleDone={toggleDoneJob}
           onToggleOffline={toggleOfflineJob}
           onSkipJob={setSkipJob}
@@ -1313,7 +1355,9 @@ export default function App() {
           manualDoneIds={manualDoneIds}
           offlineIds={offlineIds}
           skipRecords={skipRecords}
+          viewedIds={viewedIds}
           canMarkDone={Boolean(auth)}
+          onMarkViewed={markJobViewed}
           onToggleDone={toggleDoneJob}
           onToggleOffline={toggleOfflineJob}
           onSkipJob={setSkipJob}

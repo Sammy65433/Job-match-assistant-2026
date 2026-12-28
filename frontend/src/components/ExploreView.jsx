@@ -181,7 +181,9 @@ function ExploreJobCard({
   manualDoneIds,
   offlineIds,
   skipRecords,
+  viewedIds,
   canMarkDone,
+  onMarkViewed,
   onToggleDone,
   onToggleOffline,
   onSkipJob,
@@ -196,6 +198,7 @@ function ExploreJobCard({
   const isDone = manuallyDone || isApplied;
   const isOffline = offlineIds?.has(key) ?? false;
   const skipReason = skipRecords?.[key] || "";
+  const viewed = viewedIds?.has(key) ?? false;
   const declined = isOffline || Boolean(skipReason);
   const logo = jobLogo(job);
   const postInfo = postedDateInfo(job);
@@ -207,10 +210,10 @@ function ExploreJobCard({
 
   return (
     <article
-      className={`feed-card explore-card${isDone ? " feed-done" : ""}${declined ? " feed-declined" : ""}`}
+      className={`feed-card explore-card${isDone ? " feed-done" : ""}${declined ? " feed-declined" : ""}${viewed && !isDone && !declined ? " feed-viewed" : ""}`}
     >
       <div className="feed-badges">
-        {postInfo.isNew && !isDone && !declined && (
+        {postInfo.isNew && !isDone && !declined && !viewed && (
           <span className="new-badge">New!</span>
         )}
         {detected === "Remote" && <span className="job-pill">Remote</span>}
@@ -222,6 +225,9 @@ function ExploreJobCard({
         )}
         {isOffline && <span className="job-pill">Offline</span>}
         {skipReason && <span className="job-pill skip-pill">Not applying</span>}
+        {viewed && !isDone && !declined && (
+          <span className="job-pill looked-at">Looked at</span>
+        )}
       </div>
 
       {isOffline && <p className="offline-badge">✕ Offline</p>}
@@ -337,6 +343,7 @@ function ExploreJobCard({
             href={job.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => onMarkViewed?.(job)}
           >
             View listing
           </a>
@@ -391,7 +398,9 @@ export default function ExploreView({
   manualDoneIds,
   offlineIds,
   skipRecords,
+  viewedIds,
   canMarkDone,
+  onMarkViewed,
   onToggleDone,
   onToggleOffline,
   onSkipJob,
@@ -742,7 +751,9 @@ export default function ExploreView({
                 manualDoneIds={manualDoneIds}
                 offlineIds={offlineIds}
                 skipRecords={skipRecords}
+                viewedIds={viewedIds}
                 canMarkDone={canMarkDone}
+                onMarkViewed={onMarkViewed}
                 onToggleDone={onToggleDone}
                 onToggleOffline={onToggleOffline}
                 onSkipJob={onSkipJob}
@@ -804,7 +815,9 @@ export default function ExploreView({
               manualDoneIds={manualDoneIds}
               offlineIds={offlineIds}
               skipRecords={skipRecords}
+              viewedIds={viewedIds}
               canMarkDone={canMarkDone}
+              onMarkViewed={onMarkViewed}
               onToggleDone={onToggleDone}
               onToggleOffline={onToggleOffline}
               onSkipJob={onSkipJob}

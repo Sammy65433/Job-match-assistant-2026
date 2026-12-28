@@ -278,6 +278,7 @@ function JobCard({
   onEditSkills,
   onResearchCompany,
   onToggleSkill,
+  onMarkViewed,
   mode = "",
   yearsText = "",
   resumeText,
@@ -336,6 +337,7 @@ function JobCard({
                 href={job.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => onMarkViewed?.(job)}
               >
                 Apply
               </a>
@@ -441,7 +443,13 @@ function JobCard({
 
         <div className="job-cta">
           {job.url ? (
-            <a className="apply-link" href={job.url} target="_blank" rel="noopener noreferrer">
+            <a
+              className="apply-link"
+              href={job.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onMarkViewed?.(job)}
+            >
               Apply <ExternalLink size={15} aria-hidden="true" />
             </a>
           ) : (
@@ -610,14 +618,15 @@ function JobCard({
   );
 } // end JobCard
 
-function jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords) {
+function jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords, viewedIds) {
   const key = listingDoneKey(job);
   const doneReasons = doneReasonsByListing?.get(key) || [];
   const isDone = doneReasons.length > 0;
   const isOffline = offlineIds?.has(key) ?? false;
   const skipReason = skipRecords?.[key] || "";
-  const lookedAt = isOffline || Boolean(skipReason);
-  const marked = isDone || lookedAt;
+  const viewed = viewedIds?.has(key) ?? false;
+  const lookedAt = isOffline || Boolean(skipReason) || viewed;
+  const marked = isDone || isOffline || Boolean(skipReason);
 
   let status = "new";
   let statusLabel = "New";
@@ -636,7 +645,7 @@ function jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRec
     statusLabel = "Looked at";
   } // end status chain
 
-  return { key, doneReasons, isDone, isOffline, skipReason, lookedAt, marked, manuallyDone: manualDoneIds?.has(key) ?? false, status, statusLabel };
+  return { key, doneReasons, isDone, isOffline, skipReason, viewed, lookedAt, marked, manuallyDone: manualDoneIds?.has(key) ?? false, status, statusLabel };
 } // end jobStatus
 
 const SAVED_STAGE_LABELS = {
@@ -679,7 +688,9 @@ function FeedJobCard(props) {
     manualDoneIds,
     offlineIds,
     skipRecords,
+    viewedIds,
     canMarkDone,
+    onMarkViewed,
     onToggleDone,
     onToggleOffline,
     onSkipJob,
@@ -696,7 +707,7 @@ function FeedJobCard(props) {
     onHighlightDone
   } = props;
 
-  const info = jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords);
+  const info = jobStatus(job, doneReasonsByListing, manualDoneIds, offlineIds, skipRecords, viewedIds);
   const savedStage = savedStatusByKey?.get(info.key) || "";
   const postInfo = postedDateInfo(job);
   const age = ageLabel(job);
@@ -723,7 +734,7 @@ function FeedJobCard(props) {
   return (
     <article
       ref={rowRef}
-      className={`feed-card${info.marked ? " feed-marked" : ""}${info.isDone ? " feed-done" : ""}${info.isOffline || info.skipReason ? " feed-declined" : ""}${highlighted ? " feed-highlight" : ""}`}
+      className={`feed-card${info.marked ? " feed-marked" : ""}${info.isDone ? " feed-done" : ""}${info.isOffline || info.skipReason ? " feed-declined" : ""}${info.viewed && !info.isDone && !info.isOffline && !info.skipReason ? " feed-viewed" : ""}${highlighted ? " feed-highlight" : ""}`}
     >
       <div className="feed-badges">
         {postInfo.isNew && !info.lookedAt && !info.isDone && (
@@ -894,7 +905,9 @@ export default function JobResults({
   manualDoneIds,
   offlineIds,
   skipRecords,
+  viewedIds,
   canMarkDone,
+  onMarkViewed,
   onToggleDone,
   onToggleOffline,
   onSkipJob,
@@ -1154,7 +1167,9 @@ export default function JobResults({
                       manualDoneIds={manualDoneIds}
                       offlineIds={offlineIds}
                       skipRecords={skipRecords}
+                      viewedIds={viewedIds}
                       canMarkDone={canMarkDone}
+                      onMarkViewed={onMarkViewed}
                       onToggleDone={onToggleDone}
                       onToggleOffline={onToggleOffline}
                       onSkipJob={onSkipJob}

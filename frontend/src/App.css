@@ -3100,3 +3100,13 @@
 .page .explore-grade-line .meets { color: #1e6f50; }
 .page .explore-grade-line .missing { color: #a34b32; }
 .page .explore-grade-line.muted { color: var(--muted, #667); }
+
+/* Feed card "looked at" state — yellow, below done/declined priority */
+.page .feed-card.feed-viewed {
+  border-color: #ecd9a0;
+  background: linear-gradient(180deg, #fdf8ec 0%, #fffdf6 100%);
+}
+
+.page .feed-card.feed-viewed .feed-title {
+  color: #7a5b13;
+}
