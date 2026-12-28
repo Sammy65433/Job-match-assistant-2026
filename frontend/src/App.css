@@ -3180,3 +3180,9 @@
   font-size: 12px;
   color: var(--muted, #667);
 }
+
+/* Compact settled cards are full-width rows — don't squeeze them into the
+   multi-column "New this week" rail grid. */
+.page .explore-rail-jobs .feed-card.feed-compact-card {
+  grid-column: 1 / -1;
+}
