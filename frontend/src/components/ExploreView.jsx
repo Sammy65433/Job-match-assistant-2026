@@ -63,7 +63,7 @@ function isRemoteJob(job) {
   );
 } // end isRemoteJob
 
-function ExploreJobCard({ job, mode, onSave, onApply, onResearchCompany }) {
+function ExploreJobCard({ job, track, mode, onSave, onApply, onResearchCompany }) {
   const [expanded, setExpanded] = useState(false);
   const logo = jobLogo(job);
   const postInfo = postedDateInfo(job);
@@ -526,6 +526,7 @@ export default function ExploreView({
               <ExploreJobCard
                 key={job.id || `${job.title}|${job.company}`}
                 job={job}
+                track={track}
                 mode={mode}
                 onSave={onSave}
                 onApply={onApply}
@@ -576,6 +577,7 @@ export default function ExploreView({
             <ExploreJobCard
               key={job.id || `${job.title}|${job.company}`}
               job={job}
+              track={track}
               mode={mode}
               onSave={onSave}
               onApply={onApply}
