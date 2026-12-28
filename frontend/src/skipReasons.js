@@ -5,6 +5,7 @@ export const SKIP_REASONS = [
   "Role isn't a fit",
   "Company or industry not a fit",
   "Already applied elsewhere",
+  "No longer accepting applications",
   "Listing looks stale",
   "Other"
 ]; // end SKIP_REASONS
