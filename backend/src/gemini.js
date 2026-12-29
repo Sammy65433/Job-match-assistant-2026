@@ -92,6 +92,81 @@ function requestError(error) {
   return new GeminiError("Could not reach the AI service.", 502);
 } // end requestError
 
+/* Groq fallback: OpenAI-compatible endpoint used only when Gemini fails
+ * or is not configured. Model list comes from GROQ_MODEL (comma-separated)
+ * so it can be tuned without a deploy.
+ */
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODELS = String(process.env.GROQ_MODEL || "llama-3.3-70b-versatile")
+  .split(",")
+  .map((model) => model.trim())
+  .filter(Boolean);
+
+async function generateGroqText({
+  system,
+  prompt,
+  maxOutputTokens,
+  temperature,
+  timeoutMs
+}) {
+  const apiKey = process.env.GROQ_API_KEY;
+
+  if (!apiKey) {
+    throw new GeminiError("Groq fallback is not configured.", 503);
+  } // end if no key
+
+  let lastError = null;
+
+  for (const model of GROQ_MODELS) {
+    try {
+      const response = await fetch(GROQ_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: maxOutputTokens,
+          temperature
+        }),
+        signal: AbortSignal.timeout(Math.min(timeoutMs, 30000))
+      });
+
+      if (!response.ok) {
+        throw new GeminiError(
+          `Groq returned ${response.status}.`,
+          response.status >= 500 ? 502 : response.status
+        );
+      } // end if not ok
+
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new GeminiError("Groq returned an invalid response.", 502);
+      } // end try/catch
+
+      const text = String(data?.choices?.[0]?.message?.content || "").trim();
+
+      if (!text) {
+        throw new GeminiError("Groq returned an empty response.", 502);
+      } // end if empty
+
+      return { text, model: `groq:${model}` };
+    } catch (error) {
+      lastError = error instanceof GeminiError ? error : requestError(error);
+    } // end try/catch
+  } // end for model
+
+  throw lastError ?? new GeminiError("Groq could not complete the request.", 502);
+} // end generateGroqText
+
 export async function generateGeminiText({
   system,
   prompt,
@@ -101,15 +176,16 @@ export async function generateGeminiText({
 }) {
   const apiKey = process.env.GEMINI_API_KEY;
 
-  if (!apiKey) {
+  if (!apiKey && !process.env.GROQ_API_KEY) {
     throw new GeminiError(
       "AI generation is not configured. Add GEMINI_API_KEY to the backend environment.",
       503
     );
-  } // end if no key
+  } // end if no keys
 
   let lastError = null;
 
+  if (apiKey) {
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     if (pass > 0) {
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
@@ -197,10 +273,26 @@ export async function generateGeminiText({
     // already threw above.
     if (!TRANSIENT_STATUSES.has(lastError?.status)) break;
   } // end for pass
+  } // end if apiKey
 
-  const failure =
+  let failure =
     lastError ??
     new GeminiError("The AI service could not complete the request.", 502);
+
+  // Groq is the cloud fallback when Gemini fails or is not configured.
+  if (process.env.GROQ_API_KEY) {
+    try {
+      return await generateGroqText({
+        system,
+        prompt,
+        maxOutputTokens,
+        temperature,
+        timeoutMs
+      });
+    } catch (error) {
+      failure = error instanceof GeminiError ? error : requestError(error);
+    }
+  }
 
   if (OLLAMA_FALLBACK_ENABLED) {
     try {
