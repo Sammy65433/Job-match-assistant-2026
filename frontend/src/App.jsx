@@ -346,7 +346,7 @@ export default function App() {
 
     if (authError) {
       setSessionNotice(
-        "Google sign-in did not complete. Try again or use email and password."
+        `Google sign-in failed (${authError}). Try again or use email and password.`
       );
       window.history.replaceState(null, "", window.location.pathname);
     }
