@@ -5,6 +5,7 @@ import { jobs } from "../../data/jobs.js";
 import { enrichJobListing } from "../jobEnrich.js";
 import { getBeBeeJobDescription } from "../bebee.js";
 import { matchJob } from "../match.js";
+import { gradeJobFit } from "../matchGrade.js";
 import { requireJobUser } from "../middleware/requireJobUser.js";
 import { withScores } from "../scoringEngine.js";
 import {
@@ -46,7 +47,7 @@ router.post("/matches", (req, res) => {
   });
 });
 
-router.post("/matches/custom", requireJobUser, (req, res) => {
+router.post("/matches/custom", requireJobUser, async (req, res) => {
   const { track, skills, title, company, description, requiredSkills } =
     req.body ?? {};
 
@@ -76,14 +77,25 @@ router.post("/matches/custom", requireJobUser, (req, res) => {
     skills
   );
 
+  const ai = await gradeJobFit({
+    track,
+    title: title.trim(),
+    company: company.trim(),
+    description: description.trim().slice(0, 10000),
+    skills
+  });
+
   return res.json({
     match: {
       title: title.trim(),
       company: company.trim(),
       score:
-        typeof scored?.matchScore === "number" ? scored.matchScore : null,
+        ai?.score ??
+        (typeof scored?.matchScore === "number" ? scored.matchScore : null),
       matchedSkills: scored?.matchedSkills || [],
-      missingSkills: scored?.missingSkills || []
+      missingSkills: scored?.missingSkills || [],
+      reason: ai?.reason || "",
+      aiGraded: Boolean(ai)
     }
   });
 });
@@ -105,11 +117,20 @@ router.post("/matches/enrich", requireJobUser, enrichLimiter, async (req, res) =
   }
 
   try {
-    const enriched = await enrichJobListing({
-      title: title.trim(),
-      company: company.trim(),
-      description: description.trim().slice(0, 15000)
-    });
+    const [enriched, ai] = await Promise.all([
+      enrichJobListing({
+        title: title.trim(),
+        company: company.trim(),
+        description: description.trim().slice(0, 15000)
+      }),
+      gradeJobFit({
+        track,
+        title: title.trim(),
+        company: company.trim(),
+        description: description.trim().slice(0, 10000),
+        skills
+      })
+    ]);
 
     /* Score with the same engine as discovery listings and "Get match score"
      * (synonym/alias-aware, requirement-weighted) — not the naive exact-match
@@ -134,9 +155,12 @@ router.post("/matches/enrich", requireJobUser, enrichLimiter, async (req, res) =
         title: title.trim(),
         company: company.trim(),
         score:
-          typeof scored?.matchScore === "number" ? scored.matchScore : null,
+          ai?.score ??
+          (typeof scored?.matchScore === "number" ? scored.matchScore : null),
         matchedSkills: scored?.matchedSkills || [],
-        missingSkills: scored?.missingSkills || []
+        missingSkills: scored?.missingSkills || [],
+        reason: ai?.reason || "",
+        aiGraded: Boolean(ai)
       }
     });
   } catch (error) {
@@ -189,11 +213,21 @@ router.post("/matches/rescore", requireJobUser, async (req, res) => {
       skills
     );
 
+    const ai = await gradeJobFit({
+      track,
+      title: title.trim(),
+      description: text.slice(0, 10000),
+      skills
+    });
+
     return res.json({
       matchScore:
-        typeof scored?.matchScore === "number" ? scored.matchScore : null,
+        ai?.score ??
+        (typeof scored?.matchScore === "number" ? scored.matchScore : null),
       matchedSkills: scored?.matchedSkills || [],
-      missingSkills: scored?.missingSkills || []
+      missingSkills: scored?.missingSkills || [],
+      reason: ai?.reason || "",
+      aiGraded: Boolean(ai)
     });
   } catch (error) {
     console.error("Could not rescore job listing:", error.message);

@@ -152,6 +152,9 @@ function ExploreGrade({ job, track, skillText, request }) {
               <span className="missing">+</span> {missing.join(", ")}
             </p>
           )}
+          {result.reason && (
+            <p className="explore-grade-line muted">{result.reason}</p>
+          )}
           {typeof result.matchScore !== "number" && (
             <p className="insights-note">
               Not enough skill overlap in this listing to grade.
@@ -165,7 +168,8 @@ function ExploreGrade({ job, track, skillText, request }) {
         </p>
       )}
       <p className="insights-note">
-        Graded against your {TRACKS[track]?.label || track} skills.
+        Graded against your {TRACKS[track]?.label || track} skills
+        {result?.aiGraded ? " by AI" : ""}.
       </p>
     </div>
   );

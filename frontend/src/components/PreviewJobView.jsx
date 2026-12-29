@@ -362,8 +362,10 @@ export default function PreviewJobView({
               <div>
                 <strong className="fit-label">{fit.label}</strong>
                 <p className="fit-tagline">
-                  {fit.tagline} This is a screening estimate, not proof of
-                  qualification.
+                  {fit.tagline}
+                  {customMatch.reason
+                    ? ` ${customMatch.reason}`
+                    : " This is a screening estimate, not proof of qualification."}
                 </p>
               </div>
             </div>
