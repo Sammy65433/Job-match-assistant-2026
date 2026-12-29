@@ -159,6 +159,9 @@
 
   .login-card {
     width: 100%;
+    /* Show the sign-in card before the marketing intro on small screens so
+     * the form (and the Google button) is never below the fold. */
+    order: -1;
   }
 }
 .login-page {
@@ -166,9 +169,19 @@
   overflow-wrap: break-word;
 }
 
+.google-signin {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 4px;
+}
+
 .google-signin,
 .google-signin iframe {
   max-width: 100%;
+}
+
+.google-signin iframe {
+  display: block;
 }
 
 .login-card form {
