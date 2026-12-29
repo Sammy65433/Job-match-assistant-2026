@@ -318,6 +318,40 @@ export default function App() {
     loadStoredUserState(nextAuth?.user?.id);
   }, [loadStoredUserState]);
 
+  /* Google redirect sign-in returns to /#jobauth=<session>. Pick it up once
+   * on load, store the session, and strip the fragment from the URL. */
+  useEffect(() => {
+    const hash = window.location.hash || "";
+
+    if (hash.startsWith("#jobauth=")) {
+      try {
+        const session = JSON.parse(
+          decodeURIComponent(hash.slice("#jobauth=".length))
+        );
+
+        if (session?.token && session?.user?.id) {
+          changeAuth(session);
+        }
+      } catch {
+        setSessionNotice("Google sign-in did not complete. Try again.");
+      }
+
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
+    const authError = new URLSearchParams(window.location.search).get(
+      "auth_error"
+    );
+
+    if (authError) {
+      setSessionNotice(
+        "Google sign-in did not complete. Try again or use email and password."
+      );
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [changeAuth]);
+
   useEffect(() => {
     loadStoredUserState(auth?.user?.id);
   }, [auth?.user?.id, loadStoredUserState]);
